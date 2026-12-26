@@ -62,16 +62,27 @@ export function Popout({ children, content, side = 'right', align = 'start', spa
       return shownSide;
     };
     const shownSide = update();
+    let isInSight = isVisible(target);
+    const onScroll = () => {
+      update();
+      const wasInSight = isInSight;
+      isInSight = isVisible(target);
+      if (isInSight === wasInSight) return;
+      // One that `open` keeps open comes back with its button.
+      if (!isInSight) return layer.hidePopover();
+      layer.showPopover();
+      update();
+    };
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) layer.animate({ opacity: [0, 1] }, { duration: 80, easing: 'ease-out' });
     else layer.animate({ translate: [ENTER_FROM[shownSide], '0 0'] }, { duration: 200, easing: 'ease-out' });
     const size = new ResizeObserver(update);
     size.observe(layer);
     window.addEventListener('resize', update);
-    window.addEventListener('scroll', update, true);
+    window.addEventListener('scroll', onScroll, true);
     return () => {
       size.disconnect();
       window.removeEventListener('resize', update);
-      window.removeEventListener('scroll', update, true);
+      window.removeEventListener('scroll', onScroll, true);
     };
   }, [isOpen, side, align, spacing]);
 
@@ -96,6 +107,18 @@ export function Popout({ children, content, side = 'right', align = 'start', spa
 /** Skips wrappers without a box of their own, such as the one of a Tooltip. */
 function findBox(element: Element | null | undefined): Element | null | undefined {
   return element && getComputedStyle(element).display === 'contents' ? findBox(element.firstElementChild) : element;
+}
+
+/** False once it is scrolled away or under something else, such as the header of a page. */
+function isVisible(target: Element): boolean {
+  const { left, right, top, bottom, width, height } = target.getBoundingClientRect();
+  const [x, y] = [left + width / 2, top + height / 2];
+  const points = [[x, y], [x, top + 2], [x, bottom - 2], [left + 2, y], [right - 2, y]] as const;
+  return points.some(([pointX, pointY]) => {
+    // Popouts and tooltips over it do not count.
+    const shown = document.elementsFromPoint(pointX, pointY).find((element) => element.closest('[popover]')?.contains(target) !== false);
+    return shown !== undefined && target.contains(shown);
+  });
 }
 
 function position(target: DOMRect, width: number, height: number, preferred: Side, align: Align, spacing: number): { left: number; top: number; side: Side } {

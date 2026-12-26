@@ -76,3 +76,20 @@ test.concurrent('votes in a poll and picks an option with the keyboard', async (
     await browser.close();
   }
 }, SLOW_MS);
+
+test.concurrent('closes a profile once its picture scrolls under the header', async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    await page.goto(site.origin, { waitUntil: 'networkidle' });
+    const profile = page.locator('[popover]:popover-open', { hasText: 'bored#1335' });
+    await page.getByRole('main').getByText('bored', { exact: true }).first().click();
+    await profile.getByRole('button', { name: 'View Full Bio' }).waitFor();
+    await page.evaluate(() => window.scrollBy(0, 100));
+    expect(await profile.count()).toBe(1);
+    await page.evaluate(() => window.scrollBy(0, 700));
+    await profile.waitFor({ state: 'detached' });
+  } finally {
+    await browser.close();
+  }
+}, SLOW_MS);

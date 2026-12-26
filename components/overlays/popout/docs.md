@@ -1,4 +1,4 @@
-A Popout opens a panel beside a button and closes again with Escape or a click elsewhere. Discord uses it for pinned messages, profiles and menus.
+A Popout opens a panel beside a button and closes again with Escape, a click elsewhere, or when you scroll its button out of sight. Discord uses it for pinned messages, profiles and menus.
 
 It only finds the place and moves the panel in. The panel can hold anything: a box with `POPOUT_CLASS`, a [Context Menu](/components/context-menu), a [Popover](/components/popover) or a [User Profile Popout](/components/user-profile-popout).
 
