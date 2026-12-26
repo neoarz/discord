@@ -1,0 +1,38 @@
+/* Discord's fonts. They have their own file because browsers drop a font for a moment when the stylesheet that names it changes. */
+@font-face { font-family: "gg sans"; font-weight: 400; font-style: normal; src: url("../assets/fonts/gg-sans-400.woff2") format("woff2"); }
+@font-face { font-family: "gg sans"; font-weight: 400; font-style: italic; src: url("../assets/fonts/gg-sans-400-italic.woff2") format("woff2"); }
+@font-face { font-family: "gg sans"; font-weight: 500; font-style: normal; src: url("../assets/fonts/gg-sans-500.woff2") format("woff2"); }
+@font-face { font-family: "gg sans"; font-weight: 500; font-style: italic; src: url("../assets/fonts/gg-sans-500-italic.woff2") format("woff2"); }
+@font-face { font-family: "gg sans"; font-weight: 600; font-style: normal; src: url("../assets/fonts/gg-sans-600.woff2") format("woff2"); }
+@font-face { font-family: "gg sans"; font-weight: 600; font-style: italic; src: url("../assets/fonts/gg-sans-600-italic.woff2") format("woff2"); }
+@font-face { font-family: "gg sans"; font-weight: 700; font-style: normal; src: url("../assets/fonts/gg-sans-700.woff2") format("woff2"); }
+@font-face { font-family: "gg sans"; font-weight: 700; font-style: italic; src: url("../assets/fonts/gg-sans-700-italic.woff2") format("woff2"); }
+@font-face { font-family: "gg sans"; font-weight: 800; font-style: normal; src: url("../assets/fonts/gg-sans-800.woff2") format("woff2"); }
+@font-face { font-family: "gg sans"; font-weight: 800; font-style: italic; src: url("../assets/fonts/gg-sans-800-italic.woff2") format("woff2"); }
+@font-face { font-family: "Noto Sans"; font-weight: 400; font-style: normal; src: url("../assets/fonts/noto-sans-400.woff2") format("woff2"); }
+@font-face { font-family: "Noto Sans"; font-weight: 400; font-style: italic; src: url("../assets/fonts/noto-sans-400-italic.woff2") format("woff2"); }
+@font-face { font-family: "Noto Sans"; font-weight: 500; font-style: normal; src: url("../assets/fonts/noto-sans-500.woff2") format("woff2"); }
+@font-face { font-family: "Noto Sans"; font-weight: 500; font-style: italic; src: url("../assets/fonts/noto-sans-500-italic.woff2") format("woff2"); }
+@font-face { font-family: "Noto Sans"; font-weight: 600; font-style: normal; src: url("../assets/fonts/noto-sans-600.woff2") format("woff2"); }
+@font-face { font-family: "Noto Sans"; font-weight: 600; font-style: italic; src: url("../assets/fonts/noto-sans-600-italic.woff2") format("woff2"); }
+@font-face { font-family: "Noto Sans"; font-weight: 700; font-style: normal; src: url("../assets/fonts/noto-sans-700.woff2") format("woff2"); }
+@font-face { font-family: "Noto Sans"; font-weight: 700; font-style: italic; src: url("../assets/fonts/noto-sans-700-italic.woff2") format("woff2"); }
+@font-face { font-family: "Noto Sans"; font-weight: 800; font-style: normal; src: url("../assets/fonts/noto-sans-800.woff2") format("woff2"); }
+@font-face { font-family: "Noto Sans"; font-weight: 800; font-style: italic; src: url("../assets/fonts/noto-sans-800-italic.woff2") format("woff2"); }
+@font-face { font-family: "gg mono"; font-weight: 400; font-style: normal; src: url("../assets/fonts/gg-mono-400.woff2") format("woff2"); }
+@font-face { font-family: "gg mono"; font-weight: 700; font-style: normal; src: url("../assets/fonts/gg-mono-700.woff2") format("woff2"); }
+@font-face { font-family: "Source Code Pro"; font-weight: 400; font-style: normal; src: url("../assets/fonts/source-code-pro-400.woff2") format("woff2"); }
+@font-face { font-family: "Source Code Pro"; font-weight: 700; font-style: normal; src: url("../assets/fonts/source-code-pro-700.woff2") format("woff2"); }
+@font-face { font-family: "Selawik"; font-weight: 400; font-style: normal; src: url("../assets/fonts/selawik-400.woff2") format("woff2"); }
+@font-face { font-family: "Selawik"; font-weight: 600; font-style: normal; src: url("../assets/fonts/selawik-600.woff2") format("woff2"); }
+@font-face { font-family: "Tempo"; font-weight: 600; font-style: normal; src: url("../assets/fonts/name-tempo.woff2") format("woff2"); }
+@font-face { font-family: "Sakura"; font-weight: 400; font-style: normal; src: url("../assets/fonts/name-sakura.woff2") format("woff2"); }
+@font-face { font-family: "Jellybean"; font-weight: 400; font-style: normal; src: url("../assets/fonts/name-jellybean.woff2") format("woff2"); }
+@font-face { font-family: "Modern"; font-weight: 500; font-style: normal; src: url("../assets/fonts/name-modern.woff2") format("woff2"); }
+@font-face { font-family: "Medieval"; font-weight: 400; font-style: normal; src: url("../assets/fonts/name-medieval.woff2") format("woff2"); }
+@font-face { font-family: "8Bit"; font-weight: 400; font-style: normal; src: url("../assets/fonts/name-8bit.woff2") format("woff2"); }
+@font-face { font-family: "Vampyre"; font-weight: 400; font-style: normal; src: url("../assets/fonts/name-vampyre.woff2") format("woff2"); }
+@font-face { font-family: "Monkey Bars"; font-weight: 700; font-style: normal; src: url("../assets/fonts/name-monkey-bars.woff2") format("woff2"); }
+@font-face { font-family: "Mainframe"; font-weight: 700; font-style: normal; src: url("../assets/fonts/name-mainframe.woff2") format("woff2"); }
+@font-face { font-family: "Headbang"; font-weight: 400; font-style: normal; src: url("../assets/fonts/name-headbang.woff2") format("woff2"); }
+@font-face { font-family: "Journal"; font-weight: 700; font-style: normal; src: url("../assets/fonts/name-journal.woff2") format("woff2"); }

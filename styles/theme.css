@@ -1,0 +1,2313 @@
+/*
+ * Discord UI. Colors, fonts and sizes read from the Discord client on 2026-12-25.
+ * Components go inside an element with data-discord-theme="light | ash | dark | onyx", which can be <html>.
+ */
+@import './images.css';
+
+:root,
+[data-discord-theme="ash"] {
+  --dc-background-surface-high: #393a41;
+  --dc-background-surface-higher: #3c3d45;
+  --dc-background-surface-highest: #3f4048;
+  --dc-background-base-low: #36373e;
+  --dc-background-base-lower: #323339;
+  --dc-background-base-lowest: #2c2d32;
+  --dc-background-brand: #5865f2;
+  --dc-background-code: #5865f214;
+  --dc-background-mod-subtle: #97979f1f;
+  --dc-background-mod-normal: #97979f29;
+  --dc-border-subtle: #97979f1f;
+  --dc-border-normal: #97979f33;
+  --dc-border-strong: #97979f70;
+  --dc-border-muted: #97979f0a;
+  --dc-text: #f3f3f4;
+  --dc-text-strong: #ffffff;
+  --dc-text-muted: #abacb2;
+  --dc-text-subtle: #c5c6ca;
+  --dc-text-link: #76aff6;
+  --dc-text-brand: #94a8ff;
+  --dc-tabs-indicator-default: #94a8ff;
+  --dc-text-feedback-critical: #ffa09b;
+  --dc-text-feedback-positive: #7ecb94;
+  --dc-mention-background: #5865f23d;
+  --dc-mention-foreground: #cdd7ff;
+  --dc-icon: #f3f3f4;
+  --dc-icon-subtle: #c5c6ca;
+  --dc-icon-muted: #abacb2;
+  --dc-icon-strong: #ffffff;
+  --dc-control-primary-background: #5865f2;
+  --dc-control-primary-border: #ffffff14;
+  --dc-control-primary-text: #ffffff;
+  --dc-control-secondary-background: #97979f1f;
+  --dc-control-secondary-border: #97979f0a;
+  --dc-control-secondary-text: #ffffff;
+  --dc-control-critical-primary-background: #d22d39;
+  --dc-control-critical-primary-border: #ffffff14;
+  --dc-control-critical-primary-text: #ffffff;
+  --dc-control-connected-background: #008545;
+  --dc-control-connected-border: #ffffff14;
+  --dc-control-connected-text: #ffffff;
+  --dc-input-background: #00000014;
+  --dc-input-border: #97979f33;
+  --dc-input-placeholder-text: #a4a5ab;
+  --dc-input-text: #f3f3f4;
+  --dc-message-highlight-background: #5865f229;
+  --dc-message-mentioned-background: #f8a30014;
+  --dc-modal-background: #393a41;
+  --dc-modal-footer-background: #393a41;
+  --dc-spine: #595a63;
+  --dc-chat-text-muted: #9d9ea5;
+  --dc-embed-background: #393a41;
+  --dc-background-feedback-notification: #d22d39;
+  --dc-checkbox-border: #97979fa3;
+  --dc-checkbox-background: #00000014;
+  --dc-background-mod-strong: #97979f33;
+  --dc-background-mod-muted: #97979f14;
+  --dc-channels: #999aa1;
+  --dc-interactive-text: #c5c6ca;
+  --dc-interactive-text-active: #ffffff;
+  --dc-icon-feedback-warning: #fcb529;
+  --dc-icon-feedback-positive: #7ecb94;
+  --dc-avatar-status-online: #45a366;
+  --dc-avatar-status-idle: #ffc04e;
+  --dc-avatar-status-dnd: #da3e44;
+  --dc-avatar-status-offline: #84858d;
+  --dc-checkbox-border-selected: #97979f1f;
+  --dc-radio-background: #00000014;
+  --dc-switch-background: #0000001f;
+  --dc-switch-border: #97979f33;
+  --dc-switch-thumb-background: #ffffff;
+  --dc-switch-thumb-icon: #2f3035;
+  --dc-control-brand-foreground: #8ca0fd;
+  --dc-reaction-background-reacted: #5865f23d;
+  --dc-reaction-text-reacted: #dfe4ff;
+  --dc-chat-background: #393a41;
+  --dc-input-icon: #c5c6ca;
+  --dc-spoiler-hidden-background: #7d7e87;
+  --dc-channel-text-area-placeholder: #6c6d76;
+  --dc-text-code: #ffffff;
+  --dc-status-positive: #3d9e60;
+  --dc-polls-victor-fill: #3d9e6033;
+  --dc-background-scrim: #000000b8;
+  --dc-code-keyword: #ffbdb9;
+  --dc-code-title: #bccaff;
+  --dc-code-variable: #ffffff;
+  --dc-code-decorator: #ffc252;
+  --dc-code-number: #fcc0a1;
+  --dc-code-operator: #ffcfcd;
+  --dc-code-string: #96dda9;
+  --dc-code-regexp: #96dda9;
+  --dc-code-builtin: #ffc252;
+  --dc-code-comment: #b3b3b9;
+  --dc-code-addition: #99e0ad;
+  --dc-code-deletion: #ffbdb9;
+  --dc-code-addition-background: #0085451f;
+  --dc-code-deletion-background: #d22d391f;
+  --dc-code-namespace: #abcfff;
+  --dc-code-escape: #ffb6ed;
+  --dc-code-error: #ffbdb9;
+  --dc-message-background-hover: #97979f1f;
+  --dc-message-mentioned-background-hover: #f8a3000a;
+  --dc-message-highlight-background-hover: #5865f21f;
+  --dc-interactive-background-hover: #97979f1f;
+  --dc-interactive-background-active: #97979f29;
+  --dc-interactive-background-selected: #97979f33;
+  --dc-control-primary-background-hover: #4452bb;
+  --dc-control-primary-background-active: #3a48a3;
+  --dc-control-secondary-background-hover: #97979f29;
+  --dc-control-secondary-background-active: #97979f33;
+  --dc-control-critical-primary-background-hover: #a9232e;
+  --dc-control-critical-primary-background-active: #971d28;
+  --dc-control-connected-background-hover: #006c37;
+  --dc-control-connected-background-active: #005f30;
+  --dc-reaction-background-hover: #97979f29;
+  --dc-scrollbar-auto-thumb: #7d7e87;
+  --dc-scrollbar-thin-thumb: #767780;
+  --dc-shadow-low: 0 1px 4px 0 #00000024;
+  --dc-shadow-medium: 0 4px 8px 0 #00000029;
+  --dc-shadow-high: 0 12px 24px 0 #0000003d;
+  --dc-reaction-border-hover: #97979f0a;
+  --dc-reaction-background-active: #97979f33;
+  --dc-reaction-border-active: #97979f70;
+  --dc-checkbox-border-hover: #97979fcc;
+  --dc-switch-border-hover: #97979f66;
+  --dc-spoiler-hidden-background-hover: #9d9ea5;
+  --dc-input-background-error: #d22d390a;
+  --dc-input-border-readonly: #ffffff14;
+  --dc-border-focus: #6aa8f4;
+  --dc-weight-body: 400;
+  --dc-avatar-shadow: #00000029;
+  --dc-weight-link: 500;
+  --dc-shadow-border: 0 0 0 1px #ffffff14;
+  --dc-toast-success-background: #00854533;
+  --dc-toast-success-border: #34995b;
+  --dc-toast-critical-background: #d22d3933;
+  --dc-toast-critical-border: #e24d50;
+  --dc-icon-feedback-critical: #ffa09b;
+  --dc-badge-secondary-background: #97979f29;
+  --dc-badge-primary-background: #5865f2;
+  --dc-badge-expressive-background: #ffffff;
+  --dc-badge-warning-background: #faaa00;
+  --dc-badge-critical-background: #d22d39;
+  --dc-badge-success-background: #008545;
+  --dc-badge-notification-background: #d22d39;
+  --dc-badge-inverted-background: #ffffff;
+  --dc-badge-common-background: #97979f3d;
+  --dc-badge-rare-background: #5865f23d;
+  --dc-badge-epic-background: #a056f23d;
+  --dc-badge-mythic-background: #fe6e0d3d;
+  --dc-badge-secondary-text: #ffffff;
+  --dc-badge-primary-text: #ffffff;
+  --dc-badge-expressive-text: #2f3035;
+  --dc-badge-warning-text: #000000;
+  --dc-badge-critical-text: #ffffff;
+  --dc-badge-success-text: #ffffff;
+  --dc-badge-notification-text: #ffffff;
+  --dc-badge-inverted-text: #000000;
+  --dc-badge-common-text: #c9cace;
+  --dc-badge-rare-text: #a0a9fa;
+  --dc-badge-epic-text: #ca9ef9;
+  --dc-badge-mythic-text: #fe9242;
+  --dc-badge-premium-text: #ffffff;
+  --dc-badge-common-border: #81828a;
+  --dc-badge-rare-border-gradient-start: #5865f2;
+  --dc-badge-rare-border-gradient-end: #2d35ad;
+  --dc-badge-epic-border-gradient-start: #ff4cd2;
+  --dc-badge-epic-border-gradient-end: #a056f2;
+  --dc-badge-mythic-border-gradient-start: #ffe047;
+  --dc-badge-mythic-border-gradient-end: #fe6e0d;
+  --dc-badge-premium-background-gradient-start: #8547c6;
+  --dc-badge-premium-background-gradient-mid: #b845c1;
+  --dc-badge-premium-background-gradient-end: #ab5d8a;
+  --dc-interactive-text-hover: #ffffff;
+  --dc-control-critical-secondary-background: #97979f1f;
+  --dc-control-critical-secondary-border: #97979f0a;
+  --dc-control-critical-secondary-text: #ffa09b;
+  --dc-control-critical-secondary-background-hover: #97979f29;
+  --dc-control-critical-secondary-background-active: #97979f33;
+  --dc-control-overlay-primary-background: #ffffff;
+  --dc-control-overlay-primary-border: #97979f1f;
+  --dc-control-overlay-primary-text: #000000;
+  --dc-control-overlay-primary-background-hover: #e0e0e3;
+  --dc-control-overlay-primary-background-active: #c2c2c7;
+  --dc-control-overlay-secondary-background: #0000008f;
+  --dc-control-overlay-secondary-border: #97979f0a;
+  --dc-control-overlay-secondary-text: #ffffff;
+  --dc-control-overlay-secondary-background-hover: #000000a3;
+  --dc-control-expressive-background: #ffffff;
+  --dc-control-expressive-text: #000000;
+  --dc-control-expressive-background-hover: #ffffff;
+  --dc-control-expressive-background-active: #efeff1;
+  --dc-control-icon-only-icon: #c5c6ca;
+  --dc-control-icon-only-icon-hover: #ffffff;
+  --dc-control-icon-only-background-hover: #97979f29;
+  --dc-control-icon-only-background-active: #97979f33;
+  --dc-control-icon-only-border-hover: #97979f0a;
+  --dc-togglebutton-background-selected: #5865f229;
+  --dc-togglebutton-background-selected-hover: #5865f23d;
+  --dc-togglebutton-background-selected-active: #97979f33;
+  --dc-togglebutton-border-selected: #5865f2;
+  --dc-togglebutton-border-active: #5865f2d6;
+  --dc-togglebutton-icon: #f3f3f4;
+  --dc-togglebutton-icon-selected: #ffffff;
+  --dc-togglebutton-critical-icon: #f3f3f4;
+  --dc-togglebutton-critical-icon-selected: #da3e44;
+  --dc-togglebutton-critical-background-selected: #d22d391f;
+  --dc-togglebutton-critical-background-selected-hover: #d22d3929;
+  --dc-togglebutton-critical-border-active: #d22d3952;
+  --dc-togglebutton-icon-only-icon: #f3f3f4;
+  --dc-togglebutton-icon-only-icon-hover: #ffffff;
+  --dc-togglebutton-icon-only-icon-selected: #ffffff;
+  --dc-slider-track-background: #595a63;
+  --dc-input-border-error: #ffa09b;
+  --dc-input-border-active: #5865f2;
+  --dc-switch-background-active: #3a48a3;
+  --dc-background-feedback-mod-critical: #d22d3914;
+  --dc-premium-perk-blue: #80a6ff;
+  --dc-premium-perk-purple: #d09aff;
+  --dc-premium-perk-pink: #ff80f4;
+  --dc-brand-400: #7487f8;
+  --dc-primary-100: #fbfbfb;
+  --dc-background-feedback-mod-info: #0074e314;
+  --dc-background-feedback-mod-positive: #00854514;
+  --dc-background-feedback-mod-warning: #f8a30014;
+  --dc-inlinenotice-border-critical: #d22d3985;
+  --dc-inlinenotice-border-info: #0074e385;
+  --dc-inlinenotice-border-positive: #00854585;
+  --dc-inlinenotice-border-warning: #f8a30052;
+  --dc-icon-feedback-info: #8ebefa;
+  --dc-card-background: #393a41;
+  --dc-border-feedback-critical: #ffa09b;
+  --dc-text-feedback-warning: #fcb529;
+  --dc-text-overlay-dark: #000000;
+  --dc-brand-500: #5865f2;
+  --dc-brand-360: #8ca0fd;
+  --dc-control-overlay-secondary-background-active: #0000008f;
+  --dc-opacity-white-40: #ffffff66;
+  --dc-expressive-gradient-nitro-pink-start: #8c138180;
+  --dc-expressive-gradient-nitro-pink-end: #1414cb80;
+  --dc-expressive-gradient-purple-start: #a056f273;
+  --dc-expressive-gradient-purple-end: #3e168973;
+  --dc-expressive-gradient-blue-start: #5865f273;
+  --dc-expressive-gradient-blue-end: #161a8a73;
+  --dc-app-frame-border: #97979f1f;
+  --dc-primary-660: #242429;
+  --dc-home-background: #292a2f;
+  --dc-text-overlay-light: #ffffff;
+  --dc-channel-icon: #999aa1;
+  --dc-guild-boosting-pink-refresh: #ff4cd2;
+  --dc-guild-boosting-pink: #ff73fa;
+  --dc-notice-background-positive: #00431e;
+  --dc-notice-text-positive: #c1fcd1;
+  --dc-interactive-icon: #c5c6ca;
+  --dc-icon-overlay-dark: #000000;
+  --dc-guild-profile-banner-background: #2c2d32;
+  --dc-text-status-online: #3d9e60;
+  --dc-text-status-offline: #9d9ea5;
+  --dc-progressbar-indicator-background: #5865f2;
+  --dc-progressbar-track-background: #97979f33;
+  --dc-notice-background-critical: #730e1b;
+  --dc-notice-text-critical: #ffdedd;
+  --dc-interactive-icon-active: #ffffff;
+  --dc-primary-200: #e4e4e6;
+  --dc-primary-500: #4f505a;
+  --dc-primary-630: #2c2d32;
+  --dc-primary-800: #121214;
+  --dc-red-400: #da3e44;
+  --dc-icon-voice-muted: #da3e44;
+  --dc-opacity-red-12: #d22d391f;
+  --dc-opacity-red-24: #d22d393d;
+  --dc-user-profile-overlay-background: #3f4048;
+  --dc-user-profile-overlay-background-hover: #97979f1f;
+  --dc-user-profile-border: #97979f1f;
+  --dc-user-profile-background-hover: #97979f1f;
+  --dc-opacity-white-8: #ffffff14;
+  --dc-opacity-black-40: #00000066;
+  --dc-brand-430: #6c7ff6;
+  --dc-brand-560: #4654c0;
+  --dc-brand-600: #3a48a3;
+  --dc-primary-300: #c9cace;
+  --dc-plum-20: #1d1d21;
+  --dc-primary-600: #323339;
+  --dc-opacity-black-20: #00000033;
+  --dc-opacity-white-48: #ffffff7a;
+  --dc-premium-tier-2-purple: #b473f5;
+  --dc-expressive-gradient-green-start: #21bb6373;
+  --dc-expressive-gradient-green-end: #00663873;
+  --dc-expressive-gradient-pink-start: #b3269c73;
+  --dc-expressive-gradient-pink-end: #66006673;
+  --dc-guild-boosting-blue-for-gradients: #3442d9;
+  --dc-guild-boosting-purple-for-gradients: #9b44f7;
+  --dc-primary-700: #1e1f22;
+  --dc-green-360: #3d9e60;
+  --dc-primary-400: #84858d;
+  --dc-yellow-300: #fdb833;
+  --dc-icon-voice-connected: #73c48b;
+  --dc-guild-boosting-blue: #3e70dd;
+  --dc-guild-boosting-purple: #b377f3;
+  --dc-notice-background-info: #003873;
+  --dc-notice-background-warning: #622a00;
+  --dc-notice-text-info: #e5efff;
+  --dc-notice-text-warning: #ffe7cf;
+  --dc-premium-tier-0-purple: #5865f2;
+  --dc-premium-tier-0-blue: #007cc2;
+  --dc-premium-tier-1-blue-for-gradients: #5865f2;
+  --dc-premium-tier-1-dark-blue-for-gradients: #3442d9;
+  --dc-premium-tier-2-purple-for-gradients: #8547c6;
+  --dc-premium-tier-2-purple-for-gradients-2: #b845c1;
+  --dc-premium-tier-2-pink-for-gradients: #ab5d8a;
+  --dc-platform-twitch: #9147ff;
+  --dc-platform-spotify: #1db954;
+  --dc-interactive-icon-hover: #ffffff;
+  --dc-global-banner-nitro-start: #851d6b;
+  --dc-global-banner-nitro-middle: #273478;
+  --dc-global-banner-nitro-end: #000066;
+  --dc-global-banner-nitro-text: #ffffff;
+  --dc-background-feedback-critical: #620615;
+  --dc-background-feedback-warning: #e09000;
+  --dc-background-feedback-info: #003064;
+  --dc-brand-gradient-blurple: #5865f2;
+  --dc-brand-gradient-blurple-dark: #19175c;
+  --dc-brand-160: #e6eaff;
+  --dc-opacity-blurple-32: #5865f252;
+  --dc-opacity-blurple-12: #5865f21f;
+  --dc-opacity-black-60: #00000099;
+  --dc-status-speaking: #3d9e60;
+  --dc-opacity-blurple-16: #5865f229;
+  --dc-green-300: #73c48b;
+  --dc-button-outline-primary-text: #ffffff;
+  --dc-status-positive-background: #008043;
+  --dc-blue-345: #5299ef;
+  --dc-expressive-gradient-nitro-green-start: #21bb6380;
+  --dc-expressive-gradient-nitro-green-end: #1414cb80;
+  --dc-green-400: #269153;
+  --dc-yellow-400: #bb7300;
+  --dc-red-430: #d6363f;
+  --dc-opacity-white-4: #ffffff0a;
+  --dc-green-new-30: #62b77c;
+  --dc-opacity-green-12: #0085451f;
+  --dc-opacity-green-24: #0085453d;
+  --dc-opacity-green-36: #0085455c;
+  --dc-opacity-red-16: #d22d3929;
+  --dc-platform-gold: #ffc819;
+  --dc-opacity-white-16: #ffffff29;
+  --dc-brand-345: #94a8ff;
+  --dc-message-automod-background: #da3e440d;
+  --dc-message-automod-background-hover: #da3e441a;
+  --dc-premium-tier-2-pink-for-gradients-2: #b73ec1;
+  --dc-green-230: #92dba6;
+  --dc-opacity-black-76: #000000c2;
+  --dc-neutral-9: #e0e0e3;
+  --dc-opacity-white-24: #ffffff3d;
+  --dc-opacity-black-32: #00000052;
+  --dc-brand-260: #c7d2ff;
+  --dc-control-overlay-secondary-border-hover: #97979f0a;
+  --dc-status-warning-text: #000000;
+  --dc-primary-860: #050506;
+  --dc-primary-130: #f3f3f4;
+  --dc-control-overlay-secondary-icon: #ffffff;
+  --dc-blurple-50: #5865f2;
+  --dc-opacity-white-12: #ffffff1f;
+  --dc-opacity-black-8: #00000014;
+  --dc-status-danger: #da3e44;
+  --dc-user-profile-toolbar-background: #3f4048;
+  --dc-user-profile-toolbar-border: #97979f0a;
+  --dc-icon-brand: #94a8ff;
+  --dc-icon-voice-speaking: #3d9e60;
+  --dc-icon-feedback-notification: #d22d39;
+  --dc-ansi-black: #000000;
+  --dc-ansi-red: #ec6361;
+  --dc-ansi-green: #45a366;
+  --dc-ansi-yellow: #ce8100;
+  --dc-ansi-blue: #4591ec;
+  --dc-ansi-magenta: #f549c9;
+  --dc-ansi-cyan: #049faa;
+  --dc-ansi-white: #b6b7bc;
+  --dc-ansi-bright-black: #70717a;
+  --dc-ansi-bright-red: #ff938e;
+  --dc-ansi-bright-green: #21bb63;
+  --dc-ansi-bright-yellow: #e79418;
+  --dc-ansi-bright-blue: #a0a9fa;
+  --dc-ansi-bright-magenta: #fd99e9;
+  --dc-ansi-bright-cyan: #5fbfc8;
+  --dc-ansi-bright-white: #ffffff;
+  --dc-status-warning: #fdb833;
+  --dc-status-positive-text: #ffffff;
+  --dc-premium-nitro-pink-light: #c269c3;
+}
+
+[data-discord-theme="light"] {
+  --dc-background-surface-high: #ffffff;
+  --dc-background-surface-higher: #ffffff;
+  --dc-background-surface-highest: #ffffff;
+  --dc-background-base-low: #fbfbfb;
+  --dc-background-base-lower: #fbfbfb;
+  --dc-background-base-lowest: #f3f3f4;
+  --dc-background-brand: #5865f2;
+  --dc-background-code: #5865f20a;
+  --dc-background-mod-subtle: #97979f1f;
+  --dc-background-mod-normal: #97979f29;
+  --dc-border-subtle: #97979f47;
+  --dc-border-normal: #97979f66;
+  --dc-border-strong: #97979f85;
+  --dc-border-muted: #97979f33;
+  --dc-text: #2e2e34;
+  --dc-text-strong: #28282d;
+  --dc-text-muted: #6c6d76;
+  --dc-text-subtle: #595a63;
+  --dc-text-link: #006dd4;
+  --dc-text-brand: #525fe0;
+  --dc-tabs-indicator-default: #525ee0;
+  --dc-text-feedback-critical: #b92733;
+  --dc-text-feedback-positive: #01713a;
+  --dc-mention-background: #5865f23d;
+  --dc-mention-foreground: #2e3c88;
+  --dc-icon: #2e2e34;
+  --dc-icon-subtle: #595a63;
+  --dc-icon-muted: #6c6d76;
+  --dc-icon-strong: #28282d;
+  --dc-control-primary-background: #5865f2;
+  --dc-control-primary-border: #ffffff14;
+  --dc-control-primary-text: #ffffff;
+  --dc-control-secondary-background: #97979f1f;
+  --dc-control-secondary-border: #97979f33;
+  --dc-control-secondary-text: #28282d;
+  --dc-control-critical-primary-background: #d22d39;
+  --dc-control-critical-primary-border: #ffffff14;
+  --dc-control-critical-primary-text: #ffffff;
+  --dc-control-connected-background: #008545;
+  --dc-control-connected-border: #ffffff14;
+  --dc-control-connected-text: #ffffff;
+  --dc-input-background: #00000005;
+  --dc-input-border: #97979f66;
+  --dc-input-placeholder-text: #696a73;
+  --dc-input-text: #2e2e34;
+  --dc-message-highlight-background: #5865f229;
+  --dc-message-mentioned-background: #f8a30014;
+  --dc-modal-background: #ffffff;
+  --dc-modal-footer-background: #ffffff;
+  --dc-spine: #c5c6ca;
+  --dc-chat-text-muted: #70717a;
+  --dc-embed-background: #ffffff;
+  --dc-background-feedback-notification: #d22d39;
+  --dc-checkbox-border: #84858d;
+  --dc-checkbox-background: #0000000a;
+  --dc-background-mod-strong: #97979f3d;
+  --dc-background-mod-muted: #97979f14;
+  --dc-channels: #666770;
+  --dc-interactive-text: #595a63;
+  --dc-interactive-text-active: #28282d;
+  --dc-icon-feedback-warning: #945300;
+  --dc-icon-feedback-positive: #01713a;
+  --dc-avatar-status-online: #45a366;
+  --dc-avatar-status-idle: #ffc04e;
+  --dc-avatar-status-dnd: #da3e44;
+  --dc-avatar-status-offline: #84858d;
+  --dc-checkbox-border-selected: #97979f47;
+  --dc-radio-background: #97979f0a;
+  --dc-switch-background: #00000005;
+  --dc-switch-border: #00000029;
+  --dc-switch-thumb-background: #62636d;
+  --dc-switch-thumb-icon: #ffffff;
+  --dc-control-brand-foreground: #5865f2;
+  --dc-reaction-background-reacted: #e6eaff;
+  --dc-reaction-text-reacted: #4654c0;
+  --dc-chat-background: #ffffff;
+  --dc-input-icon: #595a63;
+  --dc-spoiler-hidden-background: #8f9097;
+  --dc-channel-text-area-placeholder: #84858d;
+  --dc-text-code: #36373e;
+  --dc-status-positive: #269153;
+  --dc-polls-victor-fill: #26915333;
+  --dc-background-scrim: #00000085;
+  --dc-code-keyword: #a9232e;
+  --dc-code-title: #404eb1;
+  --dc-code-variable: #36373e;
+  --dc-code-decorator: #884800;
+  --dc-code-number: #963b03;
+  --dc-code-operator: #971d28;
+  --dc-code-string: #006734;
+  --dc-code-regexp: #006734;
+  --dc-code-builtin: #884800;
+  --dc-code-comment: #696a73;
+  --dc-code-addition: #005f30;
+  --dc-code-deletion: #9e1f2a;
+  --dc-code-addition-background: #0085451f;
+  --dc-code-deletion-background: #d22d391f;
+  --dc-code-namespace: #0158ab;
+  --dc-code-escape: #9b277e;
+  --dc-code-error: #a9232e;
+  --dc-message-background-hover: #97979f1f;
+  --dc-message-mentioned-background-hover: #f8a3001f;
+  --dc-message-highlight-background-hover: #5865f233;
+  --dc-interactive-background-hover: #97979f1f;
+  --dc-interactive-background-active: #97979f29;
+  --dc-interactive-background-selected: #97979f3d;
+  --dc-control-primary-background-hover: #4452bb;
+  --dc-control-primary-background-active: #3a48a3;
+  --dc-control-secondary-background-hover: #97979f29;
+  --dc-control-secondary-background-active: #97979f3d;
+  --dc-control-critical-primary-background-hover: #a9232e;
+  --dc-control-critical-primary-background-active: #971d28;
+  --dc-control-connected-background-hover: #006c37;
+  --dc-control-connected-background-active: #005f30;
+  --dc-reaction-background-hover: #97979f29;
+  --dc-scrollbar-auto-thumb: #8f9097;
+  --dc-scrollbar-thin-thumb: #8b8c94;
+  --dc-shadow-low: 0 1px 4px 0 #00000014;
+  --dc-shadow-medium: 0 4px 8px 0 #00000014;
+  --dc-shadow-high: 0 12px 36px 0 #0000001f;
+  --dc-reaction-border-hover: #97979f33;
+  --dc-reaction-background-active: #97979f3d;
+  --dc-reaction-border-active: #97979f85;
+  --dc-checkbox-border-hover: #5c5d67;
+  --dc-switch-border-hover: #00000070;
+  --dc-spoiler-hidden-background-hover: #70717a;
+  --dc-input-background-error: #d22d390a;
+  --dc-input-border-readonly: #0000000a;
+  --dc-border-focus: #408eec;
+  --dc-weight-body: 400;
+  --dc-avatar-shadow: #00000014;
+  --dc-weight-link: 500;
+  --dc-shadow-border: 0 0 0 1px #00000014;
+  --dc-toast-success-background: #0085451f;
+  --dc-toast-success-border: #34995b;
+  --dc-toast-critical-background: #d22d391f;
+  --dc-toast-critical-border: #e24d50;
+  --dc-icon-feedback-critical: #b92733;
+  --dc-badge-secondary-background: #97979f29;
+  --dc-badge-primary-background: #5865f2;
+  --dc-badge-expressive-background: #5865f2;
+  --dc-badge-warning-background: #faaa00;
+  --dc-badge-critical-background: #d22d39;
+  --dc-badge-success-background: #008545;
+  --dc-badge-notification-background: #d22d39;
+  --dc-badge-inverted-background: #000000;
+  --dc-badge-common-background: #97979f3d;
+  --dc-badge-rare-background: #5865f23d;
+  --dc-badge-epic-background: #a056f23d;
+  --dc-badge-mythic-background: #fe6e0d3d;
+  --dc-badge-secondary-text: #28282d;
+  --dc-badge-primary-text: #ffffff;
+  --dc-badge-expressive-text: #ffffff;
+  --dc-badge-warning-text: #000000;
+  --dc-badge-critical-text: #ffffff;
+  --dc-badge-success-text: #ffffff;
+  --dc-badge-notification-text: #ffffff;
+  --dc-badge-inverted-text: #ffffff;
+  --dc-badge-common-text: #5f606a;
+  --dc-badge-rare-text: #2d35ad;
+  --dc-badge-epic-text: #612caf;
+  --dc-badge-mythic-text: #f25e0c;
+  --dc-badge-premium-text: #ffffff;
+  --dc-badge-common-border: #81828a;
+  --dc-badge-rare-border-gradient-start: #5865f2;
+  --dc-badge-rare-border-gradient-end: #2d35ad;
+  --dc-badge-epic-border-gradient-start: #ff4cd2;
+  --dc-badge-epic-border-gradient-end: #a056f2;
+  --dc-badge-mythic-border-gradient-start: #ffe047;
+  --dc-badge-mythic-border-gradient-end: #fe6e0d;
+  --dc-badge-premium-background-gradient-start: #8547c6;
+  --dc-badge-premium-background-gradient-mid: #b845c1;
+  --dc-badge-premium-background-gradient-end: #ab5d8a;
+  --dc-interactive-text-hover: #28282d;
+  --dc-control-critical-secondary-background: #97979f1f;
+  --dc-control-critical-secondary-border: #97979f33;
+  --dc-control-critical-secondary-text: #b92733;
+  --dc-control-critical-secondary-background-hover: #97979f29;
+  --dc-control-critical-secondary-background-active: #97979f3d;
+  --dc-control-overlay-primary-background: #ffffff;
+  --dc-control-overlay-primary-border: #ffffff14;
+  --dc-control-overlay-primary-text: #000000;
+  --dc-control-overlay-primary-background-hover: #e0e0e3;
+  --dc-control-overlay-primary-background-active: #c2c2c7;
+  --dc-control-overlay-secondary-background: #0000008f;
+  --dc-control-overlay-secondary-border: #97979f33;
+  --dc-control-overlay-secondary-text: #ffffff;
+  --dc-control-overlay-secondary-background-hover: #000000a3;
+  --dc-control-expressive-background: #5865f2;
+  --dc-control-expressive-text: #ffffff;
+  --dc-control-expressive-background-hover: #4452bb;
+  --dc-control-expressive-background-active: #3a48a3;
+  --dc-control-icon-only-icon: #595a63;
+  --dc-control-icon-only-icon-hover: #28282d;
+  --dc-control-icon-only-background-hover: #97979f29;
+  --dc-control-icon-only-background-active: #97979f3d;
+  --dc-control-icon-only-border-hover: #97979f33;
+  --dc-togglebutton-background-selected: #5865f229;
+  --dc-togglebutton-background-selected-hover: #5865f23d;
+  --dc-togglebutton-background-selected-active: #97979f3d;
+  --dc-togglebutton-border-selected: #5865f2;
+  --dc-togglebutton-border-active: #5865f2d6;
+  --dc-togglebutton-icon: #2e2e34;
+  --dc-togglebutton-icon-selected: #28282d;
+  --dc-togglebutton-critical-icon: #2e2e34;
+  --dc-togglebutton-critical-icon-selected: #d22d39;
+  --dc-togglebutton-critical-background-selected: #d22d391f;
+  --dc-togglebutton-critical-background-selected-hover: #d22d3929;
+  --dc-togglebutton-critical-border-active: #d22d3952;
+  --dc-togglebutton-icon-only-icon: #2e2e34;
+  --dc-togglebutton-icon-only-icon-hover: #28282d;
+  --dc-togglebutton-icon-only-icon-selected: #28282d;
+  --dc-slider-track-background: #c5c6ca;
+  --dc-input-border-error: #b92733;
+  --dc-input-border-active: #5865f2;
+  --dc-switch-background-active: #3a48a3;
+  --dc-background-feedback-mod-critical: #d22d3914;
+  --dc-premium-perk-blue: #80a6ff;
+  --dc-premium-perk-purple: #d09aff;
+  --dc-premium-perk-pink: #ff80f4;
+  --dc-brand-400: #7487f8;
+  --dc-primary-100: #fbfbfb;
+  --dc-background-feedback-mod-info: #0074e314;
+  --dc-background-feedback-mod-positive: #00854514;
+  --dc-background-feedback-mod-warning: #f8a30014;
+  --dc-inlinenotice-border-critical: #d22d3999;
+  --dc-inlinenotice-border-info: #0074e399;
+  --dc-inlinenotice-border-positive: #00854599;
+  --dc-inlinenotice-border-warning: #f8a3005c;
+  --dc-icon-feedback-info: #0361bc;
+  --dc-card-background: #ffffff;
+  --dc-border-feedback-critical: #b92733;
+  --dc-text-feedback-warning: #945300;
+  --dc-text-overlay-dark: #000000;
+  --dc-brand-500: #5865f2;
+  --dc-brand-360: #8ca0fd;
+  --dc-control-overlay-secondary-background-active: #0000008f;
+  --dc-opacity-white-40: #ffffff66;
+  --dc-expressive-gradient-nitro-pink-start: #fd99e9e6;
+  --dc-expressive-gradient-nitro-pink-end: #5865f2e6;
+  --dc-expressive-gradient-purple-start: #f3e6ffcc;
+  --dc-expressive-gradient-purple-end: #ca9ef9cc;
+  --dc-expressive-gradient-blue-start: #e6e8ffcc;
+  --dc-expressive-gradient-blue-end: #a0a9facc;
+  --dc-app-frame-border: #97979f47;
+  --dc-primary-660: #242429;
+  --dc-home-background: #fbfbfb;
+  --dc-text-overlay-light: #ffffff;
+  --dc-channel-icon: #666770;
+  --dc-guild-boosting-pink-refresh: #ff4cd2;
+  --dc-guild-boosting-pink: #ff73fa;
+  --dc-notice-background-positive: #c8ffd8;
+  --dc-notice-text-positive: #00461f;
+  --dc-interactive-icon: #595a63;
+  --dc-icon-overlay-dark: #000000;
+  --dc-guild-profile-banner-background: #70717a;
+  --dc-text-status-online: #01783e;
+  --dc-text-status-offline: #5f606a;
+  --dc-progressbar-indicator-background: #5865f2;
+  --dc-progressbar-track-background: #97979f3d;
+  --dc-notice-background-critical: #ffdedd;
+  --dc-notice-text-critical: #690917;
+  --dc-interactive-icon-active: #28282d;
+  --dc-primary-200: #e4e4e6;
+  --dc-primary-500: #4f505a;
+  --dc-primary-630: #2c2d32;
+  --dc-primary-800: #121214;
+  --dc-red-400: #da3e44;
+  --dc-icon-voice-muted: #d22d39;
+  --dc-opacity-red-12: #d22d391f;
+  --dc-opacity-red-24: #d22d393d;
+  --dc-user-profile-overlay-background: #ffffff;
+  --dc-user-profile-overlay-background-hover: #97979f1f;
+  --dc-user-profile-border: #97979f47;
+  --dc-user-profile-background-hover: #97979f1f;
+  --dc-opacity-white-8: #ffffff14;
+  --dc-opacity-black-40: #00000066;
+  --dc-brand-430: #6c7ff6;
+  --dc-brand-560: #4654c0;
+  --dc-brand-600: #3a48a3;
+  --dc-primary-300: #c9cace;
+  --dc-plum-20: #1d1d21;
+  --dc-primary-600: #323339;
+  --dc-opacity-black-20: #00000033;
+  --dc-opacity-white-48: #ffffff7a;
+  --dc-premium-tier-2-purple: #b473f5;
+  --dc-expressive-gradient-green-start: #e5fff0cc;
+  --dc-expressive-gradient-green-end: #8af7b5cc;
+  --dc-expressive-gradient-pink-start: #fbe6ffcc;
+  --dc-expressive-gradient-pink-end: #fd99e9cc;
+  --dc-guild-boosting-blue-for-gradients: #3442d9;
+  --dc-guild-boosting-purple-for-gradients: #9b44f7;
+  --dc-primary-700: #1e1f22;
+  --dc-green-360: #3d9e60;
+  --dc-primary-400: #84858d;
+  --dc-yellow-300: #fdb833;
+  --dc-icon-voice-connected: #01783e;
+  --dc-guild-boosting-blue: #3e70dd;
+  --dc-guild-boosting-purple: #b377f3;
+  --dc-notice-background-info: #e5efff;
+  --dc-notice-background-warning: #ffe7cf;
+  --dc-notice-text-info: #003873;
+  --dc-notice-text-warning: #5e2700;
+  --dc-premium-tier-0-purple: #5865f2;
+  --dc-premium-tier-0-blue: #007cc2;
+  --dc-premium-tier-1-blue-for-gradients: #5865f2;
+  --dc-premium-tier-1-dark-blue-for-gradients: #3442d9;
+  --dc-premium-tier-2-purple-for-gradients: #8547c6;
+  --dc-premium-tier-2-purple-for-gradients-2: #b845c1;
+  --dc-premium-tier-2-pink-for-gradients: #ab5d8a;
+  --dc-platform-twitch: #9147ff;
+  --dc-platform-spotify: #1db954;
+  --dc-interactive-icon-hover: #28282d;
+  --dc-global-banner-nitro-start: #ffa4e8;
+  --dc-global-banner-nitro-middle: #97abff;
+  --dc-global-banner-nitro-end: #a0a9fa;
+  --dc-global-banner-nitro-text: #000000;
+  --dc-background-feedback-critical: #620615;
+  --dc-background-feedback-warning: #e09000;
+  --dc-background-feedback-info: #003064;
+  --dc-brand-gradient-blurple: #5865f2;
+  --dc-brand-gradient-blurple-dark: #19175c;
+  --dc-brand-160: #e6eaff;
+  --dc-opacity-blurple-32: #5865f252;
+  --dc-opacity-blurple-12: #5865f21f;
+  --dc-opacity-black-60: #00000099;
+  --dc-status-speaking: #3d9e60;
+  --dc-opacity-blurple-16: #5865f229;
+  --dc-green-300: #73c48b;
+  --dc-button-outline-primary-text: #000000;
+  --dc-status-positive-background: #008043;
+  --dc-blue-345: #5299ef;
+  --dc-expressive-gradient-nitro-green-start: #e5fff0e6;
+  --dc-expressive-gradient-nitro-green-end: #5865f2e6;
+  --dc-green-400: #269153;
+  --dc-yellow-400: #bb7300;
+  --dc-red-430: #d6363f;
+  --dc-opacity-white-4: #ffffff0a;
+  --dc-green-new-30: #62b77c;
+  --dc-opacity-green-12: #0085451f;
+  --dc-opacity-green-24: #0085453d;
+  --dc-opacity-green-36: #0085455c;
+  --dc-opacity-red-16: #d22d3929;
+  --dc-platform-gold: #ffc819;
+  --dc-opacity-white-16: #ffffff29;
+  --dc-brand-345: #94a8ff;
+  --dc-message-automod-background: #da3e440d;
+  --dc-message-automod-background-hover: #da3e441a;
+  --dc-premium-tier-2-pink-for-gradients-2: #b73ec1;
+  --dc-green-230: #92dba6;
+  --dc-opacity-black-76: #000000c2;
+  --dc-neutral-9: #e0e0e3;
+  --dc-opacity-white-24: #ffffff3d;
+  --dc-opacity-black-32: #00000052;
+  --dc-brand-260: #c7d2ff;
+  --dc-control-overlay-secondary-border-hover: #97979f33;
+  --dc-status-warning-text: #ffffff;
+  --dc-primary-860: #050506;
+  --dc-primary-130: #f3f3f4;
+  --dc-control-overlay-secondary-icon: #ffffff;
+  --dc-blurple-50: #5865f2;
+  --dc-opacity-white-12: #ffffff1f;
+  --dc-opacity-black-8: #00000014;
+  --dc-status-danger: #d6363f;
+  --dc-user-profile-toolbar-background: #ffffff;
+  --dc-user-profile-toolbar-border: #97979f33;
+  --dc-icon-brand: #525fe0;
+  --dc-icon-voice-speaking: #269153;
+  --dc-icon-feedback-notification: #d22d39;
+  --dc-ansi-black: #000000;
+  --dc-ansi-red: #e75858;
+  --dc-ansi-green: #399b5d;
+  --dc-ansi-yellow: #c07600;
+  --dc-ansi-blue: #3789ea;
+  --dc-ansi-magenta: #e444bb;
+  --dc-ansi-cyan: #0098a3;
+  --dc-ansi-white: #b6b7bc;
+  --dc-ansi-bright-black: #70717a;
+  --dc-ansi-bright-red: #ca2b37;
+  --dc-ansi-bright-green: #108e4d;
+  --dc-ansi-bright-yellow: #db6e00;
+  --dc-ansi-bright-blue: #5865f2;
+  --dc-ansi-bright-magenta: #b3269c;
+  --dc-ansi-bright-cyan: #007782;
+  --dc-ansi-bright-white: #ffffff;
+  --dc-status-warning: #bb7300;
+  --dc-status-positive-text: #ffffff;
+  --dc-premium-nitro-pink-light: #c269c3;
+}
+
+[data-discord-theme="dark"] {
+  --dc-background-surface-high: #242429;
+  --dc-background-surface-higher: #28282d;
+  --dc-background-surface-highest: #2c2d32;
+  --dc-background-base-low: #202024;
+  --dc-background-base-lower: #1a1a1e;
+  --dc-background-base-lowest: #121214;
+  --dc-background-brand: #5865f2;
+  --dc-background-code: #5865f214;
+  --dc-background-mod-subtle: #97979f1f;
+  --dc-background-mod-normal: #97979f29;
+  --dc-border-subtle: #97979f1f;
+  --dc-border-normal: #97979f33;
+  --dc-border-strong: #97979f70;
+  --dc-border-muted: #97979f0a;
+  --dc-text: #efeff1;
+  --dc-text-strong: #fbfbfb;
+  --dc-text-muted: #96979e;
+  --dc-text-subtle: #abacb2;
+  --dc-text-link: #4d96ee;
+  --dc-text-brand: #798df9;
+  --dc-tabs-indicator-default: #788cfa;
+  --dc-text-feedback-critical: #f87e7a;
+  --dc-text-feedback-positive: #5eb479;
+  --dc-mention-background: #5865f23d;
+  --dc-mention-foreground: #a9bbff;
+  --dc-icon: #efeff1;
+  --dc-icon-subtle: #abacb2;
+  --dc-icon-muted: #96979e;
+  --dc-icon-strong: #fbfbfb;
+  --dc-control-primary-background: #5865f2;
+  --dc-control-primary-border: #ffffff14;
+  --dc-control-primary-text: #ffffff;
+  --dc-control-secondary-background: #97979f1f;
+  --dc-control-secondary-border: #97979f0a;
+  --dc-control-secondary-text: #fbfbfb;
+  --dc-control-critical-primary-background: #d22d39;
+  --dc-control-critical-primary-border: #ffffff14;
+  --dc-control-critical-primary-text: #ffffff;
+  --dc-control-connected-background: #008545;
+  --dc-control-connected-border: #ffffff14;
+  --dc-control-connected-text: #ffffff;
+  --dc-input-background: #0000001f;
+  --dc-input-border: #97979f33;
+  --dc-input-placeholder-text: #8f9097;
+  --dc-input-text: #efeff1;
+  --dc-message-highlight-background: #5865f229;
+  --dc-message-mentioned-background: #f8a30014;
+  --dc-modal-background: #242429;
+  --dc-modal-footer-background: #242429;
+  --dc-spine: #474851;
+  --dc-chat-text-muted: #81828a;
+  --dc-embed-background: #242429;
+  --dc-background-feedback-notification: #d22d39;
+  --dc-checkbox-border: #97979fa3;
+  --dc-checkbox-background: #00000014;
+  --dc-background-mod-strong: #97979f33;
+  --dc-background-mod-muted: #97979f14;
+  --dc-channels: #81828a;
+  --dc-interactive-text: #abacb2;
+  --dc-interactive-text-active: #fbfbfb;
+  --dc-icon-feedback-warning: #ea9800;
+  --dc-icon-feedback-positive: #5eb479;
+  --dc-avatar-status-online: #45a366;
+  --dc-avatar-status-idle: #ffc04e;
+  --dc-avatar-status-dnd: #da3e44;
+  --dc-avatar-status-offline: #84858d;
+  --dc-checkbox-border-selected: #97979f1f;
+  --dc-radio-background: #00000014;
+  --dc-switch-background: #0000001f;
+  --dc-switch-border: #97979f33;
+  --dc-switch-thumb-background: #ffffff;
+  --dc-switch-thumb-icon: #2f3035;
+  --dc-control-brand-foreground: #8ca0fd;
+  --dc-reaction-background-reacted: #5865f23d;
+  --dc-reaction-text-reacted: #b9c8ff;
+  --dc-chat-background: #222327;
+  --dc-input-icon: #abacb2;
+  --dc-spoiler-hidden-background: #666770;
+  --dc-channel-text-area-placeholder: #6c6d76;
+  --dc-text-code: #e4e4e6;
+  --dc-status-positive: #3d9e60;
+  --dc-polls-victor-fill: #3d9e6033;
+  --dc-background-scrim: #000000b8;
+  --dc-code-keyword: #ff9691;
+  --dc-code-title: #9db0ff;
+  --dc-code-variable: #e4e4e6;
+  --dc-code-decorator: #f49f00;
+  --dc-code-number: #efa275;
+  --dc-code-operator: #ffaba6;
+  --dc-code-string: #73c48b;
+  --dc-code-regexp: #73c48b;
+  --dc-code-builtin: #f49f00;
+  --dc-code-comment: #999aa1;
+  --dc-code-addition: #7ac991;
+  --dc-code-deletion: #ff9691;
+  --dc-code-addition-background: #0085451f;
+  --dc-code-deletion-background: #d22d391f;
+  --dc-code-namespace: #82b7f8;
+  --dc-code-escape: #ff8be2;
+  --dc-code-error: #ff9691;
+  --dc-message-background-hover: #97979f1f;
+  --dc-message-mentioned-background-hover: #f8a3000a;
+  --dc-message-highlight-background-hover: #5865f21f;
+  --dc-interactive-background-hover: #97979f1f;
+  --dc-interactive-background-active: #97979f29;
+  --dc-interactive-background-selected: #97979f33;
+  --dc-control-primary-background-hover: #4452bb;
+  --dc-control-primary-background-active: #3a48a3;
+  --dc-control-secondary-background-hover: #97979f29;
+  --dc-control-secondary-background-active: #97979f33;
+  --dc-control-critical-primary-background-hover: #a9232e;
+  --dc-control-critical-primary-background-active: #971d28;
+  --dc-control-connected-background-hover: #006c37;
+  --dc-control-connected-background-active: #005f30;
+  --dc-reaction-background-hover: #97979f29;
+  --dc-scrollbar-auto-thumb: #666770;
+  --dc-scrollbar-thin-thumb: #5f606a;
+  --dc-shadow-low: 0 1px 4px 0 #00000024;
+  --dc-shadow-medium: 0 4px 8px 0 #00000029;
+  --dc-shadow-high: 0 12px 24px 0 #0000003d;
+  --dc-reaction-border-hover: #97979f0a;
+  --dc-reaction-background-active: #97979f33;
+  --dc-reaction-border-active: #97979f70;
+  --dc-checkbox-border-hover: #97979fcc;
+  --dc-switch-border-hover: #97979f66;
+  --dc-spoiler-hidden-background-hover: #84858d;
+  --dc-input-background-error: #d22d390a;
+  --dc-input-border-readonly: #ffffff14;
+  --dc-border-focus: #6aa8f4;
+  --dc-weight-body: 400;
+  --dc-avatar-shadow: #00000029;
+  --dc-weight-link: 500;
+  --dc-shadow-border: 0 0 0 1px #ffffff14;
+  --dc-toast-success-background: #0085451f;
+  --dc-toast-success-border: #34995b;
+  --dc-toast-critical-background: #d22d391f;
+  --dc-toast-critical-border: #e24d50;
+  --dc-icon-feedback-critical: #f87e7a;
+  --dc-badge-secondary-background: #97979f29;
+  --dc-badge-primary-background: #5865f2;
+  --dc-badge-expressive-background: #ffffff;
+  --dc-badge-warning-background: #faaa00;
+  --dc-badge-critical-background: #d22d39;
+  --dc-badge-success-background: #008545;
+  --dc-badge-notification-background: #d22d39;
+  --dc-badge-inverted-background: #ffffff;
+  --dc-badge-common-background: #97979f3d;
+  --dc-badge-rare-background: #5865f23d;
+  --dc-badge-epic-background: #a056f23d;
+  --dc-badge-mythic-background: #fe6e0d3d;
+  --dc-badge-secondary-text: #fbfbfb;
+  --dc-badge-primary-text: #ffffff;
+  --dc-badge-expressive-text: #2f3035;
+  --dc-badge-warning-text: #000000;
+  --dc-badge-critical-text: #ffffff;
+  --dc-badge-success-text: #ffffff;
+  --dc-badge-notification-text: #ffffff;
+  --dc-badge-inverted-text: #000000;
+  --dc-badge-common-text: #c9cace;
+  --dc-badge-rare-text: #a0a9fa;
+  --dc-badge-epic-text: #ca9ef9;
+  --dc-badge-mythic-text: #fe9242;
+  --dc-badge-premium-text: #ffffff;
+  --dc-badge-common-border: #81828a;
+  --dc-badge-rare-border-gradient-start: #5865f2;
+  --dc-badge-rare-border-gradient-end: #2d35ad;
+  --dc-badge-epic-border-gradient-start: #ff4cd2;
+  --dc-badge-epic-border-gradient-end: #a056f2;
+  --dc-badge-mythic-border-gradient-start: #ffe047;
+  --dc-badge-mythic-border-gradient-end: #fe6e0d;
+  --dc-badge-premium-background-gradient-start: #8547c6;
+  --dc-badge-premium-background-gradient-mid: #b845c1;
+  --dc-badge-premium-background-gradient-end: #ab5d8a;
+  --dc-interactive-text-hover: #fbfbfb;
+  --dc-control-critical-secondary-background: #97979f1f;
+  --dc-control-critical-secondary-border: #97979f0a;
+  --dc-control-critical-secondary-text: #f87e7a;
+  --dc-control-critical-secondary-background-hover: #97979f29;
+  --dc-control-critical-secondary-background-active: #97979f33;
+  --dc-control-overlay-primary-background: #ffffff;
+  --dc-control-overlay-primary-border: #97979f1f;
+  --dc-control-overlay-primary-text: #000000;
+  --dc-control-overlay-primary-background-hover: #e0e0e3;
+  --dc-control-overlay-primary-background-active: #c2c2c7;
+  --dc-control-overlay-secondary-background: #0000008f;
+  --dc-control-overlay-secondary-border: #97979f0a;
+  --dc-control-overlay-secondary-text: #ffffff;
+  --dc-control-overlay-secondary-background-hover: #000000a3;
+  --dc-control-expressive-background: #ffffff;
+  --dc-control-expressive-text: #000000;
+  --dc-control-expressive-background-hover: #ffffff;
+  --dc-control-expressive-background-active: #efeff1;
+  --dc-control-icon-only-icon: #abacb2;
+  --dc-control-icon-only-icon-hover: #fbfbfb;
+  --dc-control-icon-only-background-hover: #97979f29;
+  --dc-control-icon-only-background-active: #97979f33;
+  --dc-control-icon-only-border-hover: #97979f0a;
+  --dc-togglebutton-background-selected: #5865f229;
+  --dc-togglebutton-background-selected-hover: #5865f23d;
+  --dc-togglebutton-background-selected-active: #97979f33;
+  --dc-togglebutton-border-selected: #5865f2;
+  --dc-togglebutton-border-active: #5865f2d6;
+  --dc-togglebutton-icon: #efeff1;
+  --dc-togglebutton-icon-selected: #fbfbfb;
+  --dc-togglebutton-critical-icon: #efeff1;
+  --dc-togglebutton-critical-icon-selected: #da3e44;
+  --dc-togglebutton-critical-background-selected: #d22d391f;
+  --dc-togglebutton-critical-background-selected-hover: #d22d3929;
+  --dc-togglebutton-critical-border-active: #d22d3952;
+  --dc-togglebutton-icon-only-icon: #efeff1;
+  --dc-togglebutton-icon-only-icon-hover: #fbfbfb;
+  --dc-togglebutton-icon-only-icon-selected: #fbfbfb;
+  --dc-slider-track-background: #474851;
+  --dc-input-border-error: #f87e7a;
+  --dc-input-border-active: #5865f2;
+  --dc-switch-background-active: #3a48a3;
+  --dc-background-feedback-mod-critical: #d22d3914;
+  --dc-premium-perk-blue: #80a6ff;
+  --dc-premium-perk-purple: #d09aff;
+  --dc-premium-perk-pink: #ff80f4;
+  --dc-brand-400: #7487f8;
+  --dc-primary-100: #fbfbfb;
+  --dc-background-feedback-mod-info: #0074e314;
+  --dc-background-feedback-mod-positive: #00854514;
+  --dc-background-feedback-mod-warning: #f8a30014;
+  --dc-inlinenotice-border-critical: #d22d3985;
+  --dc-inlinenotice-border-info: #0074e385;
+  --dc-inlinenotice-border-positive: #00854585;
+  --dc-inlinenotice-border-warning: #f8a30052;
+  --dc-icon-feedback-info: #66a5f3;
+  --dc-card-background: #242429;
+  --dc-border-feedback-critical: #f87e7a;
+  --dc-text-feedback-warning: #ea9800;
+  --dc-text-overlay-dark: #000000;
+  --dc-brand-500: #5865f2;
+  --dc-brand-360: #8ca0fd;
+  --dc-control-overlay-secondary-background-active: #0000008f;
+  --dc-opacity-white-40: #ffffff66;
+  --dc-expressive-gradient-nitro-pink-start: #8c138166;
+  --dc-expressive-gradient-nitro-pink-end: #1414cb66;
+  --dc-expressive-gradient-purple-start: #a056f24d;
+  --dc-expressive-gradient-purple-end: #3e16894d;
+  --dc-expressive-gradient-blue-start: #5865f24d;
+  --dc-expressive-gradient-blue-end: #161a8a4d;
+  --dc-app-frame-border: #97979f1f;
+  --dc-primary-660: #242429;
+  --dc-home-background: #27272c;
+  --dc-text-overlay-light: #ffffff;
+  --dc-channel-icon: #81828a;
+  --dc-guild-boosting-pink-refresh: #ff4cd2;
+  --dc-guild-boosting-pink: #ff73fa;
+  --dc-notice-background-positive: #002b0e;
+  --dc-notice-text-positive: #99e0ad;
+  --dc-interactive-icon: #abacb2;
+  --dc-icon-overlay-dark: #000000;
+  --dc-guild-profile-banner-background: #121214;
+  --dc-text-status-online: #3d9e60;
+  --dc-text-status-offline: #9d9ea5;
+  --dc-progressbar-indicator-background: #5865f2;
+  --dc-progressbar-track-background: #97979f33;
+  --dc-notice-background-critical: #4f000f;
+  --dc-notice-text-critical: #ffc0bd;
+  --dc-interactive-icon-active: #fbfbfb;
+  --dc-primary-200: #e4e4e6;
+  --dc-primary-500: #4f505a;
+  --dc-primary-630: #2c2d32;
+  --dc-primary-800: #121214;
+  --dc-red-400: #da3e44;
+  --dc-icon-voice-muted: #da3e44;
+  --dc-opacity-red-12: #d22d391f;
+  --dc-opacity-red-24: #d22d393d;
+  --dc-user-profile-overlay-background: #2c2d32;
+  --dc-user-profile-overlay-background-hover: #97979f1f;
+  --dc-user-profile-border: #97979f1f;
+  --dc-user-profile-background-hover: #97979f1f;
+  --dc-opacity-white-8: #ffffff14;
+  --dc-opacity-black-40: #00000066;
+  --dc-brand-430: #6c7ff6;
+  --dc-brand-560: #4654c0;
+  --dc-brand-600: #3a48a3;
+  --dc-primary-300: #c9cace;
+  --dc-plum-20: #1d1d21;
+  --dc-primary-600: #323339;
+  --dc-opacity-black-20: #00000033;
+  --dc-opacity-white-48: #ffffff7a;
+  --dc-premium-tier-2-purple: #b473f5;
+  --dc-expressive-gradient-green-start: #21bb634d;
+  --dc-expressive-gradient-green-end: #0066384d;
+  --dc-expressive-gradient-pink-start: #b3269c4d;
+  --dc-expressive-gradient-pink-end: #6600664d;
+  --dc-guild-boosting-blue-for-gradients: #3442d9;
+  --dc-guild-boosting-purple-for-gradients: #9b44f7;
+  --dc-primary-700: #1e1f22;
+  --dc-green-360: #3d9e60;
+  --dc-primary-400: #84858d;
+  --dc-yellow-300: #fdb833;
+  --dc-icon-voice-connected: #53ad71;
+  --dc-guild-boosting-blue: #3e70dd;
+  --dc-guild-boosting-purple: #b377f3;
+  --dc-notice-background-info: #00234f;
+  --dc-notice-background-warning: #431000;
+  --dc-notice-text-info: #b0d2ff;
+  --dc-notice-text-warning: #ffc356;
+  --dc-premium-tier-0-purple: #5865f2;
+  --dc-premium-tier-0-blue: #007cc2;
+  --dc-premium-tier-1-blue-for-gradients: #5865f2;
+  --dc-premium-tier-1-dark-blue-for-gradients: #3442d9;
+  --dc-premium-tier-2-purple-for-gradients: #8547c6;
+  --dc-premium-tier-2-purple-for-gradients-2: #b845c1;
+  --dc-premium-tier-2-pink-for-gradients: #ab5d8a;
+  --dc-platform-twitch: #9147ff;
+  --dc-platform-spotify: #1db954;
+  --dc-interactive-icon-hover: #fbfbfb;
+  --dc-global-banner-nitro-start: #851d6b;
+  --dc-global-banner-nitro-middle: #273478;
+  --dc-global-banner-nitro-end: #000066;
+  --dc-global-banner-nitro-text: #ffffff;
+  --dc-background-feedback-critical: #620615;
+  --dc-background-feedback-warning: #e09000;
+  --dc-background-feedback-info: #003064;
+  --dc-brand-gradient-blurple: #5865f2;
+  --dc-brand-gradient-blurple-dark: #19175c;
+  --dc-brand-160: #e6eaff;
+  --dc-opacity-blurple-32: #5865f252;
+  --dc-opacity-blurple-12: #5865f21f;
+  --dc-opacity-black-60: #00000099;
+  --dc-status-speaking: #3d9e60;
+  --dc-opacity-blurple-16: #5865f229;
+  --dc-green-300: #73c48b;
+  --dc-button-outline-primary-text: #ffffff;
+  --dc-status-positive-background: #008043;
+  --dc-blue-345: #5299ef;
+  --dc-expressive-gradient-nitro-green-start: #21bb6366;
+  --dc-expressive-gradient-nitro-green-end: #1414cb66;
+  --dc-green-400: #269153;
+  --dc-yellow-400: #bb7300;
+  --dc-red-430: #d6363f;
+  --dc-opacity-white-4: #ffffff0a;
+  --dc-green-new-30: #62b77c;
+  --dc-opacity-green-12: #0085451f;
+  --dc-opacity-green-24: #0085453d;
+  --dc-opacity-green-36: #0085455c;
+  --dc-opacity-red-16: #d22d3929;
+  --dc-platform-gold: #ffc819;
+  --dc-opacity-white-16: #ffffff29;
+  --dc-brand-345: #94a8ff;
+  --dc-message-automod-background: #f6777414;
+  --dc-message-automod-background-hover: #da3e441a;
+  --dc-premium-tier-2-pink-for-gradients-2: #b73ec1;
+  --dc-green-230: #92dba6;
+  --dc-opacity-black-76: #000000c2;
+  --dc-neutral-9: #e0e0e3;
+  --dc-opacity-white-24: #ffffff3d;
+  --dc-opacity-black-32: #00000052;
+  --dc-brand-260: #c7d2ff;
+  --dc-control-overlay-secondary-border-hover: #97979f0a;
+  --dc-status-warning-text: #000000;
+  --dc-primary-860: #050506;
+  --dc-primary-130: #f3f3f4;
+  --dc-control-overlay-secondary-icon: #ffffff;
+  --dc-blurple-50: #5865f2;
+  --dc-opacity-white-12: #ffffff1f;
+  --dc-opacity-black-8: #00000014;
+  --dc-status-danger: #da3e44;
+  --dc-user-profile-toolbar-background: #2c2d32;
+  --dc-user-profile-toolbar-border: #97979f0a;
+  --dc-icon-brand: #798df9;
+  --dc-icon-voice-speaking: #3d9e60;
+  --dc-icon-feedback-notification: #d22d39;
+  --dc-ansi-black: #000000;
+  --dc-ansi-red: #de464a;
+  --dc-ansi-green: #1b8d4d;
+  --dc-ansi-yellow: #b36c00;
+  --dc-ansi-blue: #1a7ce6;
+  --dc-ansi-magenta: #d53fae;
+  --dc-ansi-cyan: #008995;
+  --dc-ansi-white: #b6b7bc;
+  --dc-ansi-bright-black: #70717a;
+  --dc-ansi-bright-red: #f47470;
+  --dc-ansi-bright-green: #21bb63;
+  --dc-ansi-bright-yellow: #e79418;
+  --dc-ansi-bright-blue: #5865f2;
+  --dc-ansi-bright-magenta: #ff4cd2;
+  --dc-ansi-bright-cyan: #2fa9b3;
+  --dc-ansi-bright-white: #ffffff;
+  --dc-status-warning: #fdb833;
+  --dc-status-positive-text: #ffffff;
+  --dc-premium-nitro-pink-light: #c269c3;
+}
+
+[data-discord-theme="onyx"] {
+  --dc-background-surface-high: #0a0a0c;
+  --dc-background-surface-higher: #121214;
+  --dc-background-surface-highest: #17181b;
+  --dc-background-base-low: #000000;
+  --dc-background-base-lower: #000000;
+  --dc-background-base-lowest: #000000;
+  --dc-background-brand: #5865f2;
+  --dc-background-code: #5865f214;
+  --dc-background-mod-subtle: #97979f1f;
+  --dc-background-mod-normal: #97979f33;
+  --dc-border-subtle: #97979f33;
+  --dc-border-normal: #97979f3d;
+  --dc-border-strong: #97979f70;
+  --dc-border-muted: #97979f29;
+  --dc-text: #d4d5d8;
+  --dc-text-strong: #dcdcdf;
+  --dc-text-muted: #81828a;
+  --dc-text-subtle: #96979e;
+  --dc-text-link: #2781e7;
+  --dc-text-brand: #6374f4;
+  --dc-tabs-indicator-default: #6373f5;
+  --dc-text-feedback-critical: #eb5f5e;
+  --dc-text-feedback-positive: #41a063;
+  --dc-mention-background: #5865f23d;
+  --dc-mention-foreground: #8ca0fd;
+  --dc-icon: #d4d5d8;
+  --dc-icon-subtle: #96979e;
+  --dc-icon-muted: #81828a;
+  --dc-icon-strong: #dcdcdf;
+  --dc-control-primary-background: #5865f2;
+  --dc-control-primary-border: #ffffff14;
+  --dc-control-primary-text: #ffffff;
+  --dc-control-secondary-background: #97979f1f;
+  --dc-control-secondary-border: #97979f29;
+  --dc-control-secondary-text: #dcdcdf;
+  --dc-control-critical-primary-background: #d22d39;
+  --dc-control-critical-primary-border: #ffffff14;
+  --dc-control-critical-primary-text: #ffffff;
+  --dc-control-connected-background: #008545;
+  --dc-control-connected-border: #ffffff14;
+  --dc-control-connected-text: #ffffff;
+  --dc-input-background: #0000001f;
+  --dc-input-border: #97979f3d;
+  --dc-input-placeholder-text: #7d7e87;
+  --dc-input-text: #d4d5d8;
+  --dc-message-highlight-background: #5865f229;
+  --dc-message-mentioned-background: #f8a30014;
+  --dc-modal-background: #0a0a0c;
+  --dc-modal-footer-background: #0a0a0c;
+  --dc-spine: #383940;
+  --dc-chat-text-muted: #73747d;
+  --dc-embed-background: #0a0a0c;
+  --dc-background-feedback-notification: #d22d39;
+  --dc-checkbox-border: #97979fa3;
+  --dc-checkbox-background: #00000014;
+  --dc-background-mod-strong: #97979f3d;
+  --dc-background-mod-muted: #97979f14;
+  --dc-channels: #7a7b83;
+  --dc-interactive-text: #96979e;
+  --dc-interactive-text-active: #dcdcdf;
+  --dc-icon-feedback-warning: #ce8100;
+  --dc-icon-feedback-positive: #41a063;
+  --dc-avatar-status-online: #45a366;
+  --dc-avatar-status-idle: #ffc04e;
+  --dc-avatar-status-dnd: #da3e44;
+  --dc-avatar-status-offline: #84858d;
+  --dc-checkbox-border-selected: #97979f33;
+  --dc-radio-background: #00000014;
+  --dc-switch-background: #0000001f;
+  --dc-switch-border: #97979f33;
+  --dc-switch-thumb-background: #ffffff;
+  --dc-switch-thumb-icon: #2f3035;
+  --dc-control-brand-foreground: #8ca0fd;
+  --dc-reaction-background-reacted: #5865f23d;
+  --dc-reaction-text-reacted: #9aadff;
+  --dc-chat-background: #101013;
+  --dc-input-icon: #96979e;
+  --dc-spoiler-hidden-background: #595a63;
+  --dc-channel-text-area-placeholder: #6c6d76;
+  --dc-text-code: #c9cace;
+  --dc-status-positive: #3d9e60;
+  --dc-polls-victor-fill: #3d9e6033;
+  --dc-background-scrim: #000000b8;
+  --dc-code-keyword: #f67774;
+  --dc-code-title: #8195fb;
+  --dc-code-variable: #c9cace;
+  --dc-code-decorator: #dc8d00;
+  --dc-code-number: #e18752;
+  --dc-code-operator: #fc8884;
+  --dc-code-string: #57af74;
+  --dc-code-regexp: #57af74;
+  --dc-code-builtin: #dc8d00;
+  --dc-code-comment: #888991;
+  --dc-code-addition: #5bb277;
+  --dc-code-deletion: #f67774;
+  --dc-code-addition-background: #0085451f;
+  --dc-code-deletion-background: #d22d391f;
+  --dc-code-namespace: #5ea0f1;
+  --dc-code-escape: #ff59d5;
+  --dc-code-error: #f67774;
+  --dc-message-background-hover: #97979f1f;
+  --dc-message-mentioned-background-hover: #f8a3000a;
+  --dc-message-highlight-background-hover: #5865f21f;
+  --dc-interactive-background-hover: #97979f1f;
+  --dc-interactive-background-active: #97979f33;
+  --dc-interactive-background-selected: #97979f3d;
+  --dc-control-primary-background-hover: #4452bb;
+  --dc-control-primary-background-active: #3a48a3;
+  --dc-control-secondary-background-hover: #97979f33;
+  --dc-control-secondary-background-active: #97979f3d;
+  --dc-control-critical-primary-background-hover: #a9232e;
+  --dc-control-critical-primary-background-active: #971d28;
+  --dc-control-connected-background-hover: #006c37;
+  --dc-control-connected-background-active: #005f30;
+  --dc-reaction-background-hover: #97979f33;
+  --dc-scrollbar-auto-thumb: #595a63;
+  --dc-scrollbar-thin-thumb: #595a63;
+  --dc-shadow-low: 0 1px 4px 0 #00000024;
+  --dc-shadow-medium: 0 4px 8px 0 #00000029;
+  --dc-shadow-high: 0 12px 24px 0 #0000003d;
+  --dc-reaction-border-hover: #97979f29;
+  --dc-reaction-background-active: #97979f3d;
+  --dc-reaction-border-active: #97979f70;
+  --dc-checkbox-border-hover: #97979fcc;
+  --dc-switch-border-hover: #97979f66;
+  --dc-spoiler-hidden-background-hover: #767780;
+  --dc-input-background-error: #d22d390a;
+  --dc-input-border-readonly: #ffffff1f;
+  --dc-border-focus: #6aa8f4;
+  --dc-weight-body: 400;
+  --dc-avatar-shadow: #00000029;
+  --dc-weight-link: 500;
+  --dc-shadow-border: 0 0 0 1px #ffffff14;
+  --dc-toast-success-background: #0085451f;
+  --dc-toast-success-border: #34995b;
+  --dc-toast-critical-background: #d22d391f;
+  --dc-toast-critical-border: #e24d50;
+  --dc-icon-feedback-critical: #eb5f5e;
+  --dc-badge-secondary-background: #97979f33;
+  --dc-badge-primary-background: #5865f2;
+  --dc-badge-expressive-background: #ffffff;
+  --dc-badge-warning-background: #faaa00;
+  --dc-badge-critical-background: #d22d39;
+  --dc-badge-success-background: #008545;
+  --dc-badge-notification-background: #d22d39;
+  --dc-badge-inverted-background: #ffffff;
+  --dc-badge-common-background: #97979f3d;
+  --dc-badge-rare-background: #5865f23d;
+  --dc-badge-epic-background: #a056f23d;
+  --dc-badge-mythic-background: #fe6e0d3d;
+  --dc-badge-secondary-text: #dcdcdf;
+  --dc-badge-primary-text: #ffffff;
+  --dc-badge-expressive-text: #2f3035;
+  --dc-badge-warning-text: #000000;
+  --dc-badge-critical-text: #ffffff;
+  --dc-badge-success-text: #ffffff;
+  --dc-badge-notification-text: #ffffff;
+  --dc-badge-inverted-text: #000000;
+  --dc-badge-common-text: #c9cace;
+  --dc-badge-rare-text: #a0a9fa;
+  --dc-badge-epic-text: #ca9ef9;
+  --dc-badge-mythic-text: #fe9242;
+  --dc-badge-premium-text: #ffffff;
+  --dc-badge-common-border: #81828a;
+  --dc-badge-rare-border-gradient-start: #5865f2;
+  --dc-badge-rare-border-gradient-end: #2d35ad;
+  --dc-badge-epic-border-gradient-start: #ff4cd2;
+  --dc-badge-epic-border-gradient-end: #a056f2;
+  --dc-badge-mythic-border-gradient-start: #ffe047;
+  --dc-badge-mythic-border-gradient-end: #fe6e0d;
+  --dc-badge-premium-background-gradient-start: #8547c6;
+  --dc-badge-premium-background-gradient-mid: #b845c1;
+  --dc-badge-premium-background-gradient-end: #ab5d8a;
+  --dc-interactive-text-hover: #dcdcdf;
+  --dc-control-critical-secondary-background: #97979f1f;
+  --dc-control-critical-secondary-border: #97979f29;
+  --dc-control-critical-secondary-text: #eb5f5e;
+  --dc-control-critical-secondary-background-hover: #97979f33;
+  --dc-control-critical-secondary-background-active: #97979f3d;
+  --dc-control-overlay-primary-background: #ffffff;
+  --dc-control-overlay-primary-border: #97979f33;
+  --dc-control-overlay-primary-text: #000000;
+  --dc-control-overlay-primary-background-hover: #e0e0e3;
+  --dc-control-overlay-primary-background-active: #c2c2c7;
+  --dc-control-overlay-secondary-background: #0000008f;
+  --dc-control-overlay-secondary-border: #97979f29;
+  --dc-control-overlay-secondary-text: #ffffff;
+  --dc-control-overlay-secondary-background-hover: #000000a3;
+  --dc-control-expressive-background: #ffffff;
+  --dc-control-expressive-text: #000000;
+  --dc-control-expressive-background-hover: #ffffff;
+  --dc-control-expressive-background-active: #efeff1;
+  --dc-control-icon-only-icon: #96979e;
+  --dc-control-icon-only-icon-hover: #dcdcdf;
+  --dc-control-icon-only-background-hover: #97979f33;
+  --dc-control-icon-only-background-active: #97979f3d;
+  --dc-control-icon-only-border-hover: #97979f29;
+  --dc-togglebutton-background-selected: #5865f229;
+  --dc-togglebutton-background-selected-hover: #5865f23d;
+  --dc-togglebutton-background-selected-active: #97979f3d;
+  --dc-togglebutton-border-selected: #5865f2;
+  --dc-togglebutton-border-active: #5865f2d6;
+  --dc-togglebutton-icon: #d4d5d8;
+  --dc-togglebutton-icon-selected: #dcdcdf;
+  --dc-togglebutton-critical-icon: #d4d5d8;
+  --dc-togglebutton-critical-icon-selected: #da3e44;
+  --dc-togglebutton-critical-background-selected: #d22d391f;
+  --dc-togglebutton-critical-background-selected-hover: #d22d3929;
+  --dc-togglebutton-critical-border-active: #d22d3952;
+  --dc-togglebutton-icon-only-icon: #d4d5d8;
+  --dc-togglebutton-icon-only-icon-hover: #dcdcdf;
+  --dc-togglebutton-icon-only-icon-selected: #dcdcdf;
+  --dc-slider-track-background: #383940;
+  --dc-input-border-error: #eb5f5e;
+  --dc-input-border-active: #5865f2;
+  --dc-switch-background-active: #3a48a3;
+  --dc-background-feedback-mod-critical: #d22d3914;
+  --dc-premium-perk-blue: #80a6ff;
+  --dc-premium-perk-purple: #d09aff;
+  --dc-premium-perk-pink: #ff80f4;
+  --dc-brand-400: #7487f8;
+  --dc-primary-100: #fbfbfb;
+  --dc-background-feedback-mod-info: #0074e314;
+  --dc-background-feedback-mod-positive: #00854514;
+  --dc-background-feedback-mod-warning: #f8a30014;
+  --dc-inlinenotice-border-critical: #d22d3999;
+  --dc-inlinenotice-border-info: #0074e399;
+  --dc-inlinenotice-border-positive: #00854599;
+  --dc-inlinenotice-border-warning: #f8a300b8;
+  --dc-icon-feedback-info: #4591ec;
+  --dc-card-background: #0a0a0c;
+  --dc-border-feedback-critical: #eb5f5e;
+  --dc-text-feedback-warning: #ce8100;
+  --dc-text-overlay-dark: #000000;
+  --dc-brand-500: #5865f2;
+  --dc-brand-360: #8ca0fd;
+  --dc-control-overlay-secondary-background-active: #0000008f;
+  --dc-opacity-white-40: #ffffff66;
+  --dc-expressive-gradient-nitro-pink-start: #8c13814d;
+  --dc-expressive-gradient-nitro-pink-end: #1414cb4d;
+  --dc-expressive-gradient-purple-start: #a056f240;
+  --dc-expressive-gradient-purple-end: #3e168940;
+  --dc-expressive-gradient-blue-start: #5865f240;
+  --dc-expressive-gradient-blue-end: #161a8a40;
+  --dc-app-frame-border: #97979f33;
+  --dc-primary-660: #242429;
+  --dc-home-background: #27272c;
+  --dc-text-overlay-light: #ffffff;
+  --dc-channel-icon: #7a7b83;
+  --dc-guild-boosting-pink-refresh: #ff4cd2;
+  --dc-guild-boosting-pink: #ff73fa;
+  --dc-notice-background-positive: #001002;
+  --dc-notice-text-positive: #7ecb94;
+  --dc-interactive-icon: #96979e;
+  --dc-icon-overlay-dark: #000000;
+  --dc-guild-profile-banner-background: #000000;
+  --dc-text-status-online: #3d9e60;
+  --dc-text-status-offline: #9d9ea5;
+  --dc-progressbar-indicator-background: #5865f2;
+  --dc-progressbar-track-background: #97979f3d;
+  --dc-notice-background-critical: #230004;
+  --dc-notice-text-critical: #ffa09b;
+  --dc-interactive-icon-active: #dcdcdf;
+  --dc-primary-200: #e4e4e6;
+  --dc-primary-500: #4f505a;
+  --dc-primary-630: #2c2d32;
+  --dc-primary-800: #121214;
+  --dc-red-400: #da3e44;
+  --dc-icon-voice-muted: #da3e44;
+  --dc-opacity-red-12: #d22d391f;
+  --dc-opacity-red-24: #d22d393d;
+  --dc-user-profile-overlay-background: #17181b;
+  --dc-user-profile-overlay-background-hover: #97979f1f;
+  --dc-user-profile-border: #97979f33;
+  --dc-user-profile-background-hover: #97979f1f;
+  --dc-opacity-white-8: #ffffff14;
+  --dc-opacity-black-40: #00000066;
+  --dc-brand-430: #6c7ff6;
+  --dc-brand-560: #4654c0;
+  --dc-brand-600: #3a48a3;
+  --dc-primary-300: #c9cace;
+  --dc-plum-20: #1d1d21;
+  --dc-primary-600: #323339;
+  --dc-opacity-black-20: #00000033;
+  --dc-opacity-white-48: #ffffff7a;
+  --dc-premium-tier-2-purple: #b473f5;
+  --dc-expressive-gradient-green-start: #21bb6340;
+  --dc-expressive-gradient-green-end: #00663840;
+  --dc-expressive-gradient-pink-start: #b3269c40;
+  --dc-expressive-gradient-pink-end: #66006640;
+  --dc-guild-boosting-blue-for-gradients: #3442d9;
+  --dc-guild-boosting-purple-for-gradients: #9b44f7;
+  --dc-primary-700: #1e1f22;
+  --dc-green-360: #3d9e60;
+  --dc-primary-400: #84858d;
+  --dc-yellow-300: #fdb833;
+  --dc-icon-voice-connected: #3d9e60;
+  --dc-guild-boosting-blue: #3e70dd;
+  --dc-guild-boosting-purple: #b377f3;
+  --dc-notice-background-info: #000a24;
+  --dc-notice-background-warning: #240000;
+  --dc-notice-text-info: #8abcfa;
+  --dc-notice-text-warning: #faaa00;
+  --dc-premium-tier-0-purple: #5865f2;
+  --dc-premium-tier-0-blue: #007cc2;
+  --dc-premium-tier-1-blue-for-gradients: #5865f2;
+  --dc-premium-tier-1-dark-blue-for-gradients: #3442d9;
+  --dc-premium-tier-2-purple-for-gradients: #8547c6;
+  --dc-premium-tier-2-purple-for-gradients-2: #b845c1;
+  --dc-premium-tier-2-pink-for-gradients: #ab5d8a;
+  --dc-platform-twitch: #9147ff;
+  --dc-platform-spotify: #1db954;
+  --dc-interactive-icon-hover: #dcdcdf;
+  --dc-global-banner-nitro-start: #851d6b;
+  --dc-global-banner-nitro-middle: #273478;
+  --dc-global-banner-nitro-end: #000066;
+  --dc-global-banner-nitro-text: #ffffff;
+  --dc-background-feedback-critical: #620615;
+  --dc-background-feedback-warning: #e09000;
+  --dc-background-feedback-info: #003064;
+  --dc-brand-gradient-blurple: #5865f2;
+  --dc-brand-gradient-blurple-dark: #19175c;
+  --dc-brand-160: #e6eaff;
+  --dc-opacity-blurple-32: #5865f252;
+  --dc-opacity-blurple-12: #5865f21f;
+  --dc-opacity-black-60: #00000099;
+  --dc-status-speaking: #3d9e60;
+  --dc-opacity-blurple-16: #5865f229;
+  --dc-green-300: #73c48b;
+  --dc-button-outline-primary-text: #ffffff;
+  --dc-status-positive-background: #008043;
+  --dc-blue-345: #5299ef;
+  --dc-expressive-gradient-nitro-green-start: #21bb634d;
+  --dc-expressive-gradient-nitro-green-end: #1414cb4d;
+  --dc-green-400: #269153;
+  --dc-yellow-400: #bb7300;
+  --dc-red-430: #d6363f;
+  --dc-opacity-white-4: #ffffff0a;
+  --dc-green-new-30: #62b77c;
+  --dc-opacity-green-12: #0085451f;
+  --dc-opacity-green-24: #0085453d;
+  --dc-opacity-green-36: #0085455c;
+  --dc-opacity-red-16: #d22d3929;
+  --dc-platform-gold: #ffc819;
+  --dc-opacity-white-16: #ffffff29;
+  --dc-brand-345: #94a8ff;
+  --dc-message-automod-background: #f6777414;
+  --dc-message-automod-background-hover: #da3e441a;
+  --dc-premium-tier-2-pink-for-gradients-2: #b73ec1;
+  --dc-green-230: #92dba6;
+  --dc-opacity-black-76: #000000c2;
+  --dc-neutral-9: #e0e0e3;
+  --dc-opacity-white-24: #ffffff3d;
+  --dc-opacity-black-32: #00000052;
+  --dc-brand-260: #c7d2ff;
+  --dc-control-overlay-secondary-border-hover: #97979f29;
+  --dc-status-warning-text: #000000;
+  --dc-primary-860: #050506;
+  --dc-primary-130: #f3f3f4;
+  --dc-control-overlay-secondary-icon: #ffffff;
+  --dc-blurple-50: #5865f2;
+  --dc-opacity-white-12: #ffffff1f;
+  --dc-opacity-black-8: #00000014;
+  --dc-status-danger: #da3e44;
+  --dc-user-profile-toolbar-background: #17181b;
+  --dc-user-profile-toolbar-border: #97979f29;
+  --dc-icon-brand: #6374f4;
+  --dc-icon-voice-speaking: #3d9e60;
+  --dc-icon-feedback-notification: #d22d39;
+  --dc-ansi-black: #000000;
+  --dc-ansi-red: #ca2b37;
+  --dc-ansi-green: #017b40;
+  --dc-ansi-yellow: #9d5a00;
+  --dc-ansi-blue: #0268ca;
+  --dc-ansi-magenta: #b73495;
+  --dc-ansi-cyan: #00757f;
+  --dc-ansi-white: #b6b7bc;
+  --dc-ansi-bright-black: #70717a;
+  --dc-ansi-bright-red: #e55455;
+  --dc-ansi-bright-green: #108e4d;
+  --dc-ansi-bright-yellow: #db6e00;
+  --dc-ansi-bright-blue: #5865f2;
+  --dc-ansi-bright-magenta: #ff4cd2;
+  --dc-ansi-bright-cyan: #0096a1;
+  --dc-ansi-bright-white: #ffffff;
+  --dc-status-warning: #fdb833;
+  --dc-status-positive-text: #ffffff;
+  --dc-premium-nitro-pink-light: #c269c3;
+}
+
+/* Discord draws the light theme heavier on low density screens only. */
+@media (-webkit-max-device-pixel-ratio: 1) {
+  [data-discord-theme="light"] {
+    --dc-weight-body: 500;
+    --dc-weight-link: 600;
+  }
+}
+
+@layer base {
+  [data-discord-theme] {
+    color: var(--dc-text);
+    font: 400 16px/22px var(--font-dc);
+    text-rendering: optimizeLegibility;
+  }
+}
+
+/* One theme, but not another theme inside of it. */
+@custom-variant dc-light (:where([data-discord-theme="light"]) &:not(:where([data-discord-theme="light"] [data-discord-theme]:not([data-discord-theme="light"]), [data-discord-theme="light"] [data-discord-theme]:not([data-discord-theme="light"]) *)));
+@custom-variant dc-dark (:where([data-discord-theme="dark"]) &:not(:where([data-discord-theme="dark"] [data-discord-theme]:not([data-discord-theme="dark"]), [data-discord-theme="dark"] [data-discord-theme]:not([data-discord-theme="dark"]) *)));
+@custom-variant dc-onyx (:where([data-discord-theme="onyx"]) &:not(:where([data-discord-theme="onyx"] [data-discord-theme]:not([data-discord-theme="onyx"]), [data-discord-theme="onyx"] [data-discord-theme]:not([data-discord-theme="onyx"]) *)));
+/* Hover, keyboard focus, or drawn as hovered for a screenshot. */
+@custom-variant dc-hover (&:is(:hover, :focus-visible, :has(:focus-visible), [data-discord-hovered]));
+
+@theme inline {
+  --color-dc-focus-ring: #00b0f4;
+  --color-dc-reaction-border-hover: var(--dc-reaction-border-hover);
+  --color-dc-reaction-background-active: var(--dc-reaction-background-active);
+  --color-dc-reaction-border-active: var(--dc-reaction-border-active);
+  --color-dc-checkbox-border-hover: var(--dc-checkbox-border-hover);
+  --color-dc-switch-border-hover: var(--dc-switch-border-hover);
+  --color-dc-spoiler-hidden-background-hover: var(--dc-spoiler-hidden-background-hover);
+  --color-dc-input-background-error: var(--dc-input-background-error);
+  --color-dc-input-border-readonly: var(--dc-input-border-readonly);
+  --color-dc-border-focus: var(--dc-border-focus);
+  --animate-dc-typing: dc-typing 1.2s steps(12) infinite;
+  --animate-dc-check-in: dc-check-in 0.3s cubic-bezier(0.65, 0, 0.83, 0.83) both;
+  --animate-dc-check-out: dc-check-out 0.12s cubic-bezier(0.65, 0, 0.83, 0.84) both;
+  --animate-dc-dot-in: dc-dot-in 0.3s cubic-bezier(0.65, 0, 0.83, 0.83) both;
+  --animate-dc-dot-out: dc-dot-out 0.12s cubic-bezier(0.65, 0, 0.83, 0.84);
+  --animate-dc-thumb-on: dc-thumb-on 0.3s linear;
+  --animate-dc-thumb-off: dc-thumb-off 0.3s linear;
+  --animate-dc-incoming-call: dc-incoming-call 5.407s infinite ease-out;
+  --animate-dc-outgoing-call: dc-outgoing-call 2.5s infinite ease-out;
+  --animate-dc-poll-bar: dc-poll-bar 1.2s ease-in-out;
+  --animate-dc-media-pop: dc-media-pop 0.4s linear;
+  --ease-dc-modal-in: linear(0, 0.089, 0.276, 0.481, 0.662, 0.804, 0.903, 0.967, 1.003, 1.02, 1.025, 1.024, 1.019, 1.014, 1.009, 1.006, 1);
+  --ease-dc-modal-out: linear(0, 0.093, 0.26, 0.425, 0.563, 0.671, 0.755, 0.817, 0.864, 0.899, 0.925, 0.945, 0.959, 0.97, 0.977, 0.983, 1);
+  --ease-dc-radio-dot: linear(0, 1.2 40%, 1 75%, 1);
+  --ease-dc-radio-fill: linear(0, 0.33 35%, 1.15 40%, 1);
+  --color-dc-background-scrim: var(--dc-background-scrim);
+  --color-dc-polls-victor-fill: var(--dc-polls-victor-fill);
+  --color-dc-status-positive: var(--dc-status-positive);
+  --color-dc-text-code: var(--dc-text-code);
+  --color-dc-channel-text-area-placeholder: var(--dc-channel-text-area-placeholder);
+  --font-dc: "gg sans", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-dc-mono: "gg mono", "Source Code Pro", Consolas, "Andale Mono WT", "Andale Mono", "Lucida Console", "Lucida Sans Typewriter", "DejaVu Sans Mono", "Bitstream Vera Sans Mono", "Liberation Mono", "Nimbus Mono L", Monaco, "Courier New", Courier, monospace;
+  --drop-shadow-dc-medium: 0 4px 4px var(--dc-avatar-shadow);
+  --shadow-dc-low: var(--dc-shadow-low);
+  --shadow-dc-medium: var(--dc-shadow-medium);
+  --shadow-dc-high: var(--dc-shadow-high);
+  --color-dc-background-surface-high: var(--dc-background-surface-high);
+  --color-dc-background-surface-higher: var(--dc-background-surface-higher);
+  --color-dc-background-surface-highest: var(--dc-background-surface-highest);
+  --color-dc-background-base-low: var(--dc-background-base-low);
+  --color-dc-background-base-lower: var(--dc-background-base-lower);
+  --color-dc-background-base-lowest: var(--dc-background-base-lowest);
+  --color-dc-background-brand: var(--dc-background-brand);
+  --color-dc-background-code: var(--dc-background-code);
+  --color-dc-background-mod-subtle: var(--dc-background-mod-subtle);
+  --color-dc-background-mod-normal: var(--dc-background-mod-normal);
+  --color-dc-border-subtle: var(--dc-border-subtle);
+  --color-dc-border-normal: var(--dc-border-normal);
+  --color-dc-border-strong: var(--dc-border-strong);
+  --color-dc-border-muted: var(--dc-border-muted);
+  --color-dc-text: var(--dc-text);
+  --color-dc-text-strong: var(--dc-text-strong);
+  --color-dc-text-muted: var(--dc-text-muted);
+  --color-dc-text-subtle: var(--dc-text-subtle);
+  --color-dc-text-link: var(--dc-text-link);
+  --color-dc-text-brand: var(--dc-text-brand);
+  --color-dc-tabs-indicator-default: var(--dc-tabs-indicator-default);
+  --color-dc-text-feedback-critical: var(--dc-text-feedback-critical);
+  --color-dc-text-feedback-positive: var(--dc-text-feedback-positive);
+  --color-dc-mention-background: var(--dc-mention-background);
+  --color-dc-mention-foreground: var(--dc-mention-foreground);
+  --color-dc-icon: var(--dc-icon);
+  --color-dc-icon-subtle: var(--dc-icon-subtle);
+  --color-dc-icon-muted: var(--dc-icon-muted);
+  --color-dc-icon-strong: var(--dc-icon-strong);
+  --color-dc-control-primary-background: var(--dc-control-primary-background);
+  --color-dc-control-primary-border: var(--dc-control-primary-border);
+  --color-dc-control-primary-text: var(--dc-control-primary-text);
+  --color-dc-control-secondary-background: var(--dc-control-secondary-background);
+  --color-dc-control-secondary-border: var(--dc-control-secondary-border);
+  --color-dc-control-secondary-text: var(--dc-control-secondary-text);
+  --color-dc-control-critical-primary-background: var(--dc-control-critical-primary-background);
+  --color-dc-control-critical-primary-border: var(--dc-control-critical-primary-border);
+  --color-dc-control-critical-primary-text: var(--dc-control-critical-primary-text);
+  --color-dc-control-connected-background: var(--dc-control-connected-background);
+  --color-dc-control-connected-border: var(--dc-control-connected-border);
+  --color-dc-control-connected-text: var(--dc-control-connected-text);
+  --color-dc-input-background: var(--dc-input-background);
+  --color-dc-input-border: var(--dc-input-border);
+  --color-dc-input-placeholder-text: var(--dc-input-placeholder-text);
+  --color-dc-input-text: var(--dc-input-text);
+  --color-dc-input-icon: var(--dc-input-icon);
+  --color-dc-message-highlight-background: var(--dc-message-highlight-background);
+  --color-dc-message-mentioned-background: var(--dc-message-mentioned-background);
+  --color-dc-modal-background: var(--dc-modal-background);
+  --color-dc-modal-footer-background: var(--dc-modal-footer-background);
+  --color-dc-spine: var(--dc-spine);
+  --color-dc-chat-text-muted: var(--dc-chat-text-muted);
+  --color-dc-embed-background: var(--dc-embed-background);
+  --color-dc-background-feedback-notification: var(--dc-background-feedback-notification);
+  --color-dc-checkbox-border: var(--dc-checkbox-border);
+  --color-dc-checkbox-background: var(--dc-checkbox-background);
+  --color-dc-background-mod-strong: var(--dc-background-mod-strong);
+  --color-dc-background-mod-muted: var(--dc-background-mod-muted);
+  --color-dc-channels: var(--dc-channels);
+  --color-dc-interactive-text: var(--dc-interactive-text);
+  --color-dc-interactive-text-active: var(--dc-interactive-text-active);
+  --color-dc-icon-feedback-warning: var(--dc-icon-feedback-warning);
+  --color-dc-icon-feedback-positive: var(--dc-icon-feedback-positive);
+  --color-dc-avatar-status-online: var(--dc-avatar-status-online);
+  --color-dc-avatar-status-idle: var(--dc-avatar-status-idle);
+  --color-dc-avatar-status-dnd: var(--dc-avatar-status-dnd);
+  --color-dc-avatar-status-offline: var(--dc-avatar-status-offline);
+  --color-dc-checkbox-border-selected: var(--dc-checkbox-border-selected);
+  --color-dc-radio-background: var(--dc-radio-background);
+  --color-dc-switch-background: var(--dc-switch-background);
+  --color-dc-switch-border: var(--dc-switch-border);
+  --color-dc-switch-thumb-background: var(--dc-switch-thumb-background);
+  --color-dc-switch-thumb-icon: var(--dc-switch-thumb-icon);
+  --color-dc-control-brand-foreground: var(--dc-control-brand-foreground);
+  --color-dc-reaction-background-reacted: var(--dc-reaction-background-reacted);
+  --color-dc-reaction-text-reacted: var(--dc-reaction-text-reacted);
+  --color-dc-chat-background: var(--dc-chat-background);
+  --color-dc-spoiler-hidden-background: var(--dc-spoiler-hidden-background);
+  --color-dc-message-background-hover: var(--dc-message-background-hover);
+  --color-dc-message-mentioned-background-hover: var(--dc-message-mentioned-background-hover);
+  --color-dc-message-highlight-background-hover: var(--dc-message-highlight-background-hover);
+  --color-dc-interactive-background-hover: var(--dc-interactive-background-hover);
+  --color-dc-interactive-background-active: var(--dc-interactive-background-active);
+  --color-dc-interactive-background-selected: var(--dc-interactive-background-selected);
+  --color-dc-control-primary-background-hover: var(--dc-control-primary-background-hover);
+  --color-dc-control-primary-background-active: var(--dc-control-primary-background-active);
+  --color-dc-control-secondary-background-hover: var(--dc-control-secondary-background-hover);
+  --color-dc-control-secondary-background-active: var(--dc-control-secondary-background-active);
+  --color-dc-control-critical-primary-background-hover: var(--dc-control-critical-primary-background-hover);
+  --color-dc-control-critical-primary-background-active: var(--dc-control-critical-primary-background-active);
+  --color-dc-control-connected-background-hover: var(--dc-control-connected-background-hover);
+  --color-dc-control-connected-background-active: var(--dc-control-connected-background-active);
+  --color-dc-reaction-background-hover: var(--dc-reaction-background-hover);
+  --color-dc-toast-success-background: var(--dc-toast-success-background);
+  --color-dc-toast-success-border: var(--dc-toast-success-border);
+  --color-dc-toast-critical-background: var(--dc-toast-critical-background);
+  --color-dc-toast-critical-border: var(--dc-toast-critical-border);
+  --color-dc-icon-feedback-critical: var(--dc-icon-feedback-critical);
+  --color-dc-badge-secondary-background: var(--dc-badge-secondary-background);
+  --color-dc-badge-primary-background: var(--dc-badge-primary-background);
+  --color-dc-badge-expressive-background: var(--dc-badge-expressive-background);
+  --color-dc-badge-warning-background: var(--dc-badge-warning-background);
+  --color-dc-badge-critical-background: var(--dc-badge-critical-background);
+  --color-dc-badge-success-background: var(--dc-badge-success-background);
+  --color-dc-badge-notification-background: var(--dc-badge-notification-background);
+  --color-dc-badge-inverted-background: var(--dc-badge-inverted-background);
+  --color-dc-badge-common-background: var(--dc-badge-common-background);
+  --color-dc-badge-rare-background: var(--dc-badge-rare-background);
+  --color-dc-badge-epic-background: var(--dc-badge-epic-background);
+  --color-dc-badge-mythic-background: var(--dc-badge-mythic-background);
+  --color-dc-badge-secondary-text: var(--dc-badge-secondary-text);
+  --color-dc-badge-primary-text: var(--dc-badge-primary-text);
+  --color-dc-badge-expressive-text: var(--dc-badge-expressive-text);
+  --color-dc-badge-warning-text: var(--dc-badge-warning-text);
+  --color-dc-badge-critical-text: var(--dc-badge-critical-text);
+  --color-dc-badge-success-text: var(--dc-badge-success-text);
+  --color-dc-badge-notification-text: var(--dc-badge-notification-text);
+  --color-dc-badge-inverted-text: var(--dc-badge-inverted-text);
+  --color-dc-badge-common-text: var(--dc-badge-common-text);
+  --color-dc-badge-rare-text: var(--dc-badge-rare-text);
+  --color-dc-badge-epic-text: var(--dc-badge-epic-text);
+  --color-dc-badge-mythic-text: var(--dc-badge-mythic-text);
+  --color-dc-badge-premium-text: var(--dc-badge-premium-text);
+  --color-dc-badge-common-border: var(--dc-badge-common-border);
+  --color-dc-badge-rare-border-gradient-start: var(--dc-badge-rare-border-gradient-start);
+  --color-dc-badge-rare-border-gradient-end: var(--dc-badge-rare-border-gradient-end);
+  --color-dc-badge-epic-border-gradient-start: var(--dc-badge-epic-border-gradient-start);
+  --color-dc-badge-epic-border-gradient-end: var(--dc-badge-epic-border-gradient-end);
+  --color-dc-badge-mythic-border-gradient-start: var(--dc-badge-mythic-border-gradient-start);
+  --color-dc-badge-mythic-border-gradient-end: var(--dc-badge-mythic-border-gradient-end);
+  --color-dc-badge-premium-background-gradient-start: var(--dc-badge-premium-background-gradient-start);
+  --color-dc-badge-premium-background-gradient-mid: var(--dc-badge-premium-background-gradient-mid);
+  --color-dc-badge-premium-background-gradient-end: var(--dc-badge-premium-background-gradient-end);
+  --color-dc-interactive-text-hover: var(--dc-interactive-text-hover);
+  --color-dc-control-critical-secondary-background: var(--dc-control-critical-secondary-background);
+  --color-dc-control-critical-secondary-border: var(--dc-control-critical-secondary-border);
+  --color-dc-control-critical-secondary-text: var(--dc-control-critical-secondary-text);
+  --color-dc-control-critical-secondary-background-hover: var(--dc-control-critical-secondary-background-hover);
+  --color-dc-control-critical-secondary-background-active: var(--dc-control-critical-secondary-background-active);
+  --color-dc-control-overlay-primary-background: var(--dc-control-overlay-primary-background);
+  --color-dc-control-overlay-primary-border: var(--dc-control-overlay-primary-border);
+  --color-dc-control-overlay-primary-text: var(--dc-control-overlay-primary-text);
+  --color-dc-control-overlay-primary-background-hover: var(--dc-control-overlay-primary-background-hover);
+  --color-dc-control-overlay-primary-background-active: var(--dc-control-overlay-primary-background-active);
+  --color-dc-control-overlay-secondary-background: var(--dc-control-overlay-secondary-background);
+  --color-dc-control-overlay-secondary-border: var(--dc-control-overlay-secondary-border);
+  --color-dc-control-overlay-secondary-text: var(--dc-control-overlay-secondary-text);
+  --color-dc-control-overlay-secondary-background-hover: var(--dc-control-overlay-secondary-background-hover);
+  --color-dc-control-expressive-background: var(--dc-control-expressive-background);
+  --color-dc-control-expressive-text: var(--dc-control-expressive-text);
+  --color-dc-control-expressive-background-hover: var(--dc-control-expressive-background-hover);
+  --color-dc-control-expressive-background-active: var(--dc-control-expressive-background-active);
+  --color-dc-control-icon-only-icon: var(--dc-control-icon-only-icon);
+  --color-dc-control-icon-only-icon-hover: var(--dc-control-icon-only-icon-hover);
+  --color-dc-control-icon-only-background-hover: var(--dc-control-icon-only-background-hover);
+  --color-dc-control-icon-only-background-active: var(--dc-control-icon-only-background-active);
+  --color-dc-control-icon-only-border-hover: var(--dc-control-icon-only-border-hover);
+  --color-dc-togglebutton-background-selected: var(--dc-togglebutton-background-selected);
+  --color-dc-togglebutton-background-selected-hover: var(--dc-togglebutton-background-selected-hover);
+  --color-dc-togglebutton-background-selected-active: var(--dc-togglebutton-background-selected-active);
+  --color-dc-togglebutton-border-selected: var(--dc-togglebutton-border-selected);
+  --color-dc-togglebutton-border-active: var(--dc-togglebutton-border-active);
+  --color-dc-togglebutton-icon: var(--dc-togglebutton-icon);
+  --color-dc-togglebutton-icon-selected: var(--dc-togglebutton-icon-selected);
+  --color-dc-togglebutton-critical-icon: var(--dc-togglebutton-critical-icon);
+  --color-dc-togglebutton-critical-icon-selected: var(--dc-togglebutton-critical-icon-selected);
+  --color-dc-togglebutton-critical-background-selected: var(--dc-togglebutton-critical-background-selected);
+  --color-dc-togglebutton-critical-background-selected-hover: var(--dc-togglebutton-critical-background-selected-hover);
+  --color-dc-togglebutton-critical-border-active: var(--dc-togglebutton-critical-border-active);
+  --color-dc-togglebutton-icon-only-icon: var(--dc-togglebutton-icon-only-icon);
+  --color-dc-togglebutton-icon-only-icon-hover: var(--dc-togglebutton-icon-only-icon-hover);
+  --color-dc-togglebutton-icon-only-icon-selected: var(--dc-togglebutton-icon-only-icon-selected);
+  --color-dc-slider-track-background: var(--dc-slider-track-background);
+  --color-dc-input-border-error: var(--dc-input-border-error);
+  --color-dc-input-border-active: var(--dc-input-border-active);
+  --color-dc-switch-background-active: var(--dc-switch-background-active);
+  --color-dc-background-feedback-mod-critical: var(--dc-background-feedback-mod-critical);
+  --color-dc-premium-perk-blue: var(--dc-premium-perk-blue);
+  --color-dc-premium-perk-purple: var(--dc-premium-perk-purple);
+  --color-dc-premium-perk-pink: var(--dc-premium-perk-pink);
+  --color-dc-brand-400: var(--dc-brand-400);
+  --color-dc-primary-100: var(--dc-primary-100);
+  --color-dc-background-feedback-mod-info: var(--dc-background-feedback-mod-info);
+  --color-dc-background-feedback-mod-positive: var(--dc-background-feedback-mod-positive);
+  --color-dc-background-feedback-mod-warning: var(--dc-background-feedback-mod-warning);
+  --color-dc-inlinenotice-border-critical: var(--dc-inlinenotice-border-critical);
+  --color-dc-inlinenotice-border-info: var(--dc-inlinenotice-border-info);
+  --color-dc-inlinenotice-border-positive: var(--dc-inlinenotice-border-positive);
+  --color-dc-inlinenotice-border-warning: var(--dc-inlinenotice-border-warning);
+  --color-dc-icon-feedback-info: var(--dc-icon-feedback-info);
+  --color-dc-card-background: var(--dc-card-background);
+  --color-dc-border-feedback-critical: var(--dc-border-feedback-critical);
+  --color-dc-text-feedback-warning: var(--dc-text-feedback-warning);
+  --color-dc-text-overlay-dark: var(--dc-text-overlay-dark);
+  --color-dc-brand-500: var(--dc-brand-500);
+  --color-dc-brand-360: var(--dc-brand-360);
+  --color-dc-control-overlay-secondary-background-active: var(--dc-control-overlay-secondary-background-active);
+  --color-dc-opacity-white-40: var(--dc-opacity-white-40);
+  --color-dc-expressive-gradient-nitro-pink-start: var(--dc-expressive-gradient-nitro-pink-start);
+  --color-dc-expressive-gradient-nitro-pink-end: var(--dc-expressive-gradient-nitro-pink-end);
+  --color-dc-expressive-gradient-purple-start: var(--dc-expressive-gradient-purple-start);
+  --color-dc-expressive-gradient-purple-end: var(--dc-expressive-gradient-purple-end);
+  --color-dc-expressive-gradient-blue-start: var(--dc-expressive-gradient-blue-start);
+  --color-dc-expressive-gradient-blue-end: var(--dc-expressive-gradient-blue-end);
+  --color-dc-app-frame-border: var(--dc-app-frame-border);
+  --color-dc-primary-660: var(--dc-primary-660);
+  --color-dc-home-background: var(--dc-home-background);
+  --color-dc-text-overlay-light: var(--dc-text-overlay-light);
+  --color-dc-channel-icon: var(--dc-channel-icon);
+  --color-dc-guild-boosting-pink-refresh: var(--dc-guild-boosting-pink-refresh);
+  --color-dc-guild-boosting-pink: var(--dc-guild-boosting-pink);
+  --color-dc-notice-background-positive: var(--dc-notice-background-positive);
+  --color-dc-notice-text-positive: var(--dc-notice-text-positive);
+  --color-dc-interactive-icon: var(--dc-interactive-icon);
+  --color-dc-icon-overlay-dark: var(--dc-icon-overlay-dark);
+  --color-dc-guild-profile-banner-background: var(--dc-guild-profile-banner-background);
+  --color-dc-text-status-online: var(--dc-text-status-online);
+  --color-dc-text-status-offline: var(--dc-text-status-offline);
+  --color-dc-progressbar-indicator-background: var(--dc-progressbar-indicator-background);
+  --color-dc-progressbar-track-background: var(--dc-progressbar-track-background);
+  --color-dc-notice-background-critical: var(--dc-notice-background-critical);
+  --color-dc-notice-text-critical: var(--dc-notice-text-critical);
+  --color-dc-interactive-icon-active: var(--dc-interactive-icon-active);
+  --color-dc-primary-200: var(--dc-primary-200);
+  --color-dc-primary-500: var(--dc-primary-500);
+  --color-dc-primary-630: var(--dc-primary-630);
+  --color-dc-primary-800: var(--dc-primary-800);
+  --color-dc-red-400: var(--dc-red-400);
+  --color-dc-icon-voice-muted: var(--dc-icon-voice-muted);
+  --color-dc-opacity-red-12: var(--dc-opacity-red-12);
+  --color-dc-opacity-red-24: var(--dc-opacity-red-24);
+  --color-dc-user-profile-overlay-background: var(--dc-user-profile-overlay-background);
+  --color-dc-user-profile-overlay-background-hover: var(--dc-user-profile-overlay-background-hover);
+  --color-dc-user-profile-border: var(--dc-user-profile-border);
+  --color-dc-user-profile-background-hover: var(--dc-user-profile-background-hover);
+  --color-dc-opacity-white-8: var(--dc-opacity-white-8);
+  --color-dc-opacity-black-40: var(--dc-opacity-black-40);
+  --color-dc-brand-430: var(--dc-brand-430);
+  --color-dc-brand-560: var(--dc-brand-560);
+  --color-dc-brand-600: var(--dc-brand-600);
+  --color-dc-primary-300: var(--dc-primary-300);
+  --color-dc-plum-20: var(--dc-plum-20);
+  --color-dc-primary-600: var(--dc-primary-600);
+  --color-dc-opacity-black-20: var(--dc-opacity-black-20);
+  --color-dc-opacity-white-48: var(--dc-opacity-white-48);
+  --color-dc-premium-tier-2-purple: var(--dc-premium-tier-2-purple);
+  --color-dc-expressive-gradient-green-start: var(--dc-expressive-gradient-green-start);
+  --color-dc-expressive-gradient-green-end: var(--dc-expressive-gradient-green-end);
+  --color-dc-expressive-gradient-pink-start: var(--dc-expressive-gradient-pink-start);
+  --color-dc-expressive-gradient-pink-end: var(--dc-expressive-gradient-pink-end);
+  --color-dc-guild-boosting-blue-for-gradients: var(--dc-guild-boosting-blue-for-gradients);
+  --color-dc-guild-boosting-purple-for-gradients: var(--dc-guild-boosting-purple-for-gradients);
+  --color-dc-primary-700: var(--dc-primary-700);
+  --color-dc-green-360: var(--dc-green-360);
+  --color-dc-primary-400: var(--dc-primary-400);
+  --color-dc-yellow-300: var(--dc-yellow-300);
+  --color-dc-icon-voice-connected: var(--dc-icon-voice-connected);
+  --color-dc-guild-boosting-blue: var(--dc-guild-boosting-blue);
+  --color-dc-guild-boosting-purple: var(--dc-guild-boosting-purple);
+  --color-dc-notice-background-info: var(--dc-notice-background-info);
+  --color-dc-notice-background-warning: var(--dc-notice-background-warning);
+  --color-dc-notice-text-info: var(--dc-notice-text-info);
+  --color-dc-notice-text-warning: var(--dc-notice-text-warning);
+  --color-dc-premium-tier-0-purple: var(--dc-premium-tier-0-purple);
+  --color-dc-premium-tier-0-blue: var(--dc-premium-tier-0-blue);
+  --color-dc-premium-tier-1-blue-for-gradients: var(--dc-premium-tier-1-blue-for-gradients);
+  --color-dc-premium-tier-1-dark-blue-for-gradients: var(--dc-premium-tier-1-dark-blue-for-gradients);
+  --color-dc-premium-tier-2-purple-for-gradients: var(--dc-premium-tier-2-purple-for-gradients);
+  --color-dc-premium-tier-2-purple-for-gradients-2: var(--dc-premium-tier-2-purple-for-gradients-2);
+  --color-dc-premium-tier-2-pink-for-gradients: var(--dc-premium-tier-2-pink-for-gradients);
+  --color-dc-platform-twitch: var(--dc-platform-twitch);
+  --color-dc-platform-spotify: var(--dc-platform-spotify);
+  --color-dc-interactive-icon-hover: var(--dc-interactive-icon-hover);
+  --color-dc-global-banner-nitro-start: var(--dc-global-banner-nitro-start);
+  --color-dc-global-banner-nitro-middle: var(--dc-global-banner-nitro-middle);
+  --color-dc-global-banner-nitro-end: var(--dc-global-banner-nitro-end);
+  --color-dc-global-banner-nitro-text: var(--dc-global-banner-nitro-text);
+  --color-dc-background-feedback-critical: var(--dc-background-feedback-critical);
+  --color-dc-background-feedback-warning: var(--dc-background-feedback-warning);
+  --color-dc-background-feedback-info: var(--dc-background-feedback-info);
+  --color-dc-brand-gradient-blurple: var(--dc-brand-gradient-blurple);
+  --color-dc-brand-gradient-blurple-dark: var(--dc-brand-gradient-blurple-dark);
+  --color-dc-brand-160: var(--dc-brand-160);
+  --color-dc-opacity-blurple-32: var(--dc-opacity-blurple-32);
+  --color-dc-opacity-blurple-12: var(--dc-opacity-blurple-12);
+  --color-dc-opacity-black-60: var(--dc-opacity-black-60);
+  --color-dc-status-speaking: var(--dc-status-speaking);
+  --color-dc-opacity-blurple-16: var(--dc-opacity-blurple-16);
+  --color-dc-green-300: var(--dc-green-300);
+  --color-dc-button-outline-primary-text: var(--dc-button-outline-primary-text);
+  --color-dc-status-positive-background: var(--dc-status-positive-background);
+  --color-dc-blue-345: var(--dc-blue-345);
+  --color-dc-expressive-gradient-nitro-green-start: var(--dc-expressive-gradient-nitro-green-start);
+  --color-dc-expressive-gradient-nitro-green-end: var(--dc-expressive-gradient-nitro-green-end);
+  --color-dc-green-400: var(--dc-green-400);
+  --color-dc-yellow-400: var(--dc-yellow-400);
+  --color-dc-red-430: var(--dc-red-430);
+  --color-dc-opacity-white-4: var(--dc-opacity-white-4);
+  --color-dc-green-new-30: var(--dc-green-new-30);
+  --color-dc-opacity-green-12: var(--dc-opacity-green-12);
+  --color-dc-opacity-green-24: var(--dc-opacity-green-24);
+  --color-dc-opacity-green-36: var(--dc-opacity-green-36);
+  --color-dc-opacity-red-16: var(--dc-opacity-red-16);
+  --color-dc-platform-gold: var(--dc-platform-gold);
+  --color-dc-opacity-white-16: var(--dc-opacity-white-16);
+  --color-dc-brand-345: var(--dc-brand-345);
+  --color-dc-message-automod-background: var(--dc-message-automod-background);
+  --color-dc-message-automod-background-hover: var(--dc-message-automod-background-hover);
+  --color-dc-premium-tier-2-pink-for-gradients-2: var(--dc-premium-tier-2-pink-for-gradients-2);
+  --color-dc-green-230: var(--dc-green-230);
+  --color-dc-scrollbar-auto-thumb: var(--dc-scrollbar-auto-thumb);
+  --color-dc-opacity-black-76: var(--dc-opacity-black-76);
+  --color-dc-neutral-9: var(--dc-neutral-9);
+  --color-dc-opacity-white-24: var(--dc-opacity-white-24);
+  --color-dc-opacity-black-32: var(--dc-opacity-black-32);
+  --color-dc-brand-260: var(--dc-brand-260);
+  --color-dc-control-overlay-secondary-border-hover: var(--dc-control-overlay-secondary-border-hover);
+  --color-dc-status-warning-text: var(--dc-status-warning-text);
+  --color-dc-primary-860: var(--dc-primary-860);
+  --color-dc-primary-130: var(--dc-primary-130);
+  --color-dc-control-overlay-secondary-icon: var(--dc-control-overlay-secondary-icon);
+  --color-dc-blurple-50: var(--dc-blurple-50);
+  --color-dc-opacity-white-12: var(--dc-opacity-white-12);
+  --color-dc-opacity-black-8: var(--dc-opacity-black-8);
+  --color-dc-status-danger: var(--dc-status-danger);
+  --color-dc-user-profile-toolbar-background: var(--dc-user-profile-toolbar-background);
+  --color-dc-user-profile-toolbar-border: var(--dc-user-profile-toolbar-border);
+  --color-dc-icon-brand: var(--dc-icon-brand);
+  --color-dc-icon-voice-speaking: var(--dc-icon-voice-speaking);
+  --color-dc-icon-feedback-notification: var(--dc-icon-feedback-notification);
+  --color-dc-ansi-black: var(--dc-ansi-black);
+  --color-dc-ansi-red: var(--dc-ansi-red);
+  --color-dc-ansi-green: var(--dc-ansi-green);
+  --color-dc-ansi-yellow: var(--dc-ansi-yellow);
+  --color-dc-ansi-blue: var(--dc-ansi-blue);
+  --color-dc-ansi-magenta: var(--dc-ansi-magenta);
+  --color-dc-ansi-cyan: var(--dc-ansi-cyan);
+  --color-dc-ansi-white: var(--dc-ansi-white);
+  --color-dc-ansi-bright-black: var(--dc-ansi-bright-black);
+  --color-dc-ansi-bright-red: var(--dc-ansi-bright-red);
+  --color-dc-ansi-bright-green: var(--dc-ansi-bright-green);
+  --color-dc-ansi-bright-yellow: var(--dc-ansi-bright-yellow);
+  --color-dc-ansi-bright-blue: var(--dc-ansi-bright-blue);
+  --color-dc-ansi-bright-magenta: var(--dc-ansi-bright-magenta);
+  --color-dc-ansi-bright-cyan: var(--dc-ansi-bright-cyan);
+  --color-dc-ansi-bright-white: var(--dc-ansi-bright-white);
+  --color-dc-status-warning: var(--dc-status-warning);
+  --color-dc-status-positive-text: var(--dc-status-positive-text);
+  --color-dc-premium-nitro-pink-light: var(--dc-premium-nitro-pink-light);
+}
+
+a-k, a-kd, a-ke, a-kf, a-ki, a-km, a-kp, a-kr, a-ky { color: var(--dc-code-keyword); }
+a-cn, a-kc, a-l, a-n { color: var(--dc-code-number); }
+a-co, a-v { color: var(--dc-code-variable); }
+a-ko, a-o { color: var(--dc-code-operator); }
+a-cr, a-cs, a-dd, a-f, a-fc, a-fd, a-fm, a-kt, a-t, a-tb, a-te, a-tf, a-tg, a-tl, a-tq, a-tr, a-tt, a-tu, a-tx, a-pr, a-vm, a-vp { color: var(--dc-code-title); }
+a-tt, a-st { font-weight: 700; }
+a-tu, a-tx { text-decoration: underline; }
+a-fb, a-vb { color: var(--dc-code-builtin); }
+a-m, a-ns { color: var(--dc-code-namespace); }
+a-cd, a-ch, a-s, a-sc, a-sp, a-ss, a-st { color: var(--dc-code-string); }
+a-rx { color: var(--dc-code-regexp); }
+a-se { color: var(--dc-code-escape); }
+a-c, a-dr { color: var(--dc-code-comment); }
+a-em { color: var(--dc-text-code); font-style: italic; }
+a-cb, a-ex, a-p, a-pb, a-pd, a-pp, a-ps, a-rp { color: var(--dc-text-code); }
+a-at, a-da, a-td { color: var(--dc-code-decorator); }
+a-eb, a-er, a-in { color: var(--dc-code-error); }
+.language-diff a-s { background-color: var(--dc-code-addition-background); color: var(--dc-code-addition); }
+.language-diff a-k { background-color: var(--dc-code-deletion-background); color: var(--dc-code-deletion); }
+
+@utility dc-scrollbar {
+  &::-webkit-scrollbar { width: 16px; height: 16px; }
+  &::-webkit-scrollbar-thumb, &::-webkit-scrollbar-track { border: 4px solid transparent; border-radius: 8px; background-clip: padding-box; }
+  &::-webkit-scrollbar-thumb { min-height: 40px; background-color: var(--dc-scrollbar-auto-thumb); }
+  &::-webkit-scrollbar-corner { background-color: transparent; }
+}
+
+@utility dc-scrollbar-thin {
+  &::-webkit-scrollbar { width: 8px; height: 8px; }
+  &::-webkit-scrollbar-thumb { min-height: 40px; border: 2px solid transparent; border-radius: 4px; background-clip: padding-box; background-color: var(--dc-scrollbar-thin-thumb); }
+  &::-webkit-scrollbar-corner { background-color: transparent; }
+}
+
+/* With dc-scrollbar-thin: the thumb is only there while the pointer or the focus is inside. */
+@utility dc-scrollbar-fade {
+  &:hover { will-change: scroll-position; }
+  &:not(:hover, :focus-within)::-webkit-scrollbar-thumb { visibility: hidden; }
+}
+
+/* A picture that does not load is a plain shape. It needs `alt=" "`, or the browser draws its own sign. */
+@utility dc-picture {
+  &::before { display: block; width: 100%; height: 100%; background-color: var(--dc-background-mod-subtle); content: ""; }
+}
+
+@utility dc-focus-ring {
+  &:focus-visible, &:has(:focus-visible) { outline: 4px solid var(--color-dc-focus-ring); }
+}
+
+@keyframes dc-typing {
+  0%, 50%, 100% { opacity: 0.32; scale: 0.8; }
+  25% { opacity: 1; scale: 1; }
+}
+
+@keyframes dc-check-in {
+  0%, 25% { opacity: 0; scale: 0.7; }
+  26% { opacity: 1; scale: 0.7; }
+  75% { scale: 1.1; }
+  100% { opacity: 1; scale: 1; }
+}
+
+@keyframes dc-check-out {
+  0% { opacity: 1; scale: 1; }
+  25% { opacity: 1; scale: 0.7; }
+  26%, 100% { opacity: 0; scale: 0.7; }
+}
+
+@keyframes dc-dot-in {
+  0% { opacity: 1; scale: 1; }
+  25% { opacity: 1; scale: 3; }
+  26%, 100% { opacity: 0; scale: 3; }
+}
+
+@keyframes dc-dot-out {
+  0%, 25% { opacity: 0; scale: 2; }
+  26% { opacity: 1; scale: 2; }
+  100% { opacity: 1; scale: 1; }
+}
+
+/* The thumb is stretched while it moves. Both directions look the same, but need their own name to start again. */
+@keyframes dc-thumb-on {
+  0%, 100% { x: 4px; y: 4px; width: 16px; height: 16px; rx: 8px; }
+  30%, 80% { x: 2.5px; y: 2.5px; width: 19px; height: 19px; rx: 9.5px; }
+  50% { x: 1px; y: 7px; width: 22px; height: 10px; rx: 5px; }
+  90% { x: 4px; y: 7px; width: 16px; height: 10px; rx: 5px; }
+}
+
+@keyframes dc-thumb-off {
+  0%, 100% { x: 4px; y: 4px; width: 16px; height: 16px; rx: 8px; }
+  30%, 80% { x: 2.5px; y: 2.5px; width: 19px; height: 19px; rx: 9.5px; }
+  50% { x: 1px; y: 7px; width: 22px; height: 10px; rx: 5px; }
+  90% { x: 4px; y: 7px; width: 16px; height: 10px; rx: 5px; }
+}
+
+@keyframes dc-poll-bar {
+  from { width: 0; }
+}
+
+@keyframes dc-spinner-cubes {
+  25% { transform: translateX(22px) rotate(-90deg) scale(0.5); }
+  50% { transform: translateX(22px) translateY(22px) rotate(-180deg); }
+  75% { transform: translateX(0) translateY(22px) rotate(-270deg) scale(0.5); }
+  to { transform: rotate(-1turn); }
+}
+
+@keyframes dc-spinner-bounce {
+  0%, to { transform: scale(0); }
+  50% { transform: scale(1); }
+}
+
+@keyframes dc-spinner-ellipsis {
+  0%, to { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.3; transform: scale(0.8); }
+}
+
+@keyframes dc-spinner-dash {
+  0% { stroke-dasharray: 1, 200; stroke-dashoffset: 0; }
+  50% { stroke-dasharray: 130, 200; }
+  to { stroke-dasharray: 130, 200; stroke-dashoffset: -124; }
+}
+
+@keyframes dc-switch-on {
+  0%, 10% { background-color: var(--dc-switch-background); border-color: var(--dc-switch-border); }
+  90% { background-color: var(--dc-switch-background-active); border-color: var(--dc-checkbox-border-selected); }
+}
+
+@keyframes dc-switch-off {
+  0% { background-color: var(--dc-background-brand); border-color: var(--dc-checkbox-border-selected); }
+  10% { background-color: var(--dc-switch-background-active); border-color: var(--dc-checkbox-border-selected); }
+  90% { background-color: var(--dc-switch-background); border-color: var(--dc-switch-border); }
+}
+
+@keyframes dc-switch-line-1-on {
+  0% { d: path("M4.10585 5.3837L5.37864 4.11091L11.884 10.61632L10.6112 11.88912L4.10585 5.3837Z"); }
+  10%, 90% { d: path("M5.25333 8.80104L5.25333 7.17346L10.85336 7.17346L10.85336 8.80104L5.25333 8.80104Z"); }
+}
+
+@keyframes dc-switch-line-1-off {
+  0% { d: path("M6.31649 11.88304L5.0437 10.61032L11.44792 4.20604L12.72072 5.47883L6.31649 11.88304Z"); }
+  10%, 90% { d: path("M5.25333 8.80104L5.25333 7.17346L10.85336 7.17346L10.85336 8.80104L5.25333 8.80104Z"); }
+}
+
+@keyframes dc-switch-line-2-on {
+  0% { d: path("M10.61632 4.11091L11.88912 5.3837L5.3837 11.88912L4.11091 10.61632L10.61632 4.11091Z"); }
+  10%, 90% { d: path("M10.84656 7.17346L10.84656 8.80104L5.24954 8.80104L5.24954 7.17346L10.84656 7.17346Z"); }
+}
+
+@keyframes dc-switch-line-2-off {
+  0% { d: path("M3.26914 8.87224L4.54194 7.59943L7.5588 10.61632L6.28601 11.88912L3.26914 8.87224Z"); }
+  10%, 90% { d: path("M10.84656 7.17346L10.84656 8.80104L5.24954 8.80104L5.24954 7.17346L10.84656 7.17346Z"); }
+}
+
+@keyframes dc-progress-first {
+  0% { left: -35%; right: 100%; }
+  60%, to { left: 100%; right: -90%; }
+}
+
+@keyframes dc-progress-second {
+  0% { left: -200%; right: 100%; }
+  60%, to { left: 107%; right: -8%; }
+}
+
+@keyframes dc-skeleton {
+  0%, to { opacity: 0.84; }
+  30%, 70% { opacity: 0.72; }
+}
+
+@keyframes dc-text-shimmer {
+  0% { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+@keyframes dc-name-gradient {
+  to { background-position: 100px 0; }
+}
+
+@keyframes dc-wishlist-pulse {
+  0%, 80%, 100% { transform: scale(1); }
+  20% { transform: scale(1.1); }
+  60% { transform: scale(0.9); }
+}
+
+@keyframes dc-wishlist-click {
+  0% { color: #fff; transform: scale(0); }
+  20% { color: #fff; }
+  62.5% { transform: scale(1.35); }
+  70%, 100% { color: #ec1060; }
+  100% { transform: scale(1); }
+}
+
+@keyframes dc-name-neon {
+  0%, 15%, 18%, 20%, 23%, 25%, 50%, 51%, 100% { color: #fff; }
+  16%, 22%, 28% { color: hsl(from var(--dc-name) h calc(min(1, s) * ((s * 1.1) + 10)) 85); }
+}
+
+@keyframes dc-name-toon {
+  0%, 5% { background-position: 50% 0; }
+  55%, 100% { background-position: 50% 100%; }
+}
+
+@keyframes dc-name-pop {
+  0%, 50%, 100% { transform: translateY(0); }
+  18% { transform: translateY(-0.05em); }
+  35% { transform: translateY(0.08em); }
+}
+
+@keyframes dc-name-pop-shadow {
+  0% { background-position: 100% 0; transform: translateY(0.08em); }
+  18% { transform: translateY(0.13em); }
+  35% { transform: translateY(0); }
+  50%, 100% { background-position: 0 100%; transform: translateY(0.08em); }
+}
+
+@keyframes dc-name-prism {
+  to { background-position-x: calc(var(--dc-name-cycle) * -1); }
+}
+
+@keyframes dc-name-gummy {
+  0%, 35%, 100% { transform: scale(1, 1); }
+  7% { transform: scale(1.28, 0.72); }
+  14% { transform: scale(0.82, 1.18); }
+  21% { transform: scale(1.1, 0.9); }
+  28% { transform: scale(0.96, 1.04); }
+}
+
+@keyframes dc-keybind-recording {
+  50% { box-shadow: 0 0 10px color-mix(in srgb, var(--dc-red-400) 60%, transparent); }
+}
+
+@keyframes dc-integrations-pulse {
+  50% { border-color: var(--dc-brand-500); }
+}
+
+@keyframes dc-community-float {
+  50% { transform: translateY(-12px); }
+}
+@keyframes dc-incoming-call {
+  0% { opacity: 0; transform: scale(1); }
+  0.7%, 25.56%, 50% { opacity: 1; }
+  25.54%, 49.98%, 74.69% { opacity: 0; transform: scale(1.1); }
+  25.55%, 49.99%, 74.7% { transform: scale(1); }
+  74.71% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.1); }
+}
+@keyframes dc-outgoing-call {
+  0% { opacity: 0; transform: scale(1); }
+  11.56%, 39.04% { opacity: 1; }
+  39.02%, 66.48% { opacity: 0; transform: scale(1.025); }
+  39.03% { transform: scale(1); }
+  100% { opacity: 0; transform: scale(1); }
+}
+@keyframes dc-profile-fade {
+  0% { mask-size: 100% calc(100% - 24px), 100% 32px; }
+  to { mask-size: 100% 100%, 100% 0; }
+}
+@keyframes dc-upload-icon {
+  0% { opacity: 0.6; transform: none; }
+  30.8334% { opacity: 1; transform: translate(calc(var(--side) * 48px), -10px) rotate(calc(var(--side) * 36deg)); }
+  58.3334% { transform: translate(calc(var(--side) * 41px), -3px) rotate(calc(var(--side) * 28deg)); }
+  75% { transform: translate(calc(var(--side) * 45px), -8px) rotate(calc(var(--side) * 32deg)); }
+  83.3334% { transform: translate(calc(var(--side) * 44px), -7px) rotate(calc(var(--side) * 30.7deg)); }
+}
+@keyframes dc-upload-box {
+  0% { inset: 0; transform: scale(0.99); }
+  15% { inset: -10px; }
+  33.3334% { transform: scale(1.005); }
+  54.1667% { transform: scale(0.995); }
+  70.8334%, 100% { transform: none; }
+}
+@keyframes dc-upload-text {
+  0%, 8.334% { opacity: 0; transform: translateY(-4px); }
+  45.8%, 100% { opacity: 1; transform: none; }
+}
+@keyframes dc-upload-sprite {
+  0% { background-position: 0; }
+  40%, 100% { background-position: var(--last-frame); }
+}
+@keyframes dc-gif-ripple {
+  0% { opacity: 1; transform: scale(0.4); }
+  90% { opacity: 0; transform: scale(1.4); }
+  100% { opacity: 0; transform: scale(1.6); }
+}
+@keyframes dc-media-pop {
+  0% { opacity: 0; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.57); }
+  100% { opacity: 0; transform: scale(1.95); }
+}
+@keyframes dc-gif-bounce {
+  25% { transform: scale(0.6); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+@keyframes dc-invite-resolving {
+  0%, 100% { transform: translateX(-380px); }
+  50% { transform: none; }
+}
+@keyframes dc-channels-loading {
+  from { opacity: 0.7; }
+}
+@keyframes dc-ringing-user {
+  0%, 39.02%, 66.48%, 100% { opacity: 0.3; }
+  11.56%, 39.04% { opacity: 0.9; }
+}
+@keyframes dc-table-shimmer {
+  to { translate: 100%; }
+}
+@keyframes dc-spinner-low-motion {
+  50% { opacity: 0.6; }
+}
+
+@keyframes dc-update-arrow {
+  0%, 100% { transform: translateY(-2px); }
+  50% { transform: translateY(0); }
+}
+
+@keyframes dc-server-card-pulse {
+  0%, to { opacity: 0.6; }
+  50% { opacity: 0.8; }
+}
+
+@keyframes dc-new-sound {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+@keyframes dc-settings-flash {
+  0%, 11.11%, 100% { background: transparent; }
+  33.33%, 77.78% { background: var(--dc-message-mentioned-background); }
+}
+@keyframes dc-settings-flash-reduced {
+  from, to { background: var(--dc-message-mentioned-background); }
+}

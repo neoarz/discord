@@ -1,0 +1,13 @@
+:root {
+  --dc-image-audio-file: url("../assets/audio-file.svg");
+  --dc-image-calendar-arrow-light: url("../assets/calendar-arrow-light.svg");
+  --dc-image-calendar-arrow: url("../assets/calendar-arrow.svg");
+  --dc-image-emoji-button-mask: url("../assets/emoji-button-mask.png");
+  --dc-image-emoji-button: url("../assets/emoji-button.png");
+  --dc-image-image-upload-light: url("../assets/image-upload-light.svg");
+  --dc-image-image-upload: url("../assets/image-upload.svg");
+  --dc-image-server-card-light: url("../assets/server-card-light.svg");
+  --dc-image-server-card: url("../assets/server-card.svg");
+  --dc-image-sticker-mask: url("../assets/sticker-mask.svg");
+  --dc-image-welcome-card: url("../assets/welcome-card.svg");
+}
