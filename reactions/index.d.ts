@@ -28,7 +28,9 @@ export interface ReactionsProps {
     hasNitro?: boolean;
     /** Called when you click an emoji, with the emoji, whether you now react with it, and whether it is a Super Reaction. Not called with `readOnly`. */
     onToggle?: (emoji: string, selected: boolean, isSuper: boolean) => void;
-    /** Called by the button at the end. Open an EmojiPicker, and add the chosen emoji to `reactions`. */
+    /** What the button at the end opens, such as an EmojiPicker with `type="reaction"`. Call `add` with the chosen emoji: you then react with it, and the picker closes. */
+    picker?: (add: (emoji: string) => void) => ReactNode;
+    /** Called by the button at the end. */
     onAdd?: () => void;
     /** Called by the button that `hiddenCount` adds, and by a click on a tooltip with the emoji it is about. Discord then lists who reacted. */
     onViewAll?: (emoji?: string) => void;
@@ -37,4 +39,4 @@ export interface ReactionsProps {
     /** Classes for the row. */
     className?: string;
 }
-export declare function Reactions({ reactions, showAddButton, readOnly, hiddenCount, hasNitro, onToggle, onAdd, onViewAll, onUnlockNitro, className }: ReactionsProps): import("react").JSX.Element | null;
+export declare function Reactions({ reactions, showAddButton, readOnly, hiddenCount, hasNitro, picker, onToggle, onAdd, onViewAll, onUnlockNitro, className }: ReactionsProps): import("react").JSX.Element | null;

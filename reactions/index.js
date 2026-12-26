@@ -5,6 +5,7 @@ import { cn } from '../utils.js';
 import { Button } from '../button/index.js';
 import { Emoji } from '../emoji/index.js';
 import { Icon } from '../icon/index.js';
+import { Popout } from '../popout/index.js';
 import { Tooltip } from '../tooltip/index.js';
 import { superReactionStyle } from './reactions-super.js';
 const DIGIT_WIDTH = 12;
@@ -19,9 +20,11 @@ const SUPER_CLASS = [
 ];
 const SUPER_SELECTED_CLASS = 'border-[rgb(var(--super-dark))] hover:border-[rgb(var(--super-dark))] active:border-[rgb(var(--super-dark))] dc-light:border-[rgb(var(--super-light))] dc-light:hover:border-[rgb(var(--super-light))] dc-light:active:border-[rgb(var(--super-light))]';
 const keyOf = ({ emoji, superColor }) => (superColor ? `super:${emoji}` : emoji);
-export function Reactions({ reactions, showAddButton = true, readOnly, hiddenCount = 0, hasNitro = true, onToggle, onAdd, onViewAll, onUnlockNitro, className }) {
+export function Reactions({ reactions, showAddButton = true, readOnly, hiddenCount = 0, hasNitro = true, picker, onToggle, onAdd, onViewAll, onUnlockNitro, className }) {
+    const [added, setAdded] = useState([]);
     const [toggled, setToggled] = useState({});
-    const shown = reactions
+    const all = [...reactions, ...added.filter((emoji) => !reactions.some((reaction) => keyOf(reaction) === emoji)).map((emoji) => ({ emoji, count: 0 }))];
+    const shown = all
         .map((reaction) => {
         const isReacted = toggled[keyOf(reaction)] ?? reaction.selected ?? false;
         return { ...reaction, selected: isReacted, count: reaction.count === undefined ? undefined : reaction.count + Number(isReacted) - Number(reaction.selected ?? false) };
@@ -38,7 +41,18 @@ export function Reactions({ reactions, showAddButton = true, readOnly, hiddenCou
         setToggled({ ...toggled, [keyOf(reaction)]: isReacted });
         onToggle?.(reaction.emoji, isReacted, Boolean(reaction.superColor));
     }
-    return (_jsxs("div", { "data-discord-reactions": "", className: cn('-mb-2 flex flex-wrap items-center pt-0.5 pb-1.5', className), children: [shown.map((reaction) => (_jsx(ReactionChip, { reaction: reaction, readOnly: readOnly, hasNitro: hasNitro, onToggle: () => toggle(reaction), onView: () => onViewAll?.(reaction.emoji), onUnlockNitro: onUnlockNitro }, keyOf(reaction)))), hiddenCount > 0 && _jsxs("button", { type: "button", "aria-label": `View all reactions, ${hiddenCount} more`, className: cn(CHIP_CLASS, 'self-stretch px-1.5 text-[14px]/[18px]'), onClick: () => onViewAll?.(), children: ["+", hiddenCount] }), showAddButton && !readOnly && (_jsx(Tooltip, { label: "Add Reaction", children: _jsx("button", { type: "button", "aria-label": "Add Reaction", className: cn(CHIP_CLASS, 'px-[7px] py-[5px] text-dc-interactive-text'), onClick: onAdd, children: _jsx(Icon, { name: "reaction", size: 18 }) }) }))] }));
+    function add(emoji) {
+        setAdded([...added.filter((other) => other !== emoji), emoji]);
+        if (shown.some((reaction) => keyOf(reaction) === emoji && reaction.selected))
+            return;
+        setToggled({ ...toggled, [emoji]: true });
+        onToggle?.(emoji, true, false);
+    }
+    const addButton = (_jsx(Tooltip, { label: "Add Reaction", children: _jsx("button", { type: "button", "aria-label": "Add Reaction", className: cn(CHIP_CLASS, 'px-[7px] py-[5px] text-dc-interactive-text'), onClick: onAdd, children: _jsx(Icon, { name: "reaction", size: 18 }) }) }));
+    return (_jsxs("div", { "data-discord-reactions": "", className: cn('-mb-2 flex flex-wrap items-center pt-0.5 pb-1.5', className), children: [shown.map((reaction) => (_jsx(ReactionChip, { reaction: reaction, readOnly: readOnly, hasNitro: hasNitro, onToggle: () => toggle(reaction), onView: () => onViewAll?.(reaction.emoji), onUnlockNitro: onUnlockNitro }, keyOf(reaction)))), hiddenCount > 0 && _jsxs("button", { type: "button", "aria-label": `View all reactions, ${hiddenCount} more`, className: cn(CHIP_CLASS, 'self-stretch px-1.5 text-[14px]/[18px]'), onClick: () => onViewAll?.(), children: ["+", hiddenCount] }), showAddButton && !readOnly && (picker ? (_jsx(Popout, { content: (close) => picker((emoji) => {
+                    add(emoji);
+                    close();
+                }), children: addButton })) : addButton)] }));
 }
 function ReactionChip(props) {
     const { reaction, readOnly, onToggle } = props;

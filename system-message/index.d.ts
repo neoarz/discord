@@ -23,7 +23,7 @@ export declare function SystemMessage({ type, time, thread, card, className, chi
 export declare function SystemMessageAction({ className, children, ...props }: ComponentProps<'button'>): import("react").JSX.Element;
 /** The button with a waving sticker under a line about a new member. Use it as `card`. */
 export declare function SystemMessageWave({ sticker, onClick, children }: {
-    /** The URL of the sticker that a click sends, such as one from `discord-ui/assets/stickers`. */
+    /** The URL of the sticker that a click sends, such as one from `discord/assets/stickers`. */
     sticker: string;
     /** Called when it is clicked. */
     onClick?: () => void;

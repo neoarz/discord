@@ -1,4 +1,4 @@
-# Discord UI
+# Discord
 
 Discord's interface as React components. Made for screenshots and previews that look like the real thing.
 
@@ -11,8 +11,8 @@ bun add git+ssh://git@github.com/neoarz/discord.git#package
 ## Use
 
 ```tsx
-import 'discord-ui/styles.css';
-import { Message } from 'discord-ui/message';
+import 'discord/styles.css';
+import { Message } from 'discord/message';
 
 <div data-discord-theme="dark">
   <Message user={{ name: 'neo', avatar: '/neo.png' }} time="11:31 AM" content="hello" />

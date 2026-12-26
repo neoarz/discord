@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 import type { User } from '../avatar/index.js';
 export declare function messageDirection(text: string): false | "text-left [unicode-bidi:plaintext]";
 export declare const MESSAGE_ATTACHMENTS: {
@@ -44,6 +44,8 @@ export interface MessageReplyContext {
     readonly type: 'reply';
     /** The person before the text. In a reply, leave it out when the message was deleted or could not be loaded. */
     readonly user?: User;
+    /** A UserProfilePopout that opens beside the picture or name of that person when you click it. */
+    readonly profile?: ReactNode;
     /** The text of that message, in Discord Markdown, cut off after one line. Leave it out when the message has only an attachment. */
     readonly text?: string;
     /** The icon after the text. Without `text` it also chooses the words, such as `Click to see sticker`. `message` has words but no icon, for a message made of App Components. `true` is the same as `image`. */
@@ -77,6 +79,8 @@ export interface MessageCommandContext {
     readonly type: 'command';
     /** Who used the command. */
     readonly user: User;
+    /** A UserProfilePopout that opens beside the picture or name of that person when you click it. */
+    readonly profile?: ReactNode;
     /** The name of the command, without the slash. Leave it out to write that they started an activity. */
     readonly command?: string;
     /** What was filled in, in the popout that a click on the command opens. */
@@ -94,8 +98,12 @@ export declare function pressable(onPress: () => void): {
     readonly role: "button";
     readonly tabIndex: 0;
     readonly onClick: () => void;
-    readonly onKeyDown: (event: KeyboardEvent) => void;
+    readonly onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
 };
+export declare function ProfileTrigger({ profile, children }: {
+    profile: ReactNode;
+    children: ReactNode;
+}): string | number | bigint | boolean | import("react").JSX.Element | Iterable<ReactNode> | Promise<string | number | bigint | boolean | import("react").ReactPortal | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | Iterable<ReactNode> | null | undefined> | null | undefined;
 /** Discord leaves the same room for every time of a kind, so that the names line up. */
 export declare function compactTimeWidth(time: string): number;
 /** Of a compact message, `compactTime` is the time. The line starts after the room for it. */

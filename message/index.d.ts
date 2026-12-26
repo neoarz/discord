@@ -10,6 +10,8 @@ export { MessageGroup, type MessageGroupProps } from './message-group.js';
 export interface MessageProps extends Omit<ComponentProps<'article'>, 'content'> {
     /** Who wrote it: the picture with its `decoration`, and the name in its `color` or `nameStyle`. Leave it out to continue the message above. */
     user?: User;
+    /** A UserProfilePopout that opens beside the picture or name when you click it. Needs a `user`. */
+    profile?: ReactNode;
     /** Drawn after the name and the app tag: a ServerTag, a MessageNewMemberBadge, a MessageLinkedRoleBadge, or several of them. Needs a `user`. */
     userTag?: ReactNode;
     /** Keeps the name in the normal color and draws the color as a dot before it, one of the ways Discord can show role colors. */
@@ -65,4 +67,4 @@ declare const INTERACTIONS: {
     readonly 'timed-out': "The application did not respond";
     readonly failed: "This interaction failed";
 };
-export declare function Message({ user, userTag, roleDot, timedOut, time, fullTime, compact, compactAvatar, continued, content: givenContent, mediaTime, editor, context, highlight, ephemeralReason, dismissible, onDismiss, state, interaction, edited, muted, rolesNotAdded, actions, onPartClick, hovered, className, children, ...props }: MessageProps): import("react").JSX.Element;
+export declare function Message({ user, profile, userTag, roleDot, timedOut, time, fullTime, compact, compactAvatar, continued, content: givenContent, mediaTime, editor, context, highlight, ephemeralReason, dismissible, onDismiss, state, interaction, edited, muted, rolesNotAdded, actions, onPartClick, hovered, className, children, ...props }: MessageProps): import("react").JSX.Element;

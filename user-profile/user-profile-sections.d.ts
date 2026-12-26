@@ -217,7 +217,7 @@ export interface UserProfileConnection {
     readonly platform: string;
     /** Makes the name a link to their page. Some services, such as PlayStation, have none. */
     readonly href?: string;
-    /** The URL of the logo. Discord's own are in `discord-ui/assets/connections`, such as `discord-ui/assets/connections/steam`. */
+    /** The URL of the logo. Discord's own are in `discord/assets/connections`, such as `discord/assets/connections/steam`. */
     readonly image: string;
     /** When they opened that account, such as "Mar 3, 2021", written after "Member since". */
     readonly memberSince?: string;
