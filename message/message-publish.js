@@ -1,0 +1,6 @@
+'use client';
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { Icon } from '../icon/index.js';
+export function MessagePublishHint({ onAction }) {
+    return (_jsxs("div", { className: "flex flex-wrap items-center text-[14px]/[18px]", children: [_jsxs("div", { className: "mr-4 flex shrink-0 items-center gap-2 rounded-[8px] bg-dc-background-base-lower p-2", children: [_jsx(Icon, { name: "announcements", size: 16, className: "shrink-0 text-dc-text-muted" }), _jsx("span", { className: "text-[12px]/[16px] font-medium text-dc-text", children: "Share with your followers!" }), _jsx("button", { type: "button", className: "dc-focus-ring cursor-pointer rounded-[4px] text-dc-text-brand", onClick: () => onAction?.('publish'), children: "Publish" }), _jsx("button", { type: "button", "aria-label": "Close", className: "dc-focus-ring cursor-pointer rounded-full text-dc-icon-muted hover:text-dc-interactive-text-hover active:text-dc-interactive-text-active", onClick: () => onAction?.('dismiss'), children: _jsx(Icon, { name: "circle-x", size: 16 }) })] }), _jsx("button", { type: "button", className: "dc-focus-ring cursor-pointer rounded-[4px] leading-6 text-dc-text-muted transition-colors duration-200 ease-linear hover:text-dc-text", onClick: () => onAction?.('never'), children: "Don't show again" })] }));
+}

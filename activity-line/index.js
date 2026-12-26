@@ -1,0 +1,15 @@
+'use client';
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { cn } from '../utils.js';
+import { Emoji } from '../emoji/index.js';
+import { Icon } from '../icon/index.js';
+import { Tooltip } from '../tooltip/index.js';
+const SIZES = {
+    xs: { text: 'text-[12px]/[16px]', icon: 12, emoji: 'size-3.5', activity: 'min-w-3' },
+    sm: { text: 'text-[14px]/[18px]', icon: 14, emoji: 'size-4', activity: 'min-w-3.5' },
+};
+export function ActivityLine({ activity, activityIcon = 'game-controller', activityTooltip, activityCount = 1, text, emoji, quest, size = 'xs', className, ...props }) {
+    const { text: textClass, icon, emoji: emojiClass, activity: activityClass } = SIZES[size];
+    const isIconOnly = size === 'xs' && Boolean(text) && activityIcon !== null;
+    return (_jsxs("div", { className: cn('flex min-w-0 items-center gap-1 font-dc font-medium', textClass, className), ...props, children: [activity && (_jsx(Tooltip, { label: activityTooltip, children: _jsxs("span", { className: cn('flex max-w-full items-center gap-1 overflow-hidden', activityCount > 1 ? 'shrink-0' : activityClass, isIconOnly && 'gap-px'), children: [activityIcon && _jsx(Icon, { name: activityIcon, size: icon, className: "shrink-0 text-dc-avatar-status-online" }), !isIconOnly && _jsx("span", { className: "truncate", children: activity }), activityCount > 1 && _jsxs("span", { className: cn('shrink-0', text && 'text-dc-status-positive'), children: ["+", activityCount - 1] })] }) })), activity && (text || emoji) && _jsx("span", { "aria-hidden": true, className: "shrink-0 font-normal", children: "\u2022" }), (text || emoji) && (_jsxs("span", { className: "flex min-w-0 items-center gap-1", children: [emoji && _jsx(Emoji, { value: emoji, className: cn('shrink-0', emojiClass) }), text && _jsx("span", { className: "truncate", children: text })] })), quest && _jsx(Icon, { name: "quests", size: 14, className: "shrink-0 text-dc-brand-345" })] }));
+}

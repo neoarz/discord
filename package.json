@@ -1,0 +1,746 @@
+{
+  "name": "discord-ui",
+  "version": "0.1.0",
+  "description": "Discord's interface as React components",
+  "license": "SEE LICENSE IN LICENSE",
+  "private": true,
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    "./styles.css": "./styles.css",
+    "./tailwind.css": "./tailwind.css",
+    "./assets/*": {
+      "types": "./assets/*.d.ts",
+      "default": "./assets/*.js"
+    },
+    "./accordion": {
+      "types": "./accordion/index.d.ts",
+      "default": "./accordion/index.js"
+    },
+    "./action-row": {
+      "types": "./action-row/index.d.ts",
+      "default": "./action-row/index.js"
+    },
+    "./activity-card": {
+      "types": "./activity-card/index.d.ts",
+      "default": "./activity-card/index.js"
+    },
+    "./activity-invite": {
+      "types": "./activity-invite/index.d.ts",
+      "default": "./activity-invite/index.js"
+    },
+    "./activity-line": {
+      "types": "./activity-line/index.d.ts",
+      "default": "./activity-line/index.js"
+    },
+    "./app-color-picker": {
+      "types": "./app-color-picker/index.d.ts",
+      "default": "./app-color-picker/index.js"
+    },
+    "./app-field": {
+      "types": "./app-field/index.d.ts",
+      "default": "./app-field/index.js"
+    },
+    "./app-file-upload": {
+      "types": "./app-file-upload/index.d.ts",
+      "default": "./app-file-upload/index.js"
+    },
+    "./app-icon-picker": {
+      "types": "./app-icon-picker/index.d.ts",
+      "default": "./app-icon-picker/index.js"
+    },
+    "./app-loader": {
+      "types": "./app-loader/index.d.ts",
+      "default": "./app-loader/index.js"
+    },
+    "./app-overflow-menu": {
+      "types": "./app-overflow-menu/index.d.ts",
+      "default": "./app-overflow-menu/index.js"
+    },
+    "./app-select": {
+      "types": "./app-select/index.d.ts",
+      "default": "./app-select/index.js"
+    },
+    "./app-tag": {
+      "types": "./app-tag/index.d.ts",
+      "default": "./app-tag/index.js"
+    },
+    "./attachment": {
+      "types": "./attachment/index.d.ts",
+      "default": "./attachment/index.js"
+    },
+    "./audio-player": {
+      "types": "./audio-player/index.d.ts",
+      "default": "./audio-player/index.js"
+    },
+    "./autocomplete": {
+      "types": "./autocomplete/index.d.ts",
+      "default": "./autocomplete/index.js"
+    },
+    "./avatar": {
+      "types": "./avatar/index.d.ts",
+      "default": "./avatar/index.js"
+    },
+    "./avatar-pile": {
+      "types": "./avatar-pile/index.d.ts",
+      "default": "./avatar-pile/index.js"
+    },
+    "./badge": {
+      "types": "./badge/index.d.ts",
+      "default": "./badge/index.js"
+    },
+    "./badge-list": {
+      "types": "./badge-list/index.d.ts",
+      "default": "./badge-list/index.js"
+    },
+    "./boost-progress": {
+      "types": "./boost-progress/index.d.ts",
+      "default": "./boost-progress/index.js"
+    },
+    "./breadcrumbs": {
+      "types": "./breadcrumbs/index.d.ts",
+      "default": "./breadcrumbs/index.js"
+    },
+    "./button": {
+      "types": "./button/index.d.ts",
+      "default": "./button/index.js"
+    },
+    "./button-group": {
+      "types": "./button-group/index.d.ts",
+      "default": "./button-group/index.js"
+    },
+    "./call-controls": {
+      "types": "./call-controls/index.d.ts",
+      "default": "./call-controls/index.js"
+    },
+    "./call-tile": {
+      "types": "./call-tile/index.d.ts",
+      "default": "./call-tile/index.js"
+    },
+    "./card": {
+      "types": "./card/index.d.ts",
+      "default": "./card/index.js"
+    },
+    "./carousel": {
+      "types": "./carousel/index.d.ts",
+      "default": "./carousel/index.js"
+    },
+    "./channel-header": {
+      "types": "./channel-header/index.d.ts",
+      "default": "./channel-header/index.js"
+    },
+    "./channel-icon": {
+      "types": "./channel-icon/index.d.ts",
+      "default": "./channel-icon/index.js"
+    },
+    "./channel-list": {
+      "types": "./channel-list/index.d.ts",
+      "default": "./channel-list/index.js"
+    },
+    "./channel-tab-bar": {
+      "types": "./channel-tab-bar/index.d.ts",
+      "default": "./channel-tab-bar/index.js"
+    },
+    "./chat": {
+      "types": "./chat/index.d.ts",
+      "default": "./chat/index.js"
+    },
+    "./chat-box": {
+      "types": "./chat-box/index.d.ts",
+      "default": "./chat-box/index.js"
+    },
+    "./checkbox": {
+      "types": "./checkbox/index.d.ts",
+      "default": "./checkbox/index.js"
+    },
+    "./checkbox-group": {
+      "types": "./checkbox-group/index.d.ts",
+      "default": "./checkbox-group/index.js"
+    },
+    "./clip": {
+      "types": "./clip/index.d.ts",
+      "default": "./clip/index.js"
+    },
+    "./code-block": {
+      "types": "./code-block/index.d.ts",
+      "default": "./code-block/index.js"
+    },
+    "./collapsible": {
+      "types": "./collapsible/index.d.ts",
+      "default": "./collapsible/index.js"
+    },
+    "./color-picker": {
+      "types": "./color-picker/index.d.ts",
+      "default": "./color-picker/index.js"
+    },
+    "./color-theme-picker": {
+      "types": "./color-theme-picker/index.d.ts",
+      "default": "./color-theme-picker/index.js"
+    },
+    "./combobox": {
+      "types": "./combobox/index.d.ts",
+      "default": "./combobox/index.js"
+    },
+    "./command-form": {
+      "types": "./command-form/index.d.ts",
+      "default": "./command-form/index.js"
+    },
+    "./component-file": {
+      "types": "./component-file/index.d.ts",
+      "default": "./component-file/index.js"
+    },
+    "./container": {
+      "types": "./container/index.d.ts",
+      "default": "./container/index.js"
+    },
+    "./context-menu": {
+      "types": "./context-menu/index.d.ts",
+      "default": "./context-menu/index.js"
+    },
+    "./copy-input": {
+      "types": "./copy-input/index.d.ts",
+      "default": "./copy-input/index.js"
+    },
+    "./custom-color-picker": {
+      "types": "./custom-color-picker/index.d.ts",
+      "default": "./custom-color-picker/index.js"
+    },
+    "./date-picker": {
+      "types": "./date-picker/index.d.ts",
+      "default": "./date-picker/index.js"
+    },
+    "./desktop-notification": {
+      "types": "./desktop-notification/index.d.ts",
+      "default": "./desktop-notification/index.js"
+    },
+    "./direct-message-list": {
+      "types": "./direct-message-list/index.d.ts",
+      "default": "./direct-message-list/index.js"
+    },
+    "./display-name": {
+      "types": "./display-name/index.d.ts",
+      "default": "./display-name/index.js"
+    },
+    "./editable-text": {
+      "types": "./editable-text/index.d.ts",
+      "default": "./editable-text/index.js"
+    },
+    "./embed": {
+      "types": "./embed/index.d.ts",
+      "default": "./embed/index.js"
+    },
+    "./emoji": {
+      "types": "./emoji/index.d.ts",
+      "default": "./emoji/index.js"
+    },
+    "./emoji-button": {
+      "types": "./emoji-button/index.d.ts",
+      "default": "./emoji-button/index.js"
+    },
+    "./emoji-picker": {
+      "types": "./emoji-picker/index.d.ts",
+      "default": "./emoji-picker/index.js"
+    },
+    "./emoji-popout": {
+      "types": "./emoji-popout/index.d.ts",
+      "default": "./emoji-popout/index.js"
+    },
+    "./emoji-select": {
+      "types": "./emoji-select/index.d.ts",
+      "default": "./emoji-select/index.js"
+    },
+    "./empty-state": {
+      "types": "./empty-state/index.d.ts",
+      "default": "./empty-state/index.js"
+    },
+    "./event-card": {
+      "types": "./event-card/index.d.ts",
+      "default": "./event-card/index.js"
+    },
+    "./expression-picker": {
+      "types": "./expression-picker/index.d.ts",
+      "default": "./expression-picker/index.js"
+    },
+    "./field": {
+      "types": "./field/index.d.ts",
+      "default": "./field/index.js"
+    },
+    "./file-icon": {
+      "types": "./file-icon/index.d.ts",
+      "default": "./file-icon/index.js"
+    },
+    "./file-upload": {
+      "types": "./file-upload/index.d.ts",
+      "default": "./file-upload/index.js"
+    },
+    "./formatting-toolbar": {
+      "types": "./formatting-toolbar/index.d.ts",
+      "default": "./formatting-toolbar/index.js"
+    },
+    "./forum-post": {
+      "types": "./forum-post/index.d.ts",
+      "default": "./forum-post/index.js"
+    },
+    "./forum-tag": {
+      "types": "./forum-tag/index.d.ts",
+      "default": "./forum-tag/index.js"
+    },
+    "./game-card": {
+      "types": "./game-card/index.d.ts",
+      "default": "./game-card/index.js"
+    },
+    "./gif": {
+      "types": "./gif/index.d.ts",
+      "default": "./gif/index.js"
+    },
+    "./gif-picker": {
+      "types": "./gif-picker/index.d.ts",
+      "default": "./gif-picker/index.js"
+    },
+    "./gift": {
+      "types": "./gift/index.d.ts",
+      "default": "./gift/index.js"
+    },
+    "./global-banner": {
+      "types": "./global-banner/index.d.ts",
+      "default": "./global-banner/index.js"
+    },
+    "./icon": {
+      "types": "./icon/index.d.ts",
+      "default": "./icon/index.js"
+    },
+    "./image-upload": {
+      "types": "./image-upload/index.d.ts",
+      "default": "./image-upload/index.js"
+    },
+    "./incoming-call": {
+      "types": "./incoming-call/index.d.ts",
+      "default": "./incoming-call/index.js"
+    },
+    "./indicator-dot": {
+      "types": "./indicator-dot/index.d.ts",
+      "default": "./indicator-dot/index.js"
+    },
+    "./inline-notice": {
+      "types": "./inline-notice/index.d.ts",
+      "default": "./inline-notice/index.js"
+    },
+    "./invite": {
+      "types": "./invite/index.d.ts",
+      "default": "./invite/index.js"
+    },
+    "./key-combo": {
+      "types": "./key-combo/index.d.ts",
+      "default": "./key-combo/index.js"
+    },
+    "./keybind-recorder": {
+      "types": "./keybind-recorder/index.d.ts",
+      "default": "./keybind-recorder/index.js"
+    },
+    "./markdown": {
+      "types": "./markdown/index.d.ts",
+      "default": "./markdown/index.js"
+    },
+    "./media-gallery": {
+      "types": "./media-gallery/index.d.ts",
+      "default": "./media-gallery/index.js"
+    },
+    "./member-list": {
+      "types": "./member-list/index.d.ts",
+      "default": "./member-list/index.js"
+    },
+    "./mention": {
+      "types": "./mention/index.d.ts",
+      "default": "./mention/index.js"
+    },
+    "./message": {
+      "types": "./message/index.d.ts",
+      "default": "./message/index.js"
+    },
+    "./message-actions": {
+      "types": "./message-actions/index.d.ts",
+      "default": "./message-actions/index.js"
+    },
+    "./message-divider": {
+      "types": "./message-divider/index.d.ts",
+      "default": "./message-divider/index.js"
+    },
+    "./message-editor": {
+      "types": "./message-editor/index.d.ts",
+      "default": "./message-editor/index.js"
+    },
+    "./message-preview": {
+      "types": "./message-preview/index.d.ts",
+      "default": "./message-preview/index.js"
+    },
+    "./message-search": {
+      "types": "./message-search/index.d.ts",
+      "default": "./message-search/index.js"
+    },
+    "./modal": {
+      "types": "./modal/index.d.ts",
+      "default": "./modal/index.js"
+    },
+    "./modal-layer": {
+      "types": "./modal-layer/index.d.ts",
+      "default": "./modal-layer/index.js"
+    },
+    "./mutual-list": {
+      "types": "./mutual-list/index.d.ts",
+      "default": "./mutual-list/index.js"
+    },
+    "./nameplate": {
+      "types": "./nameplate/index.d.ts",
+      "default": "./nameplate/index.js"
+    },
+    "./nitro-tooltip": {
+      "types": "./nitro-tooltip/index.d.ts",
+      "default": "./nitro-tooltip/index.js"
+    },
+    "./notice": {
+      "types": "./notice/index.d.ts",
+      "default": "./notice/index.js"
+    },
+    "./number-badge": {
+      "types": "./number-badge/index.d.ts",
+      "default": "./number-badge/index.js"
+    },
+    "./paginator": {
+      "types": "./paginator/index.d.ts",
+      "default": "./paginator/index.js"
+    },
+    "./payment-method-icon": {
+      "types": "./payment-method-icon/index.d.ts",
+      "default": "./payment-method-icon/index.js"
+    },
+    "./permission-toggle": {
+      "types": "./permission-toggle/index.d.ts",
+      "default": "./permission-toggle/index.js"
+    },
+    "./poll": {
+      "types": "./poll/index.d.ts",
+      "default": "./poll/index.js"
+    },
+    "./popout": {
+      "types": "./popout/index.d.ts",
+      "default": "./popout/index.js"
+    },
+    "./popover": {
+      "types": "./popover/index.d.ts",
+      "default": "./popover/index.js"
+    },
+    "./product-card": {
+      "types": "./product-card/index.d.ts",
+      "default": "./product-card/index.js"
+    },
+    "./progress-bar": {
+      "types": "./progress-bar/index.d.ts",
+      "default": "./progress-bar/index.js"
+    },
+    "./progress-circle": {
+      "types": "./progress-circle/index.d.ts",
+      "default": "./progress-circle/index.js"
+    },
+    "./quest-bar": {
+      "types": "./quest-bar/index.d.ts",
+      "default": "./quest-bar/index.js"
+    },
+    "./quest-card": {
+      "types": "./quest-card/index.d.ts",
+      "default": "./quest-card/index.js"
+    },
+    "./quest-embed": {
+      "types": "./quest-embed/index.d.ts",
+      "default": "./quest-embed/index.js"
+    },
+    "./quest-progress": {
+      "types": "./quest-progress/index.d.ts",
+      "default": "./quest-progress/index.js"
+    },
+    "./quest-reward": {
+      "types": "./quest-reward/index.d.ts",
+      "default": "./quest-reward/index.js"
+    },
+    "./quick-switcher": {
+      "types": "./quick-switcher/index.d.ts",
+      "default": "./quick-switcher/index.js"
+    },
+    "./radio": {
+      "types": "./radio/index.d.ts",
+      "default": "./radio/index.js"
+    },
+    "./radio-group": {
+      "types": "./radio-group/index.d.ts",
+      "default": "./radio-group/index.js"
+    },
+    "./reactions": {
+      "types": "./reactions/index.d.ts",
+      "default": "./reactions/index.js"
+    },
+    "./role-circle": {
+      "types": "./role-circle/index.d.ts",
+      "default": "./role-circle/index.js"
+    },
+    "./role-list": {
+      "types": "./role-list/index.d.ts",
+      "default": "./role-list/index.js"
+    },
+    "./role-pill": {
+      "types": "./role-pill/index.d.ts",
+      "default": "./role-pill/index.js"
+    },
+    "./scheduled-message": {
+      "types": "./scheduled-message/index.d.ts",
+      "default": "./scheduled-message/index.js"
+    },
+    "./search-bar": {
+      "types": "./search-bar/index.d.ts",
+      "default": "./search-bar/index.js"
+    },
+    "./section": {
+      "types": "./section/index.d.ts",
+      "default": "./section/index.js"
+    },
+    "./segmented-control": {
+      "types": "./segmented-control/index.d.ts",
+      "default": "./segmented-control/index.js"
+    },
+    "./select": {
+      "types": "./select/index.d.ts",
+      "default": "./select/index.js"
+    },
+    "./separator": {
+      "types": "./separator/index.d.ts",
+      "default": "./separator/index.js"
+    },
+    "./server-badge": {
+      "types": "./server-badge/index.d.ts",
+      "default": "./server-badge/index.js"
+    },
+    "./server-card": {
+      "types": "./server-card/index.d.ts",
+      "default": "./server-card/index.js"
+    },
+    "./server-icon": {
+      "types": "./server-icon/index.d.ts",
+      "default": "./server-icon/index.js"
+    },
+    "./server-list": {
+      "types": "./server-list/index.d.ts",
+      "default": "./server-list/index.js"
+    },
+    "./server-pile": {
+      "types": "./server-pile/index.d.ts",
+      "default": "./server-pile/index.js"
+    },
+    "./server-tag": {
+      "types": "./server-tag/index.d.ts",
+      "default": "./server-tag/index.js"
+    },
+    "./server-widget": {
+      "types": "./server-widget/index.d.ts",
+      "default": "./server-widget/index.js"
+    },
+    "./settings-category": {
+      "types": "./settings-category/index.d.ts",
+      "default": "./settings-category/index.js"
+    },
+    "./settings-modal": {
+      "types": "./settings-modal/index.d.ts",
+      "default": "./settings-modal/index.js"
+    },
+    "./settings-panel": {
+      "types": "./settings-panel/index.d.ts",
+      "default": "./settings-panel/index.js"
+    },
+    "./settings-row": {
+      "types": "./settings-row/index.d.ts",
+      "default": "./settings-row/index.js"
+    },
+    "./settings-view": {
+      "types": "./settings-view/index.d.ts",
+      "default": "./settings-view/index.js"
+    },
+    "./skeleton": {
+      "types": "./skeleton/index.d.ts",
+      "default": "./skeleton/index.js"
+    },
+    "./slider": {
+      "types": "./slider/index.d.ts",
+      "default": "./slider/index.js"
+    },
+    "./sound-button": {
+      "types": "./sound-button/index.d.ts",
+      "default": "./sound-button/index.js"
+    },
+    "./spinner": {
+      "types": "./spinner/index.d.ts",
+      "default": "./spinner/index.js"
+    },
+    "./spoiler": {
+      "types": "./spoiler/index.d.ts",
+      "default": "./spoiler/index.js"
+    },
+    "./stacked-icons": {
+      "types": "./stacked-icons/index.d.ts",
+      "default": "./stacked-icons/index.js"
+    },
+    "./stepper": {
+      "types": "./stepper/index.d.ts",
+      "default": "./stepper/index.js"
+    },
+    "./sticker": {
+      "types": "./sticker/index.d.ts",
+      "default": "./sticker/index.js"
+    },
+    "./sticker-picker": {
+      "types": "./sticker-picker/index.d.ts",
+      "default": "./sticker-picker/index.js"
+    },
+    "./switch": {
+      "types": "./switch/index.d.ts",
+      "default": "./switch/index.js"
+    },
+    "./system-message": {
+      "types": "./system-message/index.d.ts",
+      "default": "./system-message/index.js"
+    },
+    "./tab-bar": {
+      "types": "./tab-bar/index.d.ts",
+      "default": "./tab-bar/index.js"
+    },
+    "./table": {
+      "types": "./table/index.d.ts",
+      "default": "./table/index.js"
+    },
+    "./tag": {
+      "types": "./tag/index.d.ts",
+      "default": "./tag/index.js"
+    },
+    "./tag-group": {
+      "types": "./tag-group/index.d.ts",
+      "default": "./tag-group/index.js"
+    },
+    "./tag-input": {
+      "types": "./tag-input/index.d.ts",
+      "default": "./tag-input/index.js"
+    },
+    "./text-area": {
+      "types": "./text-area/index.d.ts",
+      "default": "./text-area/index.js"
+    },
+    "./text-button": {
+      "types": "./text-button/index.d.ts",
+      "default": "./text-button/index.js"
+    },
+    "./text-display": {
+      "types": "./text-display/index.d.ts",
+      "default": "./text-display/index.js"
+    },
+    "./text-input": {
+      "types": "./text-input/index.d.ts",
+      "default": "./text-input/index.js"
+    },
+    "./theme-picker": {
+      "types": "./theme-picker/index.d.ts",
+      "default": "./theme-picker/index.js"
+    },
+    "./thread-preview": {
+      "types": "./thread-preview/index.d.ts",
+      "default": "./thread-preview/index.js"
+    },
+    "./thumbnail": {
+      "types": "./thumbnail/index.d.ts",
+      "default": "./thumbnail/index.js"
+    },
+    "./title-bar": {
+      "types": "./title-bar/index.d.ts",
+      "default": "./title-bar/index.js"
+    },
+    "./toast": {
+      "types": "./toast/index.d.ts",
+      "default": "./toast/index.js"
+    },
+    "./toggle-icon-button": {
+      "types": "./toggle-icon-button/index.d.ts",
+      "default": "./toggle-icon-button/index.js"
+    },
+    "./tooltip": {
+      "types": "./tooltip/index.d.ts",
+      "default": "./tooltip/index.js"
+    },
+    "./typing-indicator": {
+      "types": "./typing-indicator/index.d.ts",
+      "default": "./typing-indicator/index.js"
+    },
+    "./unread-bar": {
+      "types": "./unread-bar/index.d.ts",
+      "default": "./unread-bar/index.js"
+    },
+    "./unsaved-changes-bar": {
+      "types": "./unsaved-changes-bar/index.d.ts",
+      "default": "./unsaved-changes-bar/index.js"
+    },
+    "./upload-area": {
+      "types": "./upload-area/index.d.ts",
+      "default": "./upload-area/index.js"
+    },
+    "./upload-preview": {
+      "types": "./upload-preview/index.d.ts",
+      "default": "./upload-preview/index.js"
+    },
+    "./user-panel": {
+      "types": "./user-panel/index.d.ts",
+      "default": "./user-panel/index.js"
+    },
+    "./user-profile": {
+      "types": "./user-profile/index.d.ts",
+      "default": "./user-profile/index.js"
+    },
+    "./user-profile-popout": {
+      "types": "./user-profile-popout/index.d.ts",
+      "default": "./user-profile-popout/index.js"
+    },
+    "./user-profile-sidebar": {
+      "types": "./user-profile-sidebar/index.d.ts",
+      "default": "./user-profile-sidebar/index.js"
+    },
+    "./video-player": {
+      "types": "./video-player/index.d.ts",
+      "default": "./video-player/index.js"
+    },
+    "./voice-message": {
+      "types": "./voice-message/index.d.ts",
+      "default": "./voice-message/index.js"
+    },
+    "./voice-panel": {
+      "types": "./voice-panel/index.d.ts",
+      "default": "./voice-panel/index.js"
+    },
+    "./voice-recorder": {
+      "types": "./voice-recorder/index.d.ts",
+      "default": "./voice-recorder/index.js"
+    },
+    "./wishlist-button": {
+      "types": "./wishlist-button/index.d.ts",
+      "default": "./wishlist-button/index.js"
+    }
+  },
+  "dependencies": {
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^3.3.1"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "react-dom": ">=19",
+    "tailwindcss": ">=4.1"
+  },
+  "peerDependenciesMeta": {
+    "tailwindcss": {
+      "optional": true
+    }
+  }
+}

@@ -1,0 +1,80 @@
+'use client';
+import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-runtime";
+import { createContext, use, useLayoutEffect, useRef, useState } from 'react';
+import { cn } from '../utils.js';
+const ENTER_FROM = { top: '0 -10px', bottom: '0 10px', left: '-10px 0', right: '10px 0' };
+const FLIPPED = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
+const EDGE = 12;
+export const POPOUT_CLASS = 'rounded-[8px] border border-dc-border-subtle bg-dc-background-surface-high font-dc text-dc-text shadow-dc-high';
+const CloseContext = createContext(undefined);
+export function usePopoutClose() {
+    return use(CloseContext);
+}
+export function Popout({ children, content, side = 'right', align = 'start', spacing = 8, open, onOpenChange, className }) {
+    const triggerRef = useRef(null);
+    const layerRef = useRef(null);
+    const [isOpened, setIsOpened] = useState(false);
+    const isOpen = open ?? isOpened;
+    function change(next) {
+        if (next === isOpen)
+            return;
+        // The browser gives the focus back to the button.
+        if (!next && !open)
+            layerRef.current?.hidePopover();
+        setIsOpened(next);
+        onOpenChange?.(next);
+    }
+    const close = () => change(false);
+    useLayoutEffect(() => {
+        const layer = layerRef.current;
+        const target = findBox(triggerRef.current?.firstElementChild);
+        if (!isOpen || !layer || !target)
+            return;
+        layer.showPopover();
+        const update = () => {
+            const { left, top, side: shownSide } = position(target.getBoundingClientRect(), layer.offsetWidth, layer.offsetHeight, side, align, spacing);
+            Object.assign(layer.style, { left: `${left}px`, top: `${top}px` });
+            return shownSide;
+        };
+        const shownSide = update();
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+            layer.animate({ opacity: [0, 1] }, { duration: 80, easing: 'ease-out' });
+        else
+            layer.animate({ translate: [ENTER_FROM[shownSide], '0 0'] }, { duration: 200, easing: 'ease-out' });
+        const size = new ResizeObserver(update);
+        size.observe(layer);
+        window.addEventListener('resize', update);
+        window.addEventListener('scroll', update, true);
+        return () => {
+            size.disconnect();
+            window.removeEventListener('resize', update);
+            window.removeEventListener('scroll', update, true);
+        };
+    }, [isOpen, side, align, spacing]);
+    return (_jsxs(_Fragment, { children: [_jsx("span", { ref: triggerRef, className: "contents", onClick: () => change(!isOpen), children: children }), isOpen && (_jsx("div", { ref: layerRef, popover: open ? 'manual' : 'auto', onToggle: ({ newState }) => newState === 'closed' && close(), className: cn('fixed inset-auto m-0 overflow-visible border-0 bg-transparent p-0 text-left', className), children: _jsx(CloseContext, { value: close, children: typeof content === 'function' ? content(close) : content }) }))] }));
+}
+/** Skips wrappers without a box of their own, such as the one of a Tooltip. */
+function findBox(element) {
+    return element && getComputedStyle(element).display === 'contents' ? findBox(element.firstElementChild) : element;
+}
+function position(target, width, height, preferred, align, spacing) {
+    const room = { top: target.top, bottom: window.innerHeight - target.bottom, left: target.left, right: window.innerWidth - target.right };
+    const isVertical = preferred === 'top' || preferred === 'bottom';
+    const needed = (isVertical ? height : width) + spacing;
+    const opposite = FLIPPED[preferred];
+    const side = room[preferred] < needed && room[opposite] > room[preferred] ? opposite : preferred;
+    // Discord overlaps the trigger when neither side can hold the panel.
+    const overlap = room[side] < needed;
+    const along = isVertical
+        ? { start: target.left, center: target.left + (target.width - width) / 2, end: target.right - width }[align]
+        : { start: target.top, center: target.top + (target.height - height) / 2, end: target.bottom - height }[align];
+    if (isVertical) {
+        const left = Math.max(EDGE, Math.min(along, window.innerWidth - width - EDGE));
+        const top = side === 'top' ? target.top - spacing - height : target.bottom + spacing;
+        return { side, left, top: overlap ? (side === 'top' ? 0 : window.innerHeight - height) : top };
+    }
+    const limit = window.innerHeight - height - EDGE;
+    const top = along < 0 ? 0 : along > limit ? Math.max(EDGE, limit) : along;
+    const left = side === 'left' ? target.left - spacing - width : target.right + spacing;
+    return { side, left: overlap ? (side === 'left' ? EDGE : window.innerWidth - width - EDGE) : left, top };
+}
