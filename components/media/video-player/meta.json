@@ -1,0 +1,8 @@
+{
+  "description": "A video in a message, with its controls.",
+  "aliases": [
+    "video",
+    "media player",
+    "mp4"
+  ]
+}

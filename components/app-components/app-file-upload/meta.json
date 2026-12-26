@@ -1,0 +1,4 @@
+{
+  "description": "The file field of an app form, where people drop or choose files.",
+  "aliases": ["attachment", "drop area", "modal field"]
+}

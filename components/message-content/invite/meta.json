@@ -1,0 +1,4 @@
+{
+  "description": "An invite to a server, a group, an event or a friendship, and one that has expired.",
+  "aliases": ["guild invite", "discord.gg", "join server", "expired invite", "event invite"]
+}

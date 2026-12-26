@@ -1,0 +1,9 @@
+{
+  "description": "The box at the bottom of a channel where you write a message.",
+  "aliases": [
+    "composer",
+    "message bar",
+    "chat input",
+    "text area"
+  ]
+}

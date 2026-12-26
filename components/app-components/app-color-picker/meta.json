@@ -1,0 +1,4 @@
+{
+  "description": "The color field of an app form, which opens a color picker.",
+  "aliases": ["colour", "swatch", "modal field"]
+}

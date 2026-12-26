@@ -1,0 +1,4 @@
+{
+  "description": "A field for choosing or dropping a file.",
+  "aliases": ["file input", "browse", "attachment"]
+}

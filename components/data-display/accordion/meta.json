@@ -1,0 +1,4 @@
+{
+  "description": "A heading that opens and closes the content under it.",
+  "aliases": ["collapsible", "disclosure", "expand"]
+}

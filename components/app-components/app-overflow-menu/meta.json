@@ -1,0 +1,4 @@
+{
+  "description": "The button with three dots in an app's message, which opens a menu with more actions.",
+  "aliases": ["overflow menu", "menu action item", "kebab", "more"]
+}

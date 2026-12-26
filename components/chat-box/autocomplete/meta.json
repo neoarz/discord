@@ -1,0 +1,4 @@
+{
+  "description": "Suggestions for members, channels, emoji and commands while you type.",
+  "aliases": ["mention list", "suggestions", "slash command list", "command browser"]
+}

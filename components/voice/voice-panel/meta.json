@@ -1,0 +1,4 @@
+{
+  "description": "The box above the user panel while you are in a voice channel.",
+  "aliases": ["rtc connection", "voice status", "voice connected"]
+}

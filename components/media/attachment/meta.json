@@ -1,0 +1,8 @@
+{
+  "description": "A file or a picture in a message, also while it uploads.",
+  "aliases": [
+    "file",
+    "image",
+    "upload"
+  ]
+}

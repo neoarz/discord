@@ -1,0 +1,4 @@
+{
+  "description": "The bar that asks you to save or reset your changes.",
+  "aliases": ["careful you have unsaved changes", "save bar", "settings notice"]
+}

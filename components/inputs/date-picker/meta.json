@@ -1,0 +1,4 @@
+{
+  "description": "A date field that opens a calendar.",
+  "aliases": ["calendar", "date input"]
+}

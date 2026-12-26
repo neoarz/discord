@@ -1,0 +1,10 @@
+{
+  "description": "A payment method, such as Visa or PayPal.",
+  "aliases": [
+    "credit card",
+    "visa",
+    "mastercard",
+    "paypal",
+    "card brand"
+  ]
+}

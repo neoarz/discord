@@ -1,0 +1,4 @@
+{
+  "description": "The select menu an app sends in a message or form, closed or open.",
+  "aliases": ["string select", "bot select", "dropdown"]
+}

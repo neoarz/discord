@@ -1,0 +1,4 @@
+{
+  "description": "A colored box inside a page or a modal that informs or warns.",
+  "aliases": ["alert", "callout", "help message", "banner", "warning"]
+}

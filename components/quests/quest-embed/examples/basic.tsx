@@ -1,0 +1,20 @@
+import { Message } from '#components/message';
+import { QuestEmbed } from '#components/quest-embed';
+
+export default function QuestEmbedBasic() {
+  return (
+    <div className="w-[560px] pb-4">
+      <Message user={{ name: 'neo', avatar: '/avatars/neo.png' }} time="11:36 AM">
+        <QuestEmbed
+          name="Fortnite"
+          reward="700 Orbs"
+          description="Play Fortnite for 15 minutes with your Discord client open to unlock 700 Orbs."
+          promoter="Epic Games"
+          endsAt="1/8"
+          image="/images/games/fortnite-art.png"
+          logo="FORTNITE"
+        />
+      </Message>
+    </div>
+  );
+}

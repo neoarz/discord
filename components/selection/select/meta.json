@@ -1,0 +1,4 @@
+{
+  "description": "A menu for choosing one or several options.",
+  "aliases": ["dropdown", "menu", "picker"]
+}

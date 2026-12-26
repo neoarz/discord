@@ -1,0 +1,4 @@
+{
+  "description": "A box for several lines of text.",
+  "aliases": ["multiline", "paragraph", "input"]
+}

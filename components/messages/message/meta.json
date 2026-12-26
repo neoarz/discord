@@ -1,0 +1,15 @@
+{
+  "description": "A chat message, with replies, slash commands, forwards and highlights.",
+  "aliases": [
+    "reply",
+    "ephemeral",
+    "slash command",
+    "forwarded",
+    "blocked",
+    "ignored",
+    "timed out",
+    "edited",
+    "silent message",
+    "jump to message"
+  ]
+}

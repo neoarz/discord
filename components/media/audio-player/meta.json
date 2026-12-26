@@ -1,0 +1,8 @@
+{
+  "description": "A sound file in a message, with its controls.",
+  "aliases": [
+    "audio",
+    "mp3",
+    "music"
+  ]
+}

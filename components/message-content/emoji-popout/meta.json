@@ -1,0 +1,7 @@
+{
+  "description": "Details about an emoji or a sticker, and the server it comes from.",
+  "aliases": [
+    "custom emoji",
+    "emoji details"
+  ]
+}

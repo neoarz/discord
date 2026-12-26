@@ -1,0 +1,4 @@
+{
+  "description": "A line that fills up while something loads or uploads.",
+  "aliases": ["loading", "percent", "upload"]
+}

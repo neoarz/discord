@@ -1,0 +1,4 @@
+{
+  "description": "The bar across the top of the window that tells you about your account, your connection or an offer.",
+  "aliases": ["notice", "status banner", "promotion banner", "app notice"]
+}

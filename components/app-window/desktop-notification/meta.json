@@ -1,0 +1,4 @@
+{
+  "description": "The message your computer shows when something happens in Discord.",
+  "aliases": ["push notification", "system notification", "banner", "toast"]
+}

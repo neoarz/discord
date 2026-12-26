@@ -1,0 +1,4 @@
+{
+  "description": "A small label that can be selected or removed.",
+  "aliases": ["chip", "pill"]
+}

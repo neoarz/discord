@@ -1,0 +1,7 @@
+{
+  "description": "A row of buttons in an app's message.",
+  "aliases": [
+    "buttons",
+    "components v2"
+  ]
+}

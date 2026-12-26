@@ -1,0 +1,7 @@
+{
+  "description": "A small label beside an element while you point at it.",
+  "aliases": [
+    "hint",
+    "popup"
+  ]
+}

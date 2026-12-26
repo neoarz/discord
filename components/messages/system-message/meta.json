@@ -1,0 +1,15 @@
+{
+  "description": "A line Discord writes itself, for joins, calls, boosts, threads, AutoMod and more.",
+  "aliases": [
+    "join",
+    "boost",
+    "pin",
+    "welcome",
+    "call",
+    "stage",
+    "automod",
+    "raid alert",
+    "gift",
+    "voice invite"
+  ]
+}

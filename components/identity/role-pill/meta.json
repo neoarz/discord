@@ -1,0 +1,4 @@
+{
+  "description": "A role with its color and name, as shown on a profile.",
+  "aliases": ["role tag", "role chip"]
+}

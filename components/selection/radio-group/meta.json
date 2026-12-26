@@ -1,0 +1,4 @@
+{
+  "description": "Radio buttons below each other, of which one is chosen.",
+  "aliases": ["choice group", "options"]
+}

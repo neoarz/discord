@@ -1,0 +1,4 @@
+{
+  "description": "A recording sent from the chat box, with its waveform.",
+  "aliases": ["audio message", "voice note", "waveform"]
+}

@@ -1,0 +1,4 @@
+{
+  "description": "The card that the link of a quest turns into in a message.",
+  "aliases": ["quest link"]
+}

@@ -1,0 +1,4 @@
+{
+  "description": "One event in the list of a server, with its time, place and buttons.",
+  "aliases": ["scheduled event", "event status", "recurring event", "events in series"]
+}

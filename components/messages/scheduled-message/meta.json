@@ -1,0 +1,1 @@
+{ "description": "A message that will be sent later, as it appears in the inbox.", "aliases": ["schedule send", "send later", "inbox"] }

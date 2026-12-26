@@ -1,0 +1,6 @@
+{
+  "description": "The card of a thread under the message that started it.",
+  "aliases": [
+    "thread"
+  ]
+}

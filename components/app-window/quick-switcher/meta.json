@@ -1,0 +1,8 @@
+{
+  "description": "The Ctrl+K window for jumping to a channel, person or server.",
+  "aliases": [
+    "ctrl+k",
+    "search",
+    "jump"
+  ]
+}

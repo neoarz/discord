@@ -1,0 +1,9 @@
+{
+  "description": "The window of every modal, with a title, content and buttons.",
+  "aliases": [
+    "dialog",
+    "popup",
+    "form",
+    "window"
+  ]
+}

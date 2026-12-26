@@ -1,0 +1,8 @@
+{
+  "description": "The channels of a server, sorted into categories.",
+  "aliases": [
+    "sidebar",
+    "category",
+    "guild"
+  ]
+}

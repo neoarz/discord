@@ -1,0 +1,8 @@
+{
+  "description": "Dims the page and opens a window over it.",
+  "aliases": [
+    "dialog",
+    "backdrop",
+    "popup"
+  ]
+}

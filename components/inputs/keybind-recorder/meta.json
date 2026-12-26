@@ -1,0 +1,4 @@
+{
+  "description": "A field that records the keys you press.",
+  "aliases": ["shortcut", "hotkey", "keyboard"]
+}

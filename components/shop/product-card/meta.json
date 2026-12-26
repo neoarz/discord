@@ -1,0 +1,4 @@
+{
+  "description": "A product in the shop, with its preview, price and a button to buy it.",
+  "aliases": ["collectibles", "decoration", "nameplate", "bundle", "shop item"]
+}

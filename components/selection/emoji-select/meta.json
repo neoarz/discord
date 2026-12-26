@@ -1,0 +1,4 @@
+{
+  "description": "A button or field that shows the chosen emoji.",
+  "aliases": ["emoji button", "emoji field", "reaction"]
+}

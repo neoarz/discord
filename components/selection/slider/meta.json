@@ -1,0 +1,4 @@
+{
+  "description": "A bar with a handle for choosing a number, with or without marked steps.",
+  "aliases": ["range", "volume", "scale"]
+}

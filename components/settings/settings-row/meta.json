@@ -1,0 +1,4 @@
+{
+  "description": "One setting: a label, a description and its control.",
+  "aliases": ["switch row", "toggle row", "select row", "slider row", "nested panel", "form item"]
+}

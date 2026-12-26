@@ -1,0 +1,4 @@
+{
+  "description": "Three choices for one permission: deny, passthrough or allow.",
+  "aliases": ["permission overwrite", "tri-state", "allow deny"]
+}

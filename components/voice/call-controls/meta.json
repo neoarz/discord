@@ -1,0 +1,4 @@
+{
+  "description": "The bar of buttons at the bottom of a call: microphone, camera, screen, soundboard, disconnect.",
+  "aliases": ["call bar", "mute button", "camera button", "leave call", "disconnect button"]
+}

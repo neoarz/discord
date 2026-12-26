@@ -1,0 +1,7 @@
+{
+  "description": "A poll, open for voting or showing results.",
+  "aliases": [
+    "vote",
+    "survey"
+  ]
+}

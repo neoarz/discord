@@ -1,0 +1,7 @@
+{
+  "description": "The bar above a chat, with the name of the channel, its topic and buttons.",
+  "aliases": [
+    "topic",
+    "title bar"
+  ]
+}

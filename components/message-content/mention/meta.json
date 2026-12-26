@@ -1,0 +1,8 @@
+{
+  "description": "A mention of a person, a role, a channel or a command.",
+  "aliases": [
+    "ping",
+    "role",
+    "channel"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "description": "The members of a channel, grouped by role, with their status and activity.",
+  "aliases": [
+    "members",
+    "roles",
+    "users"
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "description": "Gray shapes in the place of content that is still loading.",
+  "aliases": ["shimmer", "placeholder", "loading"]
+}

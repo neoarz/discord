@@ -1,0 +1,4 @@
+{
+  "description": "A short word beside a title, such as New or Beta.",
+  "aliases": ["label", "chip", "pill", "new", "beta"]
+}

@@ -1,0 +1,4 @@
+{
+  "description": "The keys of a keyboard shortcut.",
+  "aliases": ["shortcut", "keybind", "hotkey", "keycap"]
+}

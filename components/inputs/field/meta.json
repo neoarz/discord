@@ -1,0 +1,4 @@
+{
+  "description": "A label, description and error around a control, as in the settings.",
+  "aliases": ["label", "form", "helper text"]
+}
