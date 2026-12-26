@@ -9,8 +9,8 @@ import type { USER_PROFILE_FRIEND_BUTTONS } from './user-profile-friend-button.j
 import { type UserProfileColors } from './user-profile-theme.js';
 export { UserProfileEffect, UserProfileStatusBubble, UserProfileActionButton, UserProfileHeader, UserProfileNames } from './user-profile-header.js';
 export type { UserProfileNamesAction, UserProfileType, UserProfileStatusBubbleProps, UserProfileActionButtonProps, UserProfileHeaderProps, UserProfileNamesProps } from './user-profile-header.js';
-export { UserProfileFriendRequest, UserProfileSection, UserProfileCard, UserProfileProvisional, UserProfileAbout, UserProfileActivity, UserProfileVoiceActivity, UserProfileStreamActivity, UserProfileCommands, UserProfileHidden, UserProfileGameCollection, UserProfileWishlist, UserProfileMemberSince, UserProfileConnections, UserProfileNote, UserProfileMessageField } from './user-profile-sections.js';
-export type { UserProfileActivityAction, UserProfileMessageFieldProps, UserProfileProvisionalProps, UserProfileFriendRequestProps, UserProfileSectionProps, UserProfileAboutProps, UserProfileActivityProps, UserProfileVoiceActivityProps, UserProfileStreamActivityProps, UserProfileCommandsProps, UserProfileHiddenProps, UserProfileGameCollectionProps, UserProfileWishlistProps, UserProfileMemberSinceProps, UserProfileConnection, UserProfileConnectionDetail, UserProfileConnectionsProps } from './user-profile-sections.js';
+export { UserProfileFriendRequest, UserProfileSection, UserProfileCard, UserProfileProvisional, UserProfileAbout, UserProfileActivity, UserProfileVoiceActivity, UserProfileStreamActivity, UserProfileCommands, UserProfileCommand, UserProfilePermission, UserProfileHidden, UserProfileGameCollection, UserProfileWishlist, UserProfileMemberSince, UserProfileConnections, UserProfileNote, UserProfileMessageField } from './user-profile-sections.js';
+export type { UserProfileActivityAction, UserProfileMessageFieldProps, UserProfileProvisionalProps, UserProfileFriendRequestProps, UserProfileSectionProps, UserProfileAboutProps, UserProfileActivityProps, UserProfileVoiceActivityProps, UserProfileStreamActivityProps, UserProfileCommandDetails, UserProfileCommandsProps, UserProfileCommandProps, UserProfilePermissionProps, UserProfileHiddenProps, UserProfileGameCollectionProps, UserProfileWishlistProps, UserProfileMemberSinceProps, UserProfileConnection, UserProfileConnectionDetail, UserProfileConnectionsProps } from './user-profile-sections.js';
 export { USER_PROFILE_FRIEND_BUTTONS } from './user-profile-friend-button.js';
 export type { UserProfileColors } from './user-profile-theme.js';
 export type UserProfileDetailsAction = UserProfileNamesAction | 'friend' | 'more' | 'mutual-friends' | 'mutual-servers';
@@ -53,6 +53,8 @@ export interface UserProfileDetails extends Pick<UserProfileNamesProps, 'pronoun
     friendship?: keyof typeof USER_PROFILE_FRIEND_BUTTONS;
     /** The message with a friend request, hidden until you click View Request. Needs `friendship` to be `received`. */
     requestNote?: string;
+    /** A ContextMenu that the friend button on the banner opens. */
+    friendMenu?: ReactNode;
     /** A ContextMenu that the button More on the banner opens. */
     moreMenu?: ReactNode;
     /** Called by the buttons without a field of their own, with the name of what was clicked. */
@@ -81,3 +83,10 @@ export interface UserProfileProps extends ComponentProps<'article'> {
 /** For the part of a popout or sidebar that scrolls: its foot fades out until the end. */
 export declare const USER_PROFILE_FADE = "mask-[linear-gradient(#000,#000),linear-gradient(#000_50%,transparent)] mask-no-repeat [mask-position:top,bottom] [mask-size:100%_100%,100%_0] [animation:dc-profile-fade_linear_both] [animation-range:max(0px,calc(100%-32px))_100%] [animation-timeline:scroll(self)]";
 export declare function UserProfile({ type, colors, privateProfile, effect, className, style, children, ...props }: UserProfileProps): import("react").JSX.Element;
+export interface UserProfilePanelProps extends ComponentProps<'div'> {
+    /** The User Profile Header. It stays in place while the rest scrolls. */
+    header: ReactNode;
+    /** The names, buttons and sections. */
+    children: ReactNode;
+}
+export declare function UserProfilePanel({ header, className, children, ...props }: UserProfilePanelProps): import("react").JSX.Element;

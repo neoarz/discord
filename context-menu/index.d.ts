@@ -67,12 +67,14 @@ export interface ContextMenuItemProps extends ComponentProps<'div'> {
     submenu?: ReactNode;
     /** Shows moving dots after the text, while the app does the work. */
     loading?: boolean;
+    /** A text that a click on the item copies. */
+    copies?: string;
     /** Leaves the menu open after a click. Items with a `type` always do. */
     keepOpen?: boolean;
     /** Fades the item. It cannot be clicked. */
     disabled?: boolean;
 }
-export declare function ContextMenuItem({ icon, iconStart, avatar, emoji, image, status, roleColor, subtext, hint, badge, variant, type, checked, defaultChecked, hovered, submenu, loading, keepOpen, disabled, className, onClick, children, ...props }: ContextMenuItemProps): import("react").JSX.Element;
+export declare function ContextMenuItem({ icon, iconStart, avatar, emoji, image, status, roleColor, subtext, hint, badge, variant, type, checked, defaultChecked, hovered, submenu, loading, copies, keepOpen, disabled, className, onClick, children, ...props }: ContextMenuItemProps): import("react").JSX.Element;
 export interface ContextMenuControlProps extends ComponentProps<'div'> {
     /** A line above the control, such as `User Volume`. */
     label?: string;

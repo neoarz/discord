@@ -52,8 +52,10 @@ export interface MutualListEmptyProps {
     title: string;
     /** A smaller text below the title. */
     children?: ReactNode;
+    /** Classes for the texts. */
+    className?: string;
 }
-export declare function MutualListEmpty({ title, children }: MutualListEmptyProps): import("react").JSX.Element;
+export declare function MutualListEmpty({ title, children, className }: MutualListEmptyProps): import("react").JSX.Element;
 export interface MutualListSummaryProps {
     /** The friends in common. The first three are drawn as small pictures. */
     friends?: readonly User[];

@@ -4943,6 +4943,9 @@ a-eb, a-er, a-in {
 :where([data-discord-theme]) .w-\[calc\(100\%-42px\)\] {
   width: calc(100% - 42px);
 }
+:where([data-discord-theme]) .w-\[min\(max\(300px\,45\.5vw-43\.68px\)\,400px\)\] {
+  width: min(max(300px, 45.5vw - 43.68px), 400px);
+}
 :where([data-discord-theme]) .w-auto {
   width: auto;
 }
@@ -9321,6 +9324,9 @@ a-eb, a-er, a-in {
 :where([data-discord-theme]) .outline-dc-border-focus {
   outline-color: var(--dc-border-focus);
 }
+:where([data-discord-theme]) .outline-dc-border-muted {
+  outline-color: var(--dc-border-muted);
+}
 :where([data-discord-theme]) .outline-dc-border-strong {
   outline-color: var(--dc-border-strong);
 }
@@ -10944,6 +10950,9 @@ a-eb, a-er, a-in {
     background-color: color-mix(in oklab, var(--color-white) 24%, transparent);
   }
 }
+:is(:where(.group\/profile)[data-themed] :is(:where([data-discord-theme]) .group-data-themed\/profile\:bg-\[linear-gradient\(var\(--dc-profile-primary\)\,var\(--dc-profile-primary\)_140px\,var\(--dc-profile-secondary\)\)\])) {
+  background-image: linear-gradient(var(--dc-profile-primary),var(--dc-profile-primary) 140px,var(--dc-profile-secondary));
+}
 :is(:where(.group\/profile)[data-themed] :is(:where([data-discord-theme]) .group-data-themed\/profile\:text-dc-icon-strong)) {
   color: var(--dc-icon-strong);
 }
@@ -11803,6 +11812,10 @@ a-eb, a-er, a-in {
 :is(:where(.group\/profile)[data-themed] :is(:where([data-discord-theme]) .group-data-themed\/profile\:before\:hidden))::before {
   content: var(--tw-content);
   display: none;
+}
+:is(:where(.group\/profile)[data-themed] :is(:where([data-discord-theme]) .group-data-themed\/profile\:before\:bg-\(--dc-profile-overlay\)))::before {
+  content: var(--tw-content);
+  background-color: var(--dc-profile-overlay);
 }
 :is(:where(.group\/profile)[data-discord-theme="light"] :is(:where(.group\/profile)[data-themed] :is(:where([data-discord-theme]) .group-data-themed\/profile\:group-data-\[discord-theme\=light\]\/profile\:before\:bg-dc-opacity-white-24)))::before {
   content: var(--tw-content);
@@ -13536,6 +13549,14 @@ a-eb, a-er, a-in {
 :where([data-discord-theme]) .data-themed\:min-h-\[138px\][data-themed] {
   min-height: 138px;
 }
+:where([data-discord-theme]) .data-themed\:shadow-\[0_0_0_1px_var\(--dc-user-profile-border\)\,var\(--dc-shadow-high\)\][data-themed] {
+  --tw-shadow: 0 0 0 1px var(--tw-shadow-color, var(--dc-user-profile-border)), var(--dc-shadow-high);
+  box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+}
+:where([data-discord-theme]) .data-themed\:shadow-\[0_0_0_1px_var\(--dc-user-profile-border\)\][data-themed] {
+  --tw-shadow: 0 0 0 1px var(--tw-shadow-color, var(--dc-user-profile-border));
+  box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+}
 @supports (corner-shape:squircle) {
   :where([data-discord-theme]) .supports-\[corner-shape\:squircle\]\:rounded-\[16px\] {
     border-radius: 16px;
@@ -13801,6 +13822,11 @@ a-eb, a-er, a-in {
 @media (width < 1080px) {
   :where([data-discord-theme]) .max-\[1080px\]\:my-20 {
     margin-block: calc(var(--spacing) * 20);
+  }
+}
+@media (width < 928px) {
+  :where([data-discord-theme]) .max-\[928px\]\:w-\[min\(max\(300px\,45\.5vw\)\,400px\)\] {
+    width: min(max(300px, 45.5vw), 400px);
   }
 }
 @media (width < 800px) {

@@ -180,9 +180,15 @@ export interface UserProfileStreamActivityProps extends ActivityCardProps {
     disabledReason?: string;
 }
 export declare function UserProfileStreamActivity({ game, preview, channel, serverName, serverIcon, users, loading, disabledReason, size, ...props }: UserProfileStreamActivityProps): import("react").JSX.Element;
+export interface UserProfileCommandDetails {
+    /** The name without the slash, which is added. */
+    readonly name: string;
+    /** What the command does. The button of the command shows it in a tooltip. */
+    readonly description?: string;
+}
 export interface UserProfileCommandsProps {
-    /** The names of the commands without the slash, which is added. Each becomes a button. */
-    commands: readonly string[];
+    /** The commands. Each becomes a button. */
+    commands: readonly UserProfileCommandDetails[];
     /** Called with the name of the command you click. */
     onSelect?: (command: string) => void;
     /** Classes for the outer box. */
@@ -231,7 +237,25 @@ export interface UserProfileConnectionsProps {
     className?: string;
 }
 export declare function UserProfileConnections({ connections, className }: UserProfileConnectionsProps): import("react").JSX.Element;
-export declare function UserProfileNote({ className, ...props }: ComponentProps<'textarea'>): import("react").JSX.Element;
+export declare function UserProfileNote({ autoFocus, className, ...props }: ComponentProps<'textarea'>): import("react").JSX.Element;
+export interface UserProfileCommandProps extends ComponentProps<'button'> {
+    /** The name without the slash, which is added. */
+    name: string;
+    /** What the command does. */
+    description: string;
+}
+export declare function UserProfileCommand({ name, description, className, ...props }: UserProfileCommandProps): import("react").JSX.Element;
+export interface UserProfilePermissionProps {
+    /** The icon in the circle, such as `chat` for messages and `group` for members. */
+    icon: IconName;
+    /** What the app can reach. */
+    title: string;
+    /** What it can do with it. */
+    children: ReactNode;
+    /** Classes for the row. */
+    className?: string;
+}
+export declare function UserProfilePermission({ icon, title, children, className }: UserProfilePermissionProps): import("react").JSX.Element;
 export interface UserProfileHiddenProps {
     /** The person you blocked or ignored. */
     user: User;

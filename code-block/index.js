@@ -1,7 +1,7 @@
 'use client';
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useEffect, useState } from 'react';
-import { cn } from '../utils.js';
+import { cn, copyText } from '../utils.js';
 import { Icon } from '../icon/index.js';
 import { CodeBlockAnsi } from './code-block-ansi.js';
 const ALIASES = {
@@ -100,7 +100,7 @@ function CopyButton({ text, className }) {
     const [isCopied, setIsCopied] = useState(false);
     async function copy() {
         try {
-            await navigator.clipboard.writeText(text);
+            await copyText(text);
         }
         catch {
             return;

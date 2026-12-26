@@ -6,6 +6,19 @@ export function cn(...inputs) {
 export function isImageUrl(value) {
     return /^(https?:|data:|blob:|\/)/.test(value);
 }
+/** Browsers only offer the clipboard on `localhost` and over HTTPS, not to a phone on the same network. */
+export async function copyText(text) {
+    if (navigator.clipboard)
+        return navigator.clipboard.writeText(text);
+    const field = document.createElement('textarea');
+    field.value = text;
+    field.style.cssText = 'position: fixed; opacity: 0';
+    // An open dialog keeps the focus inside of it.
+    (document.activeElement?.closest('dialog, [popover]') ?? document.body).append(field);
+    field.select();
+    document.execCommand('copy');
+    field.remove();
+}
 const STEPS = {
     ArrowDown: (index) => index + 1,
     ArrowUp: (index) => index - 1,

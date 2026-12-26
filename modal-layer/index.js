@@ -3,8 +3,8 @@ import { jsx as _jsx } from "react/jsx-runtime";
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '../utils.js';
 const CLOSE_MS = 240;
-/** Typing starts in the first text field. The browser would focus the close button. */
-const TEXT_FIELDS = 'input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], :disabled), textarea:enabled';
+/** Typing starts in the first text field, but not in the note of a profile. `data-discord-autofocus` picks another element. The browser would focus the close button. */
+const TEXT_FIELDS = 'input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], :disabled), textarea:enabled:not([data-discord-autofocus="false"])';
 // Full height keeps the modal's width cap and reserves the desktop title bar.
 const NARROW_CLASS = [
     '[@media(max-width:485px)]:p-0 [@media(max-width:485px)]:[--dc-modal-inset:32px] [@media(max-width:485px)]:*:h-full [@media(max-width:485px)]:*:rounded-none [@media(max-width:485px)]:*:border-0',
@@ -30,7 +30,8 @@ export function ModalLayer({ open, onClose, instant, className, children }) {
             return;
         }
         layer?.showModal();
-        [...(layer?.querySelectorAll(TEXT_FIELDS) ?? [])].find((field) => field.checkVisibility())?.focus();
+        const target = layer?.querySelector('[data-discord-autofocus="true"]') ?? [...(layer?.querySelectorAll(TEXT_FIELDS) ?? [])].find((field) => field.checkVisibility());
+        target?.focus();
     }, [open, forcedCloses]);
     useEffect(() => {
         if (open)
@@ -45,7 +46,7 @@ export function ModalLayer({ open, onClose, instant, className, children }) {
         onClose();
         setForcedCloses(forcedCloses + 1);
     }
-    return (_jsx("dialog", { ref: ref, className: cn('@container/modal fixed inset-0 m-0 size-full max-h-none max-w-none grid-rows-[minmax(0,1fr)] place-items-center bg-dc-background-scrim px-6 py-14 text-left font-dc backdrop:bg-transparent open:grid', NARROW_CLASS, !instant && MOTION_CLASS, className), onCancel: (event) => {
+    return (_jsx("dialog", { ref: ref, className: cn('@container/modal fixed inset-0 m-0 size-full max-h-none max-w-none grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center bg-dc-background-scrim px-6 py-14 text-left font-dc backdrop:bg-transparent open:grid', NARROW_CLASS, !instant && MOTION_CLASS, className), onCancel: (event) => {
             // A file input inside sends this event too.
             if (event.target !== event.currentTarget)
                 return;

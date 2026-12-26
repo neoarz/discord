@@ -1,7 +1,7 @@
 'use client';
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { Children, createContext, Fragment, isValidElement, use, useEffect, useId, useState } from 'react';
-import { cn, moveFocus } from '../utils.js';
+import { cn, copyText, moveFocus } from '../utils.js';
 import { AvatarStatus } from '../avatar/index.js';
 import { Badge } from '../badge/index.js';
 import { Checkbox } from '../checkbox/index.js';
@@ -81,7 +81,7 @@ const VARIANTS = {
     'premium-gradient': 'text-dc-text-strong dc-hover:bg-[linear-gradient(270deg,var(--dc-premium-tier-2-pink-for-gradients),var(--dc-premium-tier-2-pink-for-gradients-2)_33.63%,var(--dc-premium-tier-2-purple-for-gradients))] dc-hover:text-white',
     success: 'text-dc-green-230 dc-hover:bg-dc-green-230 dc-hover:text-white active:bg-dc-green-360',
 };
-export function ContextMenuItem({ icon, iconStart, avatar, emoji, image, status, roleColor, subtext, hint, badge, variant, type, checked, defaultChecked = false, hovered, submenu, loading, keepOpen, disabled, className, onClick, children, ...props }) {
+export function ContextMenuItem({ icon, iconStart, avatar, emoji, image, status, roleColor, subtext, hint, badge, variant, type, checked, defaultChecked = false, hovered, submenu, loading, copies, keepOpen, disabled, className, onClick, children, ...props }) {
     const closeMenu = use(CloseContext);
     const [isToggled, setIsToggled] = useState(defaultChecked);
     const isChecked = checked ?? isToggled;
@@ -90,6 +90,8 @@ export function ContextMenuItem({ icon, iconStart, avatar, emoji, image, status,
     function handleClick(event) {
         if (type !== 'radio')
             setIsToggled(!isChecked);
+        if (copies !== undefined)
+            void copyText(copies);
         onClick?.(event);
         // An item that only opens a submenu does nothing itself.
         if (!type && !keepOpen && (!submenu || onClick))

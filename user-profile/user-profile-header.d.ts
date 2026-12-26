@@ -62,7 +62,7 @@ export interface UserProfileHeaderProps {
     className?: string;
 }
 export declare function UserProfileHeader({ type, user, status, banner, bannerColor, themed, bubble, actions, onAvatarClick, className }: UserProfileHeaderProps): import("react").JSX.Element;
-export type UserProfileNamesAction = 'note' | 'badge' | 'edit-badges' | 'all-badges';
+export type UserProfileNamesAction = 'note' | 'server-tag' | 'badge' | 'edit-badges' | 'all-badges';
 export interface UserProfileNamesProps extends Pick<BadgeListProps, 'badges'> {
     /** The person. Their name is the large line in their `nameStyle`, with a tag after it for an app. */
     user: User;

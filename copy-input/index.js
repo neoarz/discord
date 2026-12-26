@@ -1,7 +1,7 @@
 'use client';
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useState } from 'react';
-import { cn } from '../utils.js';
+import { cn, copyText } from '../utils.js';
 import { Button } from '../button/index.js';
 const STATES = {
     default: { box: 'border-dc-input-border bg-dc-input-background', variant: 'secondary' },
@@ -14,7 +14,7 @@ export function CopyInput({ value, label = 'Copy', copiedLabel = 'Copied', varia
     async function copy() {
         onCopy?.(value);
         try {
-            await navigator.clipboard.writeText(value);
+            await copyText(value);
             setResult('copied');
         }
         catch {

@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react';
 import { type RoleListRole } from '../role-list/index.js';
-import { type UserProfileDetails, type UserProfileDetailsAction, type UserProfileHiddenProps } from '../user-profile/index.js';
+import { type UserProfileCommandDetails, type UserProfileDetails, type UserProfileDetailsAction, type UserProfileHiddenProps } from '../user-profile/index.js';
 export type UserProfilePopoutAction = UserProfileDetailsAction | 'mod-view' | 'edit-profile' | 'add-role' | 'emoji';
 export interface UserProfilePopoutProps extends Omit<UserProfileDetails, 'onAction' | 'memberSince'> {
     /** For your own profile: the button Edit Profile takes the place of the message field, and the status and badges get a pencil. */
@@ -17,8 +17,8 @@ export interface UserProfilePopoutProps extends Omit<UserProfileDetails, 'onActi
     moderator?: boolean;
     /** Content under the names, such as the button Add App. */
     actions?: ReactNode;
-    /** The most used commands of an app, without the slash. Each becomes a button. */
-    commands?: readonly string[];
+    /** The most used commands of an app. Each becomes a button. */
+    commands?: readonly UserProfileCommandDetails[];
     /** Content under the activity, such as a User Profile Voice Activity. */
     children?: ReactNode;
     /** Called by the buttons without a field of their own, with the name of what was clicked. */
@@ -32,4 +32,4 @@ export interface UserProfilePopoutProps extends Omit<UserProfileDetails, 'onActi
     /** Classes for the profile. */
     className?: string;
 }
-export declare function UserProfilePopout({ user, username, status, pronouns, serverTag, colors, banner, bannerColor, badges, customStatus, about, activity, roles, mutualFriends, mutualServers, mutualServerCount, friendship, requestNote, onAccept, onIgnore, privateProfile, note, effect, editable, editableRoles, hidden, onShow, onDontShowAgain, moderator, actions, commands, onCommand, children, onOpenProfile, moreMenu, onAction, onRemoveRole, onSend, className, }: UserProfilePopoutProps): import("react").JSX.Element;
+export declare function UserProfilePopout({ user, username, status, pronouns, serverTag, colors, banner, bannerColor, badges, customStatus, about, activity, roles, mutualFriends, mutualServers, mutualServerCount, friendship, requestNote, onAccept, onIgnore, privateProfile, note, effect, editable, editableRoles, hidden, onShow, onDontShowAgain, moderator, actions, commands, onCommand, children, onOpenProfile, friendMenu, moreMenu, onAction, onRemoveRole, onSend, className, }: UserProfilePopoutProps): import("react").JSX.Element;
