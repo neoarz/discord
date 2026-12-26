@@ -5,14 +5,13 @@ Use the parts yourself for the full profile, which has no component of its own.
 ## Put a Profile Together
 
 ```tsx
-<UserProfile type="modal" colors={['#7a2f8f', '#1d3a8a']}>
-  <UserProfileHeader type="modal" user={neo} status="online" themed />
-  <div className="grid gap-6 px-8 pb-8">
+<UserProfile type="modal" colors={['#7a2f8f', '#1d3a8a']} className="px-12 pt-12">
+  <UserProfilePanel header={<UserProfileHeader type="modal" user={neo} status="online" themed />}>
     <UserProfileNames user={neo} username="neoarz" badges={[]} size="lg" />
     <UserProfileSection title="Member Since" variant="subtle">
       <UserProfileMemberSince date="Mar 3, 2021" />
     </UserProfileSection>
-  </div>
+  </UserProfilePanel>
 </UserProfile>
 ```
 
@@ -23,6 +22,7 @@ Use the parts yourself for the full profile, which has no component of its own.
 
 | Part | Shows |
 |---|---|
+| `UserProfilePanel` | The card at the left of the full profile, with the header and everything below it |
 | `UserProfileHeader` | The banner, picture and status dot |
 | `UserProfileStatusBubble` | The status, in the `bubble` of the header |
 | `UserProfileActionButton` | A round button, in the `actions` of the header |
@@ -41,6 +41,8 @@ Use the parts yourself for the full profile, which has no component of its own.
 | `UserProfileConnections` | Their accounts on other services |
 | `UserProfileNote` | A field for your note, up to 256 characters |
 | `UserProfileCommands` | The most used commands of an app |
+| `UserProfileCommand` | One command with its description, in the full profile |
+| `UserProfilePermission` | Something an app can reach in a server |
 | `UserProfileGameCollection` | The covers of up to four games |
 | `UserProfileWishlist` | Up to three things from the shop |
 | `UserProfileFriendRequest` | A box to accept or ignore a request |

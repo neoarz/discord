@@ -16,8 +16,8 @@ export interface ModalLayerProps {
 
 const CLOSE_MS = 240;
 
-/** Typing starts in the first text field. The browser would focus the close button. */
-const TEXT_FIELDS = 'input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], :disabled), textarea:enabled';
+/** Typing starts in the first text field, but not in the note of a profile. The browser would focus the close button. */
+const TEXT_FIELDS = 'input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], :disabled), textarea:enabled:not([data-discord-no-autofocus])';
 
 // Full height keeps the modal's width cap and reserves the desktop title bar.
 const NARROW_CLASS = [

@@ -23,7 +23,7 @@ function hue([red, green, blue]: Rgb): number | undefined {
   return 60 * ((red - green) / range + 4);
 }
 
-const BUTTON = 'lab(from var(--dc-profile-primary) calc(l + var(--dc-profile-button-shift)) a b)';
+const BUTTON = 'var(--dc-profile-button)';
 
 const DARK = {
   '--dc-text': '#fffffff5', '--dc-text-muted': '#ffffffc2', '--dc-text-subtle': '#ffffffe0',
@@ -54,18 +54,29 @@ function luminance([red, green, blue]: Rgb): number {
   return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue);
 }
 
-/** How much lighter or darker the button is than the first color: in steps, until its contrast with white text is between 4.5 and 7.5. */
-function buttonShift(color: Rgb): number {
-  const light = luminance(color);
-  const lightness = light > 0.008856 ? 116 * Math.cbrt(light) - 16 : 903.3 * light;
-  let shift = 0;
+const DELTA = 6 / 29;
+const WHITE = [0.95047, 1, 1.08883] as const;
+
+function shiftLightness(color: Rgb, amount: number): Rgb {
+  const [red, green, blue] = [linear(color[0]), linear(color[1]), linear(color[2])];
+  const toLab = (value: number) => (value > DELTA ** 3 ? Math.cbrt(value) : value / (3 * DELTA ** 2) + 4 / 29) + amount / 116;
+  const fromLab = (value: number) => (value > DELTA ? value ** 3 : 3 * DELTA ** 2 * (value - 4 / 29));
+  const x = fromLab(toLab((0.4124564 * red + 0.3575761 * green + 0.1804375 * blue) / WHITE[0])) * WHITE[0];
+  const y = fromLab(toLab(0.2126729 * red + 0.7151522 * green + 0.072175 * blue));
+  const z = fromLab(toLab((0.0193339 * red + 0.119192 * green + 0.9503041 * blue) / WHITE[2])) * WHITE[2];
+  const channel = (value: number) => Math.min(Math.max(255 * (value <= 0.0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - 0.055), 0), 255);
+  return [channel(3.2404542 * x - 1.5371385 * y - 0.4985314 * z), channel(-0.969266 * x + 1.8760108 * y + 0.041556 * z), channel(0.0556434 * x - 0.2040259 * y + 1.0572252 * z)];
+}
+
+/** The first color, darker or lighter in steps until its contrast with white text is between 7 and 10. Some colors never get there, so it stops. */
+function buttonColor(primary: Rgb): string {
+  let color = primary;
   for (let step = 0; step < 100; step += 1) {
-    const value = Math.min(Math.max(lightness + shift, 0), 100);
-    const contrast = 1.05 / ((value > 8 ? ((value + 16) / 116) ** 3 : value / 903.3) + 0.05);
-    if (contrast >= 4.5 && contrast <= 7.5) break;
-    shift += contrast < 4.5 ? -18 : 18;
+    const contrast = 1.05 / (luminance(color) + 0.05);
+    if (contrast >= 7 && contrast <= 10) break;
+    color = shiftLightness(color, contrast < 7 ? -18 : 18);
   }
-  return shift;
+  return `#${color.map((value) => Math.round(value).toString(16).padStart(2, '0')).join('')}`;
 }
 
 export interface UserProfileTheme {
@@ -89,7 +100,7 @@ export function userProfileTheme([primary, secondary]: UserProfileColors): UserP
   const style: CSSProperties & Record<`--${string}`, string> = {
     '--dc-profile-primary': primary,
     '--dc-profile-secondary': secondary,
-    '--dc-profile-button-shift': String(buttonShift(colors[0])),
+    '--dc-profile-button': buttonColor(colors[0]),
     ...(isDark ? DARK : LIGHT),
     '--dc-text-strong': strong,
     '--dc-text-brand': strong,

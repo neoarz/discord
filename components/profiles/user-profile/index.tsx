@@ -13,7 +13,7 @@ import { userProfileTheme, type UserProfileColors } from './user-profile-theme';
 
 export { UserProfileEffect, UserProfileStatusBubble, UserProfileActionButton, UserProfileHeader, UserProfileNames } from './user-profile-header';
 export type { UserProfileNamesAction, UserProfileType, UserProfileStatusBubbleProps, UserProfileActionButtonProps, UserProfileHeaderProps, UserProfileNamesProps } from './user-profile-header';
-export { UserProfileFriendRequest, UserProfileSection, UserProfileCard, UserProfileProvisional, UserProfileAbout, UserProfileActivity, UserProfileVoiceActivity, UserProfileStreamActivity, UserProfileCommands, UserProfileHidden, UserProfileGameCollection, UserProfileWishlist, UserProfileMemberSince, UserProfileConnections, UserProfileNote, UserProfileMessageField } from './user-profile-sections';
+export { UserProfileFriendRequest, UserProfileSection, UserProfileCard, UserProfileProvisional, UserProfileAbout, UserProfileActivity, UserProfileVoiceActivity, UserProfileStreamActivity, UserProfileCommands, UserProfileCommand, UserProfilePermission, UserProfileHidden, UserProfileGameCollection, UserProfileWishlist, UserProfileMemberSince, UserProfileConnections, UserProfileNote, UserProfileMessageField } from './user-profile-sections';
 export type { UserProfileActivityAction, UserProfileMessageFieldProps, UserProfileProvisionalProps, UserProfileFriendRequestProps, UserProfileSectionProps, UserProfileAboutProps, UserProfileActivityProps, UserProfileVoiceActivityProps, UserProfileStreamActivityProps, UserProfileCommandsProps, UserProfileHiddenProps, UserProfileGameCollectionProps, UserProfileWishlistProps, UserProfileMemberSinceProps, UserProfileConnection, UserProfileConnectionDetail, UserProfileConnectionsProps } from './user-profile-sections';
 export { USER_PROFILE_FRIEND_BUTTONS } from './user-profile-friend-button';
 export type { UserProfileColors } from './user-profile-theme';
@@ -128,5 +128,23 @@ export function UserProfile({ type, colors, privateProfile, effect, className, s
       </div>
       {effect && type !== 'modal' && <UserProfileEffect image={effect} className={cn('rounded-[inherit]', look && 'inset-0.5 rounded-none')} />}
     </article>
+  );
+}
+
+export interface UserProfilePanelProps extends ComponentProps<'div'> {
+  /** The User Profile Header. It stays in place while the rest scrolls. */
+  header: ReactNode;
+  /** The names, buttons and sections. */
+  children: ReactNode;
+}
+
+const PANEL_GRADIENT = 'group-data-themed/profile:bg-[linear-gradient(var(--dc-profile-primary),var(--dc-profile-primary)_140px,var(--dc-profile-secondary))]';
+
+export function UserProfilePanel({ header, className, children, ...props }: UserProfilePanelProps) {
+  return (
+    <div className={cn('relative isolate flex min-h-0 w-[400px] shrink-0 flex-col rounded-t-[16px] bg-dc-background-surface-high shadow-dc-medium outline-1 outline-dc-border-muted before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] group-data-themed/profile:before:bg-(--dc-profile-overlay)', PANEL_GRADIENT, className)} {...props}>
+      {header}
+      <div className={cn('dc-scrollbar-thin -mt-1 flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto pt-1 pr-6 pb-8 pl-8 [scrollbar-gutter:stable]', USER_PROFILE_FADE)}>{children}</div>
+    </div>
   );
 }

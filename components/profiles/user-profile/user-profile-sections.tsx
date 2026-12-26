@@ -561,7 +561,46 @@ export function UserProfileConnections({ connections, className }: UserProfileCo
 }
 
 export function UserProfileNote({ className, ...props }: ComponentProps<'textarea'>) {
-  return <textarea aria-label="Note" placeholder="Click to add a note" maxLength={256} rows={1} className={cn('-mx-[7px] -my-[5px] block field-sizing-content cursor-pointer resize-none rounded-[8px] bg-transparent px-[7px] py-[5px] font-dc text-[14px]/[18px] text-dc-text -outline-offset-1 outline-dc-border-strong transition-[background-color] duration-200 placeholder:text-dc-text-muted placeholder:italic not-focus:not-hover:outline-none hover:bg-dc-input-background hover:outline focus:cursor-text focus:bg-dc-input-background focus:-outline-offset-2 focus:outline-2 focus:outline-dc-input-border-active', className)} {...props} />;
+  return <textarea data-discord-no-autofocus aria-label="Note" placeholder="Click to add a note" maxLength={256} rows={1} className={cn('-mx-[7px] -my-[5px] block field-sizing-content cursor-pointer resize-none rounded-[8px] bg-transparent px-[7px] py-[5px] font-dc text-[14px]/[18px] text-dc-text -outline-offset-1 outline-dc-border-strong transition-[background-color] duration-200 placeholder:text-dc-text-muted placeholder:italic not-focus:not-hover:outline-none hover:bg-dc-input-background hover:outline focus:cursor-text focus:bg-dc-input-background focus:-outline-offset-2 focus:outline-2 focus:outline-dc-input-border-active', className)} {...props} />;
+}
+
+export interface UserProfileCommandProps extends ComponentProps<'button'> {
+  /** The name without the slash, which is added. */
+  name: string;
+  /** What the command does. */
+  description: string;
+}
+
+export function UserProfileCommand({ name, description, className, ...props }: UserProfileCommandProps) {
+  return (
+    <button type="button" className={cn('dc-focus-ring flex w-full cursor-pointer flex-col gap-1 rounded-[12px] bg-dc-user-profile-overlay-background p-3 text-left font-dc hover:bg-dc-user-profile-overlay-background-hover', className)} {...props}>
+      <span className="text-[16px]/[20px] font-semibold text-dc-text-strong">{`/${name}`}</span>
+      <span className="text-[14px]/[18px] text-dc-text-muted">{description}</span>
+    </button>
+  );
+}
+
+export interface UserProfilePermissionProps {
+  /** The icon in the circle, such as `chat` for messages and `group` for members. */
+  icon: IconName;
+  /** What the app can reach. */
+  title: string;
+  /** What it can do with it. */
+  children: ReactNode;
+  /** Classes for the row. */
+  className?: string;
+}
+
+export function UserProfilePermission({ icon, title, children, className }: UserProfilePermissionProps) {
+  return (
+    <div className={cn('flex items-center gap-5 font-dc', className)}>
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-dc-background-mod-muted text-dc-text"><Icon name={icon} size={20} /></span>
+      <div className="flex min-w-0 flex-col gap-1">
+        <h3 className="text-[12px]/[16px] font-semibold text-dc-text-strong">{title}</h3>
+        <p className="text-[14px]/[18px] text-dc-text">{children}</p>
+      </div>
+    </div>
+  );
 }
 
 export interface UserProfileHiddenProps {

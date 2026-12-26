@@ -13,9 +13,9 @@ import { Tooltip } from '#components/tooltip';
 export type UserProfileType = 'popout' | 'modal' | 'sidebar';
 
 const LAYOUTS = {
-  popout: { bannerHeight: 105, size: 80, top: 61, left: 16, themedOffset: 2, bubble: 105, header: 'min-h-[140px] data-themed:min-h-[138px]' },
-  modal: { bannerHeight: 140, size: 120, top: 80, left: 32, themedOffset: 0, bubble: 172, header: 'min-h-[220px]' },
-  sidebar: { bannerHeight: 105, size: 80, top: 57, left: 16, themedOffset: 2, bubble: 109, header: 'mb-2 min-h-[144px]' },
+  popout: { bannerHeight: 105, size: 80, ring: 6, top: 61, left: 16, themedOffset: 2, bubble: 105, header: 'min-h-[140px] data-themed:min-h-[138px]' },
+  modal: { bannerHeight: 140, size: 120, ring: 8, top: 80, left: 32, themedOffset: 0, bubble: 172, header: 'min-h-[220px]' },
+  sidebar: { bannerHeight: 105, size: 80, ring: 6, top: 57, left: 16, themedOffset: 2, bubble: 109, header: 'mb-2 min-h-[144px]' },
 } as const satisfies Record<UserProfileType, object>;
 
 export interface UserProfileEffectProps {
@@ -154,14 +154,14 @@ export interface UserProfileHeaderProps {
 const BANNER_COLOR = '#111214';
 
 export function UserProfileHeader({ type, user, status, banner, bannerColor, themed, bubble, actions, onAvatarClick, className }: UserProfileHeaderProps) {
-  const { bannerHeight, size, top, left, themedOffset, bubble: bubbleLeft, header } = LAYOUTS[type];
+  const { bannerHeight, size, ring, top, left, themedOffset, bubble: bubbleLeft, header } = LAYOUTS[type];
   const { color, isPending } = useAvatarColor(user.avatar, !banner && !bannerColor);
   const offset = themed ? themedOffset : 0;
   const center = `${left - offset + size / 2}px ${top - offset + size / 2}px`;
   const cutout: CSSProperties = {
     height: bannerHeight,
     background: banner ? `center / cover url("${banner}")` : (bannerColor ?? color ?? BANNER_COLOR),
-    mask: `radial-gradient(circle at ${center}, transparent ${size / 2 + 5.5}px, #000 ${size / 2 + 6}px)`,
+    mask: `radial-gradient(circle at ${center}, transparent ${size / 2 + ring - 0.5}px, #000 ${size / 2 + ring}px)`,
   };
   return (
     <header data-themed={themed || undefined} className={cn('relative shrink-0', header, className)}>
@@ -223,7 +223,7 @@ export function UserProfileNames({ user, username, pronouns, serverTag, badges, 
         )}
       </div>
       <div className={cn('flex flex-wrap items-center gap-x-[9.33px] gap-y-0.5 text-[14px]/[18px] text-dc-text-strong', (pronouns || user.app) && 'gap-x-1.5', user.app && 'mt-2', size === 'lg' && 'gap-y-1')}>
-        <button type="button" className="dc-focus-ring flex h-6 cursor-pointer items-center rounded-[4px] text-left hover:underline" onClick={onClick}><span className="min-w-0 break-all">{username}</span></button>
+        <button type="button" className={cn('dc-focus-ring flex h-6 cursor-pointer items-center rounded-[4px] text-left hover:underline', user.app && 'h-5.5')} onClick={onClick}><span className="min-w-0 break-all">{username}</span></button>
         {pronouns && <><span className="mx-px size-1 rounded-full bg-dc-text" /><Tooltip label="Pronouns" delay={300}><span className="mr-0.5 min-w-0 truncate">{pronouns}</span></Tooltip></>}
         {serverTag && <ServerTag size="md" className="group-data-themed/profile:group-data-[discord-theme=light]/profile:bg-dc-opacity-white-24 group-data-themed/profile:group-data-[discord-theme=light]/profile:hover:bg-dc-opacity-white-40" {...serverTag} />}
         <BadgeList badges={user.app ? badges : badges.slice(0, MAX_BADGES)} count={badges.length} framed={!user.app} editable={editable} onSelect={() => onAction?.('badge')} onEdit={() => onAction?.('edit-badges')} onViewAll={() => onAction?.('all-badges')} />

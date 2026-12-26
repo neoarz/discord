@@ -111,11 +111,13 @@ export interface MutualListEmptyProps {
   title: string;
   /** A smaller text below the title. */
   children?: ReactNode;
+  /** Classes for the texts. */
+  className?: string;
 }
 
-export function MutualListEmpty({ title, children }: MutualListEmptyProps) {
+export function MutualListEmpty({ title, children, className }: MutualListEmptyProps) {
   return (
-    <div className="m-auto flex max-w-80 flex-col gap-2 py-4 text-center font-dc">
+    <div className={cn('m-auto flex max-w-80 flex-col gap-2 py-4 text-center font-dc', className)}>
       <h3 className="text-[16px]/[20px] font-medium text-dc-text-strong">{title}</h3>
       {children && <p className="text-[14px]/[18px] text-dc-text">{children}</p>}
     </div>
