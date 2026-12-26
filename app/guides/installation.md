@@ -1,4 +1,4 @@
-You need React 19 and access to the private GitHub repository.
+You need React 19.
 
 ## Add the Package
 
@@ -13,7 +13,7 @@ npm and pnpm work too.
 Import them once, before your own CSS.
 
 ```tsx
-import 'discord-ui/styles.css';
+import 'discord/styles.css';
 ```
 
 ### With Tailwind CSS
@@ -22,7 +22,7 @@ On Tailwind 4.1 or newer, add this to your CSS file instead. Don't use both.
 
 ```css
 @import 'tailwindcss';
-@import 'discord-ui/tailwind.css';
+@import 'discord/tailwind.css';
 ```
 
 ## Use a Component
@@ -30,7 +30,7 @@ On Tailwind 4.1 or newer, add this to your CSS file instead. Don't use both.
 Put components inside an element with a [theme](/themes).
 
 ```tsx
-import { Message } from 'discord-ui/message';
+import { Message } from 'discord/message';
 
 export function Example() {
   return (
@@ -50,7 +50,7 @@ export function Example() {
 Badges, stickers and other artwork are included. Leave out the `.png`.
 
 ```tsx
-import nitro from 'discord-ui/assets/badges/nitro';
+import nitro from 'discord/assets/badges/nitro';
 ```
 
 ## Framework Setup
@@ -60,11 +60,11 @@ Next.js and Vite 8 work as they are. For the others, add this to `vite.config.ts
 React Router and TanStack Start:
 
 ```ts
-ssr: { noExternal: ['discord-ui'] },
+ssr: { noExternal: ['discord'] },
 ```
 
 Vite 7 and older:
 
 ```ts
-optimizeDeps: { exclude: ['discord-ui'] },
+optimizeDeps: { exclude: ['discord'] },
 ```

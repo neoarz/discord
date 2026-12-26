@@ -71,7 +71,7 @@ const guide = (path: string, title: string, icon: IconName, description: string,
 
 export const GUIDES: readonly Page[] = [
   guide('/', 'Introduction', 'book', "Discord's interface as React components.", introduction),
-  guide('/installation', 'Installation', 'download', 'Add Discord UI to a React project.', installation),
+  guide('/installation', 'Installation', 'download', 'Add the package to a React project.', installation),
   guide('/building-a-message', 'Building a Message', 'chat', 'Put a message together, from plain text to an app with buttons.', buildingAMessage),
   guide('/themes', 'Themes', 'paint-palette', 'Use one of Discord\'s four themes, for a page or for a part of it.', themes),
   guide('/screenshots', 'Screenshots', 'camera', 'Save any example as a PNG from a terminal.', screenshots),
@@ -140,7 +140,7 @@ function componentPage(group: CatalogGroup, entry: CatalogEntry): Page {
     intro: [...note.intro, ...(first ? [...first.blocks, { type: 'example', example: first.example } satisfies Block] : [])],
     keywords: [entry.name, ...names, ...(entry.aliases ?? [])],
     sections: [
-      ...(names.length > 0 ? [section(IMPORT, [code('ts', `import { ${names.join(', ')} } from 'discord-ui/${entry.name}';`)])] : []),
+      ...(names.length > 0 ? [section(IMPORT, [code('ts', `import { ${names.join(', ')} } from 'discord/${entry.name}';`)])] : []),
       ...(others.length > 0 ? [section(EXAMPLES, []), ...others.map(({ example, title, blocks }) => section(title, [...blocks, { type: 'example', example }], 3))] : []),
       ...own.filter((one) => !valueSections.has(one)),
       ...structures.map((structure) => section(structure.title, structureBlocks(structure, own), structure.component ? 2 : 3)),

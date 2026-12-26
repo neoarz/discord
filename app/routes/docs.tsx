@@ -36,7 +36,7 @@ export default function Docs() {
 
   return (
     <div data-docs="" className="relative min-h-dvh font-docs text-base antialiased">
-      <title>{`${page.title} - Discord UI`}</title>
+      <title>{`${page.title} - Discord`}</title>
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[64rem] bg-[radial-gradient(49.63%_57.02%_at_58.99%_-7.2%,rgba(121,141,249,0.1)_39.4%,transparent_100%)]" />
       <Navbar page={page} onSearch={() => setIsSearchOpen(true)} onOpenSidebar={() => setIsSidebarOpen(true)} />
       <div className="relative flex items-start">

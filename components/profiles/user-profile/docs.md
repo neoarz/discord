@@ -76,7 +76,7 @@ New Player and the streak have fields of their own. Discord writes these other f
 
 ## Connection Logos
 
-Import Discord's logos from `discord-ui/assets/connections`, such as `discord-ui/assets/connections/steam`:
+Import Discord's logos from `discord/assets/connections`, such as `discord/assets/connections/steam`:
 
 `amazon-music`, `battle-net`, `bluesky`, `bungie-net`, `crunchyroll`, `domain` (a website), `ebay`, `epic-games`, `facebook`, `github`, `instagram`, `league-of-legends`, `letterboxd`, `mastodon`, `paypal`, `playstation-network`, `reddit`, `riot-games`, `roblox`, `samsung-galaxy`, `spotify`, `steam`, `tiktok`, `twitch`, `twitter`, `x`, `xbox`, `youtube`.
 

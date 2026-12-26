@@ -7,8 +7,8 @@ Place it where the list would be, for example inside a [Settings Panel](/compone
 A picture for a dark theme often looks wrong in the light one. Set `imageLight` to the one for the light theme, and set `imageWidth` and `imageHeight`, so that the text does not jump when the picture loads.
 
 ```tsx
-import noBans from 'discord-ui/assets/no-bans';
-import noBansLight from 'discord-ui/assets/no-bans-light';
+import noBans from 'discord/assets/no-bans';
+import noBansLight from 'discord/assets/no-bans-light';
 
 <EmptyState image={noBans} imageLight={noBansLight} imageWidth={256} imageHeight={212} title="No Bans" />
 ```

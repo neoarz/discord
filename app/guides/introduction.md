@@ -1,4 +1,4 @@
-Discord UI is a set of React components that look the same as the ones in Discord's desktop app. The colors, sizes and fonts are read from Discord's own code. Use it to build a screenshot, a preview of your app, or any page that should look like Discord.
+These React components look the same as the ones in Discord's desktop app. The colors, sizes and fonts are read from Discord's own code. Use them to build a screenshot, a preview of your app, or any page that should look like Discord.
 
 <Example name="guides/introduction" />
 

@@ -38,9 +38,9 @@ export function Navbar({ page, onSearch, onOpenSidebar }: NavbarProps) {
       <div className="absolute inset-0 -z-10 border-b border-transparent bg-white/[0.03]" />
       <div className="mx-4 flex h-16 items-center gap-x-4 lg:mx-12 lg:grid lg:grid-cols-3">
         <div className="flex flex-1 items-center">
-          <Link to="/" aria-label="Discord UI home page" className="flex h-7 items-center gap-1.5 select-none text-[#fbfbfb]">
+          <Link to="/" aria-label="Discord home page" className="flex h-7 items-center gap-1.5 select-none text-[#fbfbfb]">
             <Icon name="clyde" className="size-7" />
-            <span className="font-docs-logo text-[16.5px] leading-none font-extrabold tracking-[-0.01em] uppercase">Discord UI</span>
+            <span className="font-docs-logo text-[16.5px] leading-none font-extrabold tracking-[-0.01em] uppercase">Discord</span>
           </Link>
         </div>
         <button type="button" onClick={onSearch} className="group/search hidden h-9 flex-1 cursor-pointer items-center justify-between gap-2 rounded-lg pr-3 pl-3.5 text-sm leading-6 ring-1 lg:flex bg-docs-background text-white/50 brightness-110 ring-docs-600/30 hover:brightness-125 hover:ring-docs-800">

@@ -23,12 +23,12 @@ async function run(command: string[], cwd: string): Promise<string> {
 const main = (styles: string) => `import { createRoot } from 'react-dom/client';
 import '${styles}';
 import './host.css';
-${components.map((name, index) => `import * as c${index} from 'discord-ui/${name}';`).join('\n')}
-import nitro from 'discord-ui/assets/badges/nitro';
-import { Button } from 'discord-ui/button';
-import { CodeBlock } from 'discord-ui/code-block';
-import { ImageUpload } from 'discord-ui/image-upload';
-import { Message } from 'discord-ui/message';
+${components.map((name, index) => `import * as c${index} from 'discord/${name}';`).join('\n')}
+import nitro from 'discord/assets/badges/nitro';
+import { Button } from 'discord/button';
+import { CodeBlock } from 'discord/code-block';
+import { ImageUpload } from 'discord/image-upload';
+import { Message } from 'discord/message';
 
 console.log([${components.map((_, index) => `c${index}`).join(', ')}].length);
 createRoot(document.getElementById('root')!).render(
@@ -59,8 +59,8 @@ async function createProject(name: string, { tailwind }: { tailwind: boolean }):
 ${tailwind ? "import tailwindcss from '@tailwindcss/vite';" : ''}
 export default { plugins: [react()${tailwind ? ', tailwindcss()' : ''}] };`,
     'src/host.css': tailwind ? '' : '* { margin: 0; padding: 0; }\nh1 { font: 700 40px serif; }\n.wide { padding-inline: 50px; }\n',
-    'src/index.css': "@import 'tailwindcss';\n@import 'discord-ui/tailwind.css';\n",
-    'src/main.tsx': main(tailwind ? './index.css' : 'discord-ui/styles.css'),
+    'src/index.css': "@import 'tailwindcss';\n@import 'discord/tailwind.css';\n",
+    'src/main.tsx': main(tailwind ? './index.css' : 'discord/styles.css'),
   };
   await Promise.all(Object.entries(files).map(([file, content]) => Bun.write(path.join(project, file), content)));
   await run(['bun', 'add', 'react', 'react-dom', 'vite@8', '@vitejs/plugin-react', 'typescript@5', '@types/react', '@types/react-dom', ...(tailwind ? ['tailwindcss', '@tailwindcss/vite'] : []), tarball], project);
@@ -103,7 +103,7 @@ async function look(project: string, command: readonly string[], picture?: strin
 const DRAWN = { failures: [], button: 'rgb(88, 101, 242)', keyword: 'rgb(255, 150, 145)', font: true, picture: true, upload: true };
 
 beforeAll(async () => {
-  folder = await mkdtemp(path.join(tmpdir(), 'discord-ui-'));
+  folder = await mkdtemp(path.join(tmpdir(), 'discord-'));
   await run(['bun', 'run', 'package'], ROOT);
   const manifest: { exports: Record<string, unknown> } = JSON.parse(await readFile(path.join(ROOT, 'dist/package.json'), 'utf8'));
   components = Object.keys(manifest.exports).filter((name) => !/\.css$|\*/.test(name)).map((name) => name.slice(2));

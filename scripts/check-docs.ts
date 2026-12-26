@@ -29,7 +29,7 @@ function checkPage(folder: string, name: string, reference: Reference, anchors: 
 }
 
 function checkImports(text: string, names: ReadonlySet<string>): readonly string[] {
-  return [...text.matchAll(/discord-ui\/([\w./-]+)/g)].flatMap(([match, target = '']) => {
+  return [...text.matchAll(/(?<=['`])discord\/([\w./-]+)/g)].flatMap(([match, target = '']) => {
     const isKnown = target.startsWith('assets/')
       ? existsSync(target) || globSync(`${target}.*`).length > 0
       : names.has(target) || ['styles.css', 'tailwind.css'].includes(target);

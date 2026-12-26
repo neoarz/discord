@@ -9,7 +9,7 @@ const SHOT_SCALE = 2;
 /** Serves `/__shoot/<component>/<example>?theme=` as a PNG in development. */
 function shootPlugin(): Plugin {
   return {
-    name: 'discord-ui-shoot',
+    name: 'discord-shoot',
     apply: 'serve',
     configureServer(server) {
       server.middlewares.use('/__shoot', (request, response) => {

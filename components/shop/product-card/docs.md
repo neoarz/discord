@@ -3,7 +3,7 @@ Place Product Cards in a grid, as in the shop. While you point at a card, button
 The preview is the child of the card. Use an [Avatar](/components/avatar) with a `decoration`, or a picture. The card is at least 246 pixels wide and high, and fills its place.
 
 ```tsx
-import foxHat from 'discord-ui/assets/decorations/fox-hat';
+import foxHat from 'discord/assets/decorations/fox-hat';
 
 <ProductCard name="Fox Hat" price="$4.99" badge="New">
   <Avatar src="/avatars/neo.png" size={96} decoration={foxHat} />

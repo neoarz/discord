@@ -7,7 +7,7 @@ const OUT = 'dist';
 const COMPILED = `${OUT}/.compiled`;
 const HIGHLIGHTER = '@discord/arborium-rt-wasm';
 
-/** A component of `components/buttons/button` is installed as `discord-ui/button`, so its group is left out. */
+/** A component of `components/buttons/button` is installed as `discord/button`, so its group is left out. */
 function targetOf(source: string): string {
   const file = path.relative(COMPILED, source);
   return file.startsWith('components/') ? file.split('/').slice(2).join('/') : path.basename(file);
@@ -86,7 +86,7 @@ ${SCOPE} { @tailwind utilities source(none); }
 async function buildManifest(components: readonly string[]): Promise<void> {
   const { version, dependencies } = JSON.parse(await readFile('package.json', 'utf8'));
   const manifest = {
-    name: 'discord-ui',
+    name: 'discord',
     version,
     description: "Discord's interface as React components",
     license: 'SEE LICENSE IN LICENSE',

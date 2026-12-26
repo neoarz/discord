@@ -5,7 +5,7 @@ A Nameplate is a decoration people buy in Discord's shop. It lies behind a whole
 A Nameplate fills its parent and lies behind the other content. The parent must have the classes `relative` and `isolate`, or the nameplate ends up in the wrong place or out of sight.
 
 ```tsx
-import twilight from 'discord-ui/assets/nameplates/twilight';
+import twilight from 'discord/assets/nameplates/twilight';
 
 <div className="relative isolate flex h-[42px] items-center gap-3 rounded-[8px] px-2">
   <Nameplate color="cobalt" image={twilight} />

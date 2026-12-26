@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "discord-ui",
+      "name": "discord",
       "dependencies": {
         "@react-router/node": "^7.9.2",
         "class-variance-authority": "^0.7.1",

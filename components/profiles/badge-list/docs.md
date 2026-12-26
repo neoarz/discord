@@ -14,7 +14,7 @@ This draws two badges and "+5".
 
 ## Badge Pictures
 
-Import Discord's badges from `discord-ui/assets/badges`, such as `discord-ui/assets/badges/nitro`:
+Import Discord's badges from `discord/assets/badges`, such as `discord/assets/badges/nitro`:
 
 | Pictures | For |
 |---|---|

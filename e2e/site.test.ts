@@ -41,7 +41,7 @@ test.concurrent('colors code, copies it, and jumps to a page with the search', a
     const usage = page.locator('pre', { hasText: 'export function Example' });
     await usage.locator('a-k', { hasText: 'import' }).first().waitFor();
     await page.getByRole('main').locator('div', { has: usage }).last().getByRole('button', { name: 'Copy the contents' }).click();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toStartWith("import { Message } from 'discord-ui/message';");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toStartWith("import { Message } from 'discord/message';");
 
     await page.keyboard.press('ControlOrMeta+k');
     await page.keyboard.type('embed');

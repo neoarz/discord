@@ -22,6 +22,6 @@ export const examples: readonly Example[] = Object.entries(components)
     // Those of the guides are named `guides/reply`.
     const [component = '', , file = ''] = path.split('/').slice(-3);
     const loadSource = sources[path];
-    return { component, name: file.replace('.tsx', ''), source: once(async () => (await loadSource?.())?.trim().replaceAll('#components/', 'discord-ui/').replaceAll(/'#(assets\/[^']+)\.\w+'/g, "'discord-ui/$1'") ?? ''), Example: lazy(load) };
+    return { component, name: file.replace('.tsx', ''), source: once(async () => (await loadSource?.())?.trim().replaceAll('#components/', 'discord/').replaceAll(/'#(assets\/[^']+)\.\w+'/g, "'discord/$1'") ?? ''), Example: lazy(load) };
   })
   .toSorted((a, b) => Number(isBasic(b)) - Number(isBasic(a)));

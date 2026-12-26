@@ -1,4 +1,4 @@
-# Discord UI
+# Discord
 
 A library of Discord's interface as React components, and the site that documents it.
 

@@ -11,7 +11,7 @@ export interface BadgeListBadge {
   readonly description?: string;
   /** The small line above the title in the tooltip, such as the name of a badge whose level is the title. */
   readonly eyebrow?: string;
-  /** The URL of the picture. Discord's own are in `discord-ui/assets/badges`, such as `discord-ui/assets/badges/nitro-gold`. */
+  /** The URL of the picture. Discord's own are in `discord/assets/badges`, such as `discord/assets/badges/nitro-gold`. */
   readonly image: string;
   /** Draws a mark for how rare the badge is in the tooltip. */
   readonly rarity?: NitroTooltipContentProps['rarity'];
