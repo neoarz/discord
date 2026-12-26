@@ -1,26 +1,14 @@
 import { Suspense, use, useState } from 'react';
 import { useHighlight } from '#components/code-block';
-import { cn } from '#utils';
+import { cn, copyText } from '#utils';
 import { LineIcon } from './icons';
 
 const COPIED_MS = 2000;
 
-/** Browsers only offer the clipboard on `localhost` and over HTTPS, not to a phone on the same network. */
-async function writeText(text: string) {
-  if (navigator.clipboard) return navigator.clipboard.writeText(text);
-  const field = document.createElement('textarea');
-  field.value = text;
-  field.className = 'fixed opacity-0';
-  document.body.append(field);
-  field.select();
-  document.execCommand('copy');
-  field.remove();
-}
-
 export function useCopy(load: () => Promise<string>) {
   const [isCopied, setIsCopied] = useState(false);
   async function copy() {
-    await writeText(await load());
+    await copyText(await load());
     setIsCopied(true);
     setTimeout(() => setIsCopied(false), COPIED_MS);
   }

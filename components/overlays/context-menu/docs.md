@@ -27,6 +27,14 @@ A menu without items shows the small dancer that Discord draws there.
 - To keep the value yourself, set `checked` and update it in `onClick`
 - A `radio` always needs `checked`, because it does not know the other items
 
+## Items That Copy
+
+Set `copies` to the text, and a click puts it on the clipboard.
+
+```tsx
+<ContextMenuItem icon="link" copies="https://bored.rest/invite">Copy Link</ContextMenuItem>
+```
+
 ## Submenus
 
 Give the items of the second menu to `submenu`. It opens beside the item while you point at it, and with the right arrow key. The left arrow key goes back. With `submenu` alone, the item only has the arrow.

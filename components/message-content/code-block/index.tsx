@@ -1,6 +1,6 @@
 import type { Grammar } from '@discord/arborium-rt-wasm';
 import { useEffect, useState } from 'react';
-import { cn } from '#utils';
+import { cn, copyText } from '#utils';
 import { Icon } from '#components/icon';
 import { CodeBlockAnsi } from './code-block-ansi';
 
@@ -147,7 +147,7 @@ function CopyButton({ text, className }: { text: string; className?: string }) {
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(text);
+      await copyText(text);
     } catch {
       return;
     }

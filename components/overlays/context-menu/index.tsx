@@ -1,5 +1,5 @@
 import { Children, createContext, Fragment, isValidElement, use, useEffect, useId, useState, type ComponentProps, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
-import { cn, moveFocus } from '#utils';
+import { cn, copyText, moveFocus } from '#utils';
 import { AvatarStatus, type Status } from '#components/avatar';
 import { Badge } from '#components/badge';
 import { Checkbox } from '#components/checkbox';
@@ -140,6 +140,8 @@ export interface ContextMenuItemProps extends ComponentProps<'div'> {
   submenu?: ReactNode;
   /** Shows moving dots after the text, while the app does the work. */
   loading?: boolean;
+  /** A text that a click on the item copies. */
+  copies?: string;
   /** Leaves the menu open after a click. Items with a `type` always do. */
   keepOpen?: boolean;
   /** Fades the item. It cannot be clicked. */
@@ -147,7 +149,7 @@ export interface ContextMenuItemProps extends ComponentProps<'div'> {
 }
 
 export function ContextMenuItem({
-  icon, iconStart, avatar, emoji, image, status, roleColor, subtext, hint, badge, variant, type, checked, defaultChecked = false, hovered, submenu, loading, keepOpen, disabled, className, onClick, children, ...props
+  icon, iconStart, avatar, emoji, image, status, roleColor, subtext, hint, badge, variant, type, checked, defaultChecked = false, hovered, submenu, loading, copies, keepOpen, disabled, className, onClick, children, ...props
 }: ContextMenuItemProps) {
   const closeMenu = use(CloseContext);
   const [isToggled, setIsToggled] = useState(defaultChecked);
@@ -157,6 +159,7 @@ export function ContextMenuItem({
 
   function handleClick(event: MouseEvent<HTMLDivElement>) {
     if (type !== 'radio') setIsToggled(!isChecked);
+    if (copies !== undefined) void copyText(copies);
     onClick?.(event);
     // An item that only opens a submenu does nothing itself.
     if (!type && !keepOpen && (!submenu || onClick)) closeMenu?.();

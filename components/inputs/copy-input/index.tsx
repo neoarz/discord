@@ -1,5 +1,5 @@
 import { useState, type ComponentProps } from 'react';
-import { cn } from '#utils';
+import { cn, copyText } from '#utils';
 import { Button } from '#components/button';
 
 const STATES = {
@@ -32,7 +32,7 @@ export function CopyInput({ value, label = 'Copy', copiedLabel = 'Copied', varia
   async function copy() {
     onCopy?.(value);
     try {
-      await navigator.clipboard.writeText(value);
+      await copyText(value);
       setResult('copied');
     } catch {
       setResult('failed');
