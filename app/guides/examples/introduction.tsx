@@ -75,6 +75,7 @@ const BORED: Profile = {
 };
 
 const CONNECTIONS = [
+  { platform: 'Domain', name: '1577449995060125726.discordsays.com', href: 'https://1577449995060125726.discordsays.com', image: domainImage },
   { platform: 'Domain', name: 'neoarz.com', href: 'https://neoarz.com', image: domainImage },
   { platform: 'Domain', name: 'neoarz.dev', href: 'https://neoarz.dev', image: domainImage },
   { platform: 'GitHub', name: 'neoarz', href: 'https://github.com/neoarz', image: githubImage },
