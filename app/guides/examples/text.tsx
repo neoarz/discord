@@ -1,6 +1,6 @@
 import { Message } from '#components/message';
 
-const bored = { name: 'bored', avatar: '/avatars/bored.png', app: true };
+const bored = { name: 'bored', avatar: '/avatars/bored.png', app: 'verified' } as const;
 
 export default function GuideText() {
   return (

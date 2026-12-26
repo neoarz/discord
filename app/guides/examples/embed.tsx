@@ -2,7 +2,7 @@ import { Embed } from '#components/embed';
 import { Message } from '#components/message';
 
 const neo = { name: 'neo', avatar: '/avatars/neo.png' };
-const bored = { name: 'bored', avatar: '/avatars/bored.png', app: true };
+const bored = { name: 'bored', avatar: '/avatars/bored.png', app: 'verified' } as const;
 
 export default function GuideEmbed() {
   return (

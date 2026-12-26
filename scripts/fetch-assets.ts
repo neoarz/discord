@@ -77,6 +77,7 @@ const BADGES = {
   'boost-9': 'ec92202290b48d0879b7413d2dde3bab',
   'legacy-username': '6de6d34650760ba5551a79732e98ed60',
   quest: '7d9ae358c8c5e118768335dbe68b4fb8',
+  automod: 'f2459b691ac7453ed6039bbcfaccbfcd',
   'app-commands': '6f9e37f9029ff57aef81db857890005e',
   orbs: '83d8a1eb09a8d64e59233eec5d4d5c2d',
   streaming: '063ec3175b47664507d30feaf83dfa99',

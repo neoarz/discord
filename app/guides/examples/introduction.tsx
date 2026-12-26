@@ -6,11 +6,15 @@ import { EMOJI_PICKER_SECTIONS, EmojiPicker } from '#components/emoji-picker';
 import { Message } from '#components/message';
 import { Reactions } from '#components/reactions';
 import { UserProfilePopout } from '#components/user-profile-popout';
+import accountAgeImage from '#assets/badges/account-age.png';
 import appCommandsImage from '#assets/badges/app-commands.png';
+import automodImage from '#assets/badges/automod.png';
+import gameTimeImage from '#assets/badges/game-time.png';
+import gameVarietyImage from '#assets/badges/game-variety.png';
 import nitroGoldImage from '#assets/badges/nitro-gold.png';
 
 const neo = { name: 'neo', avatar: '/avatars/neo.png' };
-const bored = { name: 'bored', avatar: '/avatars/bored.png', app: true };
+const bored = { name: 'bored', avatar: '/avatars/bored.png', app: 'verified' } as const;
 
 const neoProfile = (
   <UserProfilePopout
@@ -18,7 +22,12 @@ const neoProfile = (
     username="neoarz"
     serverTag={{ name: 'levi', badge: 'leaf' }}
     colors={['#ffffff', '#5787ca']}
-    badges={[{ label: 'Subscriber since 3/6/26', image: nitroGoldImage }]}
+    badges={[
+      { label: 'Subscriber since 3/6/26', image: nitroGoldImage },
+      { label: 'Game Variety', image: gameVarietyImage },
+      { label: 'Game Time', image: gameTimeImage },
+      { label: 'Account Age', image: accountAgeImage },
+    ]}
     about="climb the mountain not so the world can see you, but so you can see the world"
     roles={[{ name: 'Host', color: '#e74c3c' }]}
     moreMenu={
@@ -40,7 +49,7 @@ const boredProfile = (
     user={bored}
     username="bored#1335"
     customStatus={{ text: '🔗 bored.rest' }}
-    badges={[{ label: 'Supports Commands', image: appCommandsImage }]}
+    badges={[{ label: 'Supports Commands', image: appCommandsImage }, { label: 'Uses AutoMod', image: automodImage }]}
     mutualServers={[{ name: 'Game Night', image: '/images/servers/game-night.png' }, { name: 'Book Club', image: '/images/servers/book-club.png' }]}
     actions={<Button icon="plus-small" variant="primary" size="sm" fullWidth>Add App</Button>}
     about={'**Website:** https://bored.rest/\n**Purchase**: https://discord.gg/boredbot\n**Invite:** https://bored.rest/invite\n**Commands:** https://bored.rest/commands'}
