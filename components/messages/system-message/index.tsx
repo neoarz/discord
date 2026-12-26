@@ -58,7 +58,7 @@ export function SystemMessageAction({ className, children, ...props }: Component
 
 /** The button with a waving sticker under a line about a new member. Use it as `card`. */
 export function SystemMessageWave({ sticker, onClick, children = 'Wave to say hi!' }: {
-  /** The URL of the sticker that a click sends, such as one from `discord-ui/assets/stickers`. */
+  /** The URL of the sticker that a click sends, such as one from `discord/assets/stickers`. */
   sticker: string;
   /** Called when it is clicked. */
   onClick?: () => void;

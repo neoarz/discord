@@ -3,6 +3,7 @@ import { cn } from '#utils';
 import { Button } from '#components/button';
 import { Emoji } from '#components/emoji';
 import { Icon } from '#components/icon';
+import { Popout } from '#components/popout';
 import { Tooltip } from '#components/tooltip';
 import { superReactionStyle } from './reactions-super';
 
@@ -36,7 +37,9 @@ export interface ReactionsProps {
   hasNitro?: boolean;
   /** Called when you click an emoji, with the emoji, whether you now react with it, and whether it is a Super Reaction. Not called with `readOnly`. */
   onToggle?: (emoji: string, selected: boolean, isSuper: boolean) => void;
-  /** Called by the button at the end. Open an EmojiPicker, and add the chosen emoji to `reactions`. */
+  /** What the button at the end opens, such as an EmojiPicker with `type="reaction"`. Call `add` with the chosen emoji: you then react with it, and the picker closes. */
+  picker?: (add: (emoji: string) => void) => ReactNode;
+  /** Called by the button at the end. */
   onAdd?: () => void;
   /** Called by the button that `hiddenCount` adds, and by a click on a tooltip with the emoji it is about. Discord then lists who reacted. */
   onViewAll?: (emoji?: string) => void;
@@ -63,9 +66,11 @@ const SUPER_SELECTED_CLASS =
 
 const keyOf = ({ emoji, superColor }: Reaction) => (superColor ? `super:${emoji}` : emoji);
 
-export function Reactions({ reactions, showAddButton = true, readOnly, hiddenCount = 0, hasNitro = true, onToggle, onAdd, onViewAll, onUnlockNitro, className }: ReactionsProps) {
+export function Reactions({ reactions, showAddButton = true, readOnly, hiddenCount = 0, hasNitro = true, picker, onToggle, onAdd, onViewAll, onUnlockNitro, className }: ReactionsProps) {
+  const [added, setAdded] = useState<readonly string[]>([]);
   const [toggled, setToggled] = useState<Readonly<Record<string, boolean>>>({});
-  const shown = reactions
+  const all: readonly Reaction[] = [...reactions, ...added.filter((emoji) => !reactions.some((reaction) => keyOf(reaction) === emoji)).map((emoji) => ({ emoji, count: 0 }))];
+  const shown = all
     .map((reaction) => {
       const isReacted = toggled[keyOf(reaction)] ?? reaction.selected ?? false;
       return { ...reaction, selected: isReacted, count: reaction.count === undefined ? undefined : reaction.count + Number(isReacted) - Number(reaction.selected ?? false) };
@@ -83,6 +88,21 @@ export function Reactions({ reactions, showAddButton = true, readOnly, hiddenCou
     onToggle?.(reaction.emoji, isReacted, Boolean(reaction.superColor));
   }
 
+  function add(emoji: string) {
+    setAdded([...added.filter((other) => other !== emoji), emoji]);
+    if (shown.some((reaction) => keyOf(reaction) === emoji && reaction.selected)) return;
+    setToggled({ ...toggled, [emoji]: true });
+    onToggle?.(emoji, true, false);
+  }
+
+  const addButton = (
+    <Tooltip label="Add Reaction">
+      <button type="button" aria-label="Add Reaction" className={cn(CHIP_CLASS, 'px-[7px] py-[5px] text-dc-interactive-text')} onClick={onAdd}>
+        <Icon name="reaction" size={18} />
+      </button>
+    </Tooltip>
+  );
+
   return (
     <div data-discord-reactions="" className={cn('-mb-2 flex flex-wrap items-center pt-0.5 pb-1.5', className)}>
       {shown.map((reaction) => (
@@ -97,13 +117,16 @@ export function Reactions({ reactions, showAddButton = true, readOnly, hiddenCou
         />
       ))}
       {hiddenCount > 0 && <button type="button" aria-label={`View all reactions, ${hiddenCount} more`} className={cn(CHIP_CLASS, 'self-stretch px-1.5 text-[14px]/[18px]')} onClick={() => onViewAll?.()}>+{hiddenCount}</button>}
-      {showAddButton && !readOnly && (
-        <Tooltip label="Add Reaction">
-          <button type="button" aria-label="Add Reaction" className={cn(CHIP_CLASS, 'px-[7px] py-[5px] text-dc-interactive-text')} onClick={onAdd}>
-            <Icon name="reaction" size={18} />
-          </button>
-        </Tooltip>
-      )}
+      {showAddButton && !readOnly && (picker ? (
+        <Popout
+          content={(close) => picker((emoji) => {
+            add(emoji);
+            close();
+          })}
+        >
+          {addButton}
+        </Popout>
+      ) : addButton)}
     </div>
   );
 }

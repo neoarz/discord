@@ -110,7 +110,13 @@ Discord has a second, denser layout in its settings. Set `compact` for it, and g
 
 ## Clicks
 
-`onPartClick` is called when someone clicks the author, the message above, a command or the moment of a video. It gets the name of that part, such as `author` or `reply`. Open a profile or jump to the message then.
+`onPartClick` is called when someone clicks the author, the message above, a command or the moment of a video. It gets the name of that part, such as `author` or `reply`. Jump to the message then, for example.
+
+To open a profile, set `profile`. A click on the picture or the name shows it beside them. A reply and a command take one as well, for the person in the line above the message.
+
+```tsx
+<Message user={neo} time="11:31 AM" content="hello" profile={<UserProfilePopout user={neo} username="neoarz" />} />
+```
 
 ## Examples
 

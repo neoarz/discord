@@ -8,7 +8,7 @@ import { Icon } from '#components/icon';
 import { Markdown } from '#components/markdown';
 import { RoleCircleOutlined } from '#components/role-circle';
 import { Tooltip } from '#components/tooltip';
-import { compactTimeWidth, MessageContextLine, messageDirection, pressable, type MessageContext, type MessagePart } from './message-context';
+import { compactTimeWidth, MessageContextLine, messageDirection, pressable, ProfileTrigger, type MessageContext, type MessagePart } from './message-context';
 
 export { MESSAGE_ATTACHMENTS, messageDirection } from './message-context';
 export type { MessageCommandContext, MessageCommandOption, MessageContext, MessagePart, MessageReplyContext } from './message-context';
@@ -20,6 +20,8 @@ export { MessageGroup, type MessageGroupProps } from './message-group';
 export interface MessageProps extends Omit<ComponentProps<'article'>, 'content'> {
   /** Who wrote it: the picture with its `decoration`, and the name in its `color` or `nameStyle`. Leave it out to continue the message above. */
   user?: User;
+  /** A UserProfilePopout that opens beside the picture or name when you click it. Needs a `user`. */
+  profile?: ReactNode;
   /** Drawn after the name and the app tag: a ServerTag, a MessageNewMemberBadge, a MessageLinkedRoleBadge, or several of them. Needs a `user`. */
   userTag?: ReactNode;
   /** Keeps the name in the normal color and draws the color as a dot before it, one of the ways Discord can show role colors. */
@@ -92,7 +94,7 @@ const TAG_CLASS = 'ml-1.5 [&>:first-child>[data-discord-name-badge]]:-ml-0.5';
 const STATE_CLASS = { sending: 'opacity-50', failed: 'text-dc-text-feedback-critical [&_a]:text-dc-text-feedback-critical [&_code]:text-dc-text-feedback-critical', unsupported: 'text-dc-text-muted select-none dc-light:text-inherit' } as const;
 
 export function Message({
-  user, userTag, roleDot, timedOut, time, fullTime, compact, compactAvatar, continued, content: givenContent, mediaTime, editor, context, highlight, ephemeralReason, dismissible = true, onDismiss, state, interaction, edited, muted, rolesNotAdded, actions, onPartClick, hovered, className, children, ...props
+  user, profile, userTag, roleDot, timedOut, time, fullTime, compact, compactAvatar, continued, content: givenContent, mediaTime, editor, context, highlight, ephemeralReason, dismissible = true, onDismiss, state, interaction, edited, muted, rolesNotAdded, actions, onPartClick, hovered, className, children, ...props
 }: MessageProps) {
   const content = state === 'unsupported' ? 'Message cannot be displayed by this version of the app.' : givenContent;
   const openAuthor = () => onPartClick?.('author');
@@ -123,11 +125,11 @@ export function Message({
       {context && <MessageContextLine context={context} compactTime={compact ? (time ?? '') : undefined} onPress={(part) => onPartClick?.(part)} />}
       {compact && user && (
         <div className="relative -ml-20 pl-20 -indent-16 text-[16px]/[22px] font-(--dc-weight-body) [&_:is(pre,ul,ol,blockquote,h1,h2,h3)]:indent-0">
-          <CompactHeader user={user} tag={userTag} roleDot={roleDot} timedOut={timedOut} hovered={hovered} time={time} fullTime={fullTime} muted={muted} onPress={openAuthor} showAvatar={compactAvatar} continued={continued} />
+          <CompactHeader user={user} profile={profile} tag={userTag} roleDot={roleDot} timedOut={timedOut} hovered={hovered} time={time} fullTime={fullTime} muted={muted} onPress={openAuthor} showAvatar={compactAvatar} continued={continued} />
           {hasText && text}
         </div>
       )}
-      {user && !compact && <MessageHeader user={user} tag={userTag} roleDot={roleDot} timedOut={timedOut} hovered={hovered} time={time} fullTime={fullTime} muted={muted} onPress={openAuthor} />}
+      {user && !compact && <MessageHeader user={user} profile={profile} tag={userTag} roleDot={roleDot} timedOut={timedOut} hovered={hovered} time={time} fullTime={fullTime} muted={muted} onPress={openAuthor} />}
       {!user && time && (
         <WithDate date={fullTime}><time className="absolute left-0 z-1 w-14 text-right text-[11px]/[22px] font-medium text-dc-text-muted opacity-0 select-none group-focus-visible/message:opacity-100 group-dc-hover/message:opacity-100">{time}</time></WithDate>
       )}
@@ -164,6 +166,7 @@ function InteractionLine({ interaction, name }: { interaction: keyof typeof INTE
 
 interface MessageHeaderProps {
   user: User;
+  profile: ReactNode;
   tag: ReactNode;
   roleDot: boolean | undefined;
   timedOut: boolean | undefined;
@@ -174,15 +177,15 @@ interface MessageHeaderProps {
   onPress: () => void;
 }
 
-function MessageHeader({ user, tag, roleDot, timedOut, hovered, time, fullTime, muted, onPress }: MessageHeaderProps) {
+function MessageHeader({ user, profile, tag, roleDot, timedOut, hovered, time, fullTime, muted, onPress }: MessageHeaderProps) {
   return (
     <>
-      <img aria-hidden className={cn('absolute left-4 z-1 mt-0.5 size-10 cursor-pointer overflow-hidden rounded-full object-cover before:block before:size-full before:bg-dc-background-mod-subtle hover:drop-shadow-dc-medium active:translate-y-px', timedOut && 'opacity-50')} src={user.avatar} alt=" " onClick={onPress} />
+      <ProfileTrigger profile={profile}><img aria-hidden className={cn('absolute left-4 z-1 mt-0.5 size-10 cursor-pointer overflow-hidden rounded-full object-cover before:block before:size-full before:bg-dc-background-mod-subtle hover:drop-shadow-dc-medium active:translate-y-px', timedOut && 'opacity-50')} src={user.avatar} alt=" " onClick={onPress} /></ProfileTrigger>
       {user.decoration && <img aria-hidden className="pointer-events-none absolute left-[12.8px] z-1 -mt-px size-12 max-w-none select-none" src={user.decoration} alt="" />}
       <h3 className="min-h-[22px] overflow-clip [overflow-clip-margin:4px] text-[16px]/[22px] whitespace-break-spaces">
         <span className="mr-1">
           {timedOut && <TimedOutIcon className="mr-2" />}
-          <AuthorName user={user} roleDot={roleDot} hovered={hovered} onPress={onPress} />
+          <AuthorName user={user} profile={profile} roleDot={roleDot} hovered={hovered} onPress={onPress} />
           {user.app && <AppTag verified={user.app === 'verified'} />}
           {tag && <span className={TAG_CLASS}>{tag}</span>}
         </span>
@@ -193,13 +196,15 @@ function MessageHeader({ user, tag, roleDot, timedOut, hovered, time, fullTime, 
   );
 }
 
-function AuthorName({ user, roleDot, hovered, onPress }: Pick<MessageHeaderProps, 'user' | 'roleDot' | 'hovered' | 'onPress'>) {
+function AuthorName({ user, profile, roleDot, hovered, onPress }: Pick<MessageHeaderProps, 'user' | 'profile' | 'roleDot' | 'hovered' | 'onPress'>) {
   return (
     <>
       {roleDot && <RoleCircleOutlined color={user.color} className="mr-1" />}
-      <span {...pressable(onPress)} className="dc-focus-ring cursor-pointer rounded-[4px] font-(--dc-weight-link) text-dc-text-strong hover:underline">
-        <DisplayName roleColor={roleDot ? undefined : user.color} {...user.nameStyle} glowing={hovered} animated={hovered}>{user.name}</DisplayName>
-      </span>
+      <ProfileTrigger profile={profile}>
+        <span {...pressable(onPress)} className="dc-focus-ring cursor-pointer rounded-[4px] font-(--dc-weight-link) text-dc-text-strong hover:underline">
+          <DisplayName roleColor={roleDot ? undefined : user.color} {...user.nameStyle} glowing={hovered} animated={hovered}>{user.name}</DisplayName>
+        </span>
+      </ProfileTrigger>
     </>
   );
 }
@@ -225,15 +230,15 @@ interface CompactHeaderProps extends MessageHeaderProps {
   continued: boolean | undefined;
 }
 
-function CompactHeader({ user, tag, roleDot, timedOut, hovered, time = '', fullTime, muted, onPress, showAvatar, continued }: CompactHeaderProps) {
+function CompactHeader({ user, profile, tag, roleDot, timedOut, hovered, time = '', fullTime, muted, onPress, showAvatar, continued }: CompactHeaderProps) {
   return (
     <h3 className="inline">
       <WithDate date={fullTime}><time className={cn('mr-1 inline-block h-5 cursor-default text-right indent-0 text-[11px]/[22px] font-medium text-dc-text-muted', continued && 'opacity-0 group-focus-visible/message:opacity-100 group-dc-hover/message:opacity-100')} style={{ width: compactTimeWidth(time) }}>{time}</time></WithDate>
-      {showAvatar && <img aria-hidden className={cn('relative top-[.18em] mr-[.25em] ml-[.1em] inline size-[1em] cursor-pointer rounded-full object-cover align-baseline', timedOut && 'opacity-50')} src={user.avatar} alt=" " onClick={onPress} />}
+      {showAvatar && <ProfileTrigger profile={profile}><img aria-hidden className={cn('relative top-[.18em] mr-[.25em] ml-[.1em] inline size-[1em] cursor-pointer rounded-full object-cover align-baseline', timedOut && 'opacity-50')} src={user.avatar} alt=" " onClick={onPress} /></ProfileTrigger>}
       <span className="mr-1">
         {timedOut && <TimedOutIcon className="mx-1" />}
         {user.app && <AppTag verified={user.app === 'verified'} className="mr-1 ml-0 indent-0" />}
-        <AuthorName user={user} roleDot={roleDot} hovered={hovered} onPress={onPress} />
+        <AuthorName user={user} profile={profile} roleDot={roleDot} hovered={hovered} onPress={onPress} />
         {tag && <span className={cn(TAG_CLASS, 'indent-0')}>{tag}</span>}
       </span>
       {muted && <SilentIcon className="mx-1" />}

@@ -2,6 +2,17 @@ Place Reactions inside a [Message](/components/message). They always come after 
 
 They keep your own clicks themselves: a click adds or removes your reaction and changes the count. `selected` counts until you click that emoji. To save a click, use `onToggle`.
 
+## Add a Reaction
+
+`picker` is what the button at the end opens. Pass the chosen emoji to `add`.
+
+```tsx
+<Reactions
+  reactions={[{ emoji: '🍕', count: 2 }]}
+  picker={(add) => <EmojiPicker type="reaction" sections={EMOJI_PICKER_SECTIONS} onSelect={(_, value) => add(value)} />}
+/>
+```
+
 ## Who Reacted
 
 Point at an emoji to see who used it. This tooltip needs both `name` and `count`. List a few people in `userNames`, and the rest of the count becomes "14 others".
