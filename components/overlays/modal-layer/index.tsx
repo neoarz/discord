@@ -16,8 +16,8 @@ export interface ModalLayerProps {
 
 const CLOSE_MS = 240;
 
-/** Typing starts in the first text field, but not in the note of a profile. The browser would focus the close button. */
-const TEXT_FIELDS = 'input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], :disabled), textarea:enabled:not([data-discord-no-autofocus])';
+/** Typing starts in the first text field, but not in the note of a profile. `data-discord-autofocus` picks another element. The browser would focus the close button. */
+const TEXT_FIELDS = 'input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], :disabled), textarea:enabled:not([data-discord-autofocus="false"])';
 
 // Full height keeps the modal's width cap and reserves the desktop title bar.
 const NARROW_CLASS = [
@@ -46,7 +46,8 @@ export function ModalLayer({ open, onClose, instant, className, children }: Moda
       return;
     }
     layer?.showModal();
-    [...(layer?.querySelectorAll<HTMLElement>(TEXT_FIELDS) ?? [])].find((field) => field.checkVisibility())?.focus();
+    const target = layer?.querySelector<HTMLElement>('[data-discord-autofocus="true"]') ?? [...(layer?.querySelectorAll<HTMLElement>(TEXT_FIELDS) ?? [])].find((field) => field.checkVisibility());
+    target?.focus();
   }, [open, forcedCloses]);
 
   useEffect(() => {
@@ -65,7 +66,7 @@ export function ModalLayer({ open, onClose, instant, className, children }: Moda
   return (
     <dialog
       ref={ref}
-      className={cn('@container/modal fixed inset-0 m-0 size-full max-h-none max-w-none grid-rows-[minmax(0,1fr)] place-items-center bg-dc-background-scrim px-6 py-14 text-left font-dc backdrop:bg-transparent open:grid', NARROW_CLASS, !instant && MOTION_CLASS, className)}
+      className={cn('@container/modal fixed inset-0 m-0 size-full max-h-none max-w-none grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center bg-dc-background-scrim px-6 py-14 text-left font-dc backdrop:bg-transparent open:grid', NARROW_CLASS, !instant && MOTION_CLASS, className)}
       onCancel={(event) => {
         // A file input inside sends this event too.
         if (event.target !== event.currentTarget) return;

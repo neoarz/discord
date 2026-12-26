@@ -74,7 +74,7 @@ export function MutualListServerItem({ server: { name, image, badge, nickname, a
   return (
     <button type="button" data-discord-hovered={hovered || undefined} className={ROW} onClick={onClick}>
       <span className="relative mr-2.5 shrink-0">
-        <ServerIcon name={name} src={image} className={cn(!image && 'bg-dc-brand-500 text-white')} style={{ fontSize: INITIALS_SIZES[Math.min(serverInitials(name).length, 6)] }} />
+        <ServerIcon name={name} src={image} className={cn('rounded-[12px]', !image && 'bg-dc-brand-500 text-white')} style={{ clipPath: 'none', fontSize: INITIALS_SIZES[Math.min(serverInitials(name).length, 6)] }} />
         {badge && <ServerBadge type={badge} className="absolute -right-0.5 -bottom-0.5 origin-bottom-right scale-[0.875]" />}
       </span>
       <span className="min-w-0 flex-1">

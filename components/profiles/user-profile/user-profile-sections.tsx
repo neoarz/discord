@@ -37,7 +37,7 @@ export interface UserProfileSectionProps {
 export function UserProfileSection({ title, variant = 'default', icon, children, className }: UserProfileSectionProps) {
   return (
     <section className={cn('flex flex-col gap-2 font-dc', className)}>
-      <h2 className={cn('flex items-center gap-1 text-[12px]/[16px]', SECTION_TITLES[variant])}>{title}{icon && <Icon name={icon} size={12} />}</h2>
+      <h2 className={cn('flex items-center gap-1 text-[12px]/[16px] select-none', SECTION_TITLES[variant])}>{title}{icon && <Icon name={icon} size={12} />}</h2>
       {children}
     </section>
   );
@@ -123,7 +123,7 @@ export function UserProfileAbout({ children, clamped, onExpand, className }: Use
 
   return (
     <div className={className}>
-      <div ref={textRef} className={cn('text-[14px]/[18px] wrap-break-word', clamped ? 'line-clamp-3 text-dc-text-strong' : 'text-dc-text')}><Markdown type="bio" className="text-[14px]/[18px]">{children}</Markdown></div>
+      <div ref={textRef} onBlur={({ currentTarget }) => (currentTarget.scrollTop = 0)} className={cn('text-[14px]/[18px] wrap-break-word', clamped ? 'line-clamp-3 text-dc-text-strong' : 'text-dc-text')}><Markdown type="bio" className="text-[14px]/[18px]">{children}</Markdown></div>
       {clamped && isLong && <button type="button" className="dc-focus-ring mt-4 block cursor-pointer rounded-[4px] font-dc text-[12px]/[16px] text-dc-text-strong hover:underline" onClick={onExpand}>View Full Bio</button>}
     </div>
   );
@@ -453,9 +453,16 @@ export function UserProfileStreamActivity({ game, preview, channel, serverName, 
   );
 }
 
+export interface UserProfileCommandDetails {
+  /** The name without the slash, which is added. */
+  readonly name: string;
+  /** What the command does. The button of the command shows it in a tooltip. */
+  readonly description?: string;
+}
+
 export interface UserProfileCommandsProps {
-  /** The names of the commands without the slash, which is added. Each becomes a button. */
-  commands: readonly string[];
+  /** The commands. Each becomes a button. */
+  commands: readonly UserProfileCommandDetails[];
   /** Called with the name of the command you click. */
   onSelect?: (command: string) => void;
   /** Classes for the outer box. */
@@ -465,7 +472,10 @@ export interface UserProfileCommandsProps {
 export function UserProfileCommands({ commands, onSelect, className }: UserProfileCommandsProps) {
   return (
     <div className={cn('flex flex-wrap gap-1.5', className)}>
-      {commands.map((command) => <Button variant="secondary" size="sm" key={command} onClick={() => onSelect?.(command)}>{`/${command}`}</Button>)}
+      {commands.map(({ name, description }) => {
+        const button = <Button variant="secondary" size="sm" key={name} onClick={() => onSelect?.(name)}>{`/${name}`}</Button>;
+        return description ? <Tooltip key={name} label={description}>{button}</Tooltip> : button;
+      })}
     </div>
   );
 }
@@ -537,31 +547,33 @@ function connectionDetail(detail: string | UserProfileConnectionDetail, platform
 export function UserProfileConnections({ connections, className }: UserProfileConnectionsProps) {
   return (
     <div className={cn('flex flex-col gap-4', className)}>
-      {connections.map(({ name, platform, href, image, memberSince, details = [] }) => (
-        <div key={`${platform}:${name}`} className="flex gap-2">
-          <Tooltip label={platform}>
-            <span className="flex size-6 shrink-0 items-center justify-center rounded-[8px] border border-dc-border-subtle bg-white">
-              <img className="size-[18px]" src={image} alt="" />
-            </span>
-          </Tooltip>
-          <div className="flex min-w-0 flex-col justify-center gap-1">
-            <div className="text-dc-text">
-              <span className="flex min-w-0 items-center gap-0.5 text-[14px]/[18px]">
-                <Tooltip label={name} whenTruncated>{href ? <a href={href} className="dc-focus-ring truncate rounded-[4px] hover:underline">{name}</a> : <span className="truncate">{name}</span>}</Tooltip>
-                {href && <Icon name="link-external-small" size={16} className="shrink-0" />}
+      {connections.map(({ name, platform, href, image, memberSince, details = [] }) => {
+        const nameLabel = <Tooltip label={name} whenTruncated><span className="truncate">{name}</span></Tooltip>;
+        return (
+          <div key={`${platform}:${name}`} className="flex gap-2">
+            <Tooltip label={platform}>
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-[8px] border border-dc-border-subtle bg-white">
+                <img className="size-[18px]" src={image} alt="" />
               </span>
-              {memberSince && <span className="block text-[12px]/[16px]">Member since {memberSince}</span>}
+            </Tooltip>
+            <div className="flex min-w-0 flex-col justify-center gap-1">
+              <div className="text-dc-text">
+                <span className="flex min-w-0 items-center gap-0.5 text-[14px]/[18px]">
+                  {href ? <a href={href} className="dc-focus-ring flex min-w-0 items-center gap-0.5 rounded-[4px] hover:underline">{nameLabel}<Icon name="link-external-small" size={16} className="shrink-0" /></a> : nameLabel}
+                </span>
+                {memberSince && <span className="block text-[12px]/[16px]">Member since {memberSince}</span>}
+              </div>
+              {details.length > 0 && <div className="flex flex-wrap items-center gap-x-2 overflow-hidden text-[10px]/[12px] text-dc-text">{details.map((detail) => connectionDetail(detail, platform))}</div>}
             </div>
-            {details.length > 0 && <div className="flex flex-wrap items-center gap-x-2 overflow-hidden text-[10px]/[12px] text-dc-text">{details.map((detail) => connectionDetail(detail, platform))}</div>}
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
 
-export function UserProfileNote({ className, ...props }: ComponentProps<'textarea'>) {
-  return <textarea data-discord-no-autofocus aria-label="Note" placeholder="Click to add a note" maxLength={256} rows={1} className={cn('-mx-[7px] -my-[5px] block field-sizing-content cursor-pointer resize-none rounded-[8px] bg-transparent px-[7px] py-[5px] font-dc text-[14px]/[18px] text-dc-text -outline-offset-1 outline-dc-border-strong transition-[background-color] duration-200 placeholder:text-dc-text-muted placeholder:italic not-focus:not-hover:outline-none hover:bg-dc-input-background hover:outline focus:cursor-text focus:bg-dc-input-background focus:-outline-offset-2 focus:outline-2 focus:outline-dc-input-border-active', className)} {...props} />;
+export function UserProfileNote({ autoFocus, className, ...props }: ComponentProps<'textarea'>) {
+  return <textarea data-discord-autofocus={autoFocus ?? false} aria-label="Note" placeholder="Click to add a note" maxLength={256} rows={1} className={cn('-mx-[7px] -my-[5px] block field-sizing-content cursor-pointer resize-none rounded-[8px] bg-transparent px-[7px] py-[5px] font-dc text-[14px]/[18px] text-dc-text -outline-offset-1 outline-dc-border-strong transition-[background-color] duration-200 placeholder:text-dc-text-muted placeholder:italic not-focus:not-hover:outline-none hover:bg-dc-input-background hover:outline focus:cursor-text focus:bg-dc-input-background focus:-outline-offset-2 focus:outline-2 focus:outline-dc-input-border-active', className)} {...props} />;
 }
 
 export interface UserProfileCommandProps extends ComponentProps<'button'> {
@@ -573,9 +585,9 @@ export interface UserProfileCommandProps extends ComponentProps<'button'> {
 
 export function UserProfileCommand({ name, description, className, ...props }: UserProfileCommandProps) {
   return (
-    <button type="button" className={cn('dc-focus-ring flex w-full cursor-pointer flex-col gap-1 rounded-[12px] bg-dc-user-profile-overlay-background p-3 text-left font-dc hover:bg-dc-user-profile-overlay-background-hover', className)} {...props}>
+    <button type="button" className={cn('dc-focus-ring flex w-full cursor-pointer flex-col gap-1 rounded-[12px] bg-dc-background-mod-subtle p-3 text-left font-dc hover:bg-dc-background-mod-normal', className)} {...props}>
       <span className="text-[16px]/[20px] font-semibold text-dc-text-strong">{`/${name}`}</span>
-      <span className="text-[14px]/[18px] text-dc-text-muted">{description}</span>
+      <span className="text-[14px]/[18px] text-dc-text-subtle">{description}</span>
     </button>
   );
 }

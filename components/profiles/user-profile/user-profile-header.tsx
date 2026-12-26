@@ -179,7 +179,7 @@ export function UserProfileHeader({ type, user, status, banner, bannerColor, the
 const MAX_BADGES = 6;
 const ADD_NOTE = 'Add Note (only visible to you)';
 
-export type UserProfileNamesAction = 'note' | 'badge' | 'edit-badges' | 'all-badges';
+export type UserProfileNamesAction = 'note' | 'server-tag' | 'badge' | 'edit-badges' | 'all-badges';
 
 export interface UserProfileNamesProps extends Pick<BadgeListProps, 'badges'> {
   /** The person. Their name is the large line in their `nameStyle`, with a tag after it for an app. */
@@ -206,14 +206,18 @@ export interface UserProfileNamesProps extends Pick<BadgeListProps, 'badges'> {
   className?: string;
 }
 
+const NAME_LINK = 'dc-focus-ring cursor-pointer rounded-[4px] hover:underline';
+
 export function UserProfileNames({ user, username, pronouns, serverTag, badges, editable, notable, note, size = 'sm', onClick, onAction, className }: UserProfileNamesProps) {
+  const Name = onClick ? 'button' : 'span';
+  const nameProps = onClick && ({ type: 'button', onClick } as const);
   return (
     <div className={cn('font-dc', className)}>
       <div className={cn('flex items-center gap-1 text-[20px]/[24px] font-semibold text-dc-text', size === 'lg' && 'text-[24px]/[32px]')}>
-        <button type="button" className="dc-focus-ring line-clamp-3 min-w-0 cursor-pointer rounded-[4px] text-left wrap-anywhere hover:underline" onClick={onClick}>
+        <Name {...nameProps} className={cn('line-clamp-3 min-w-0 text-left wrap-anywhere', onClick && NAME_LINK)}>
           {user.nameStyle ? <DisplayName {...user.nameStyle} className="*:line-clamp-3 *:whitespace-normal *:wrap-anywhere">{user.name}</DisplayName> : user.name}
           {user.app && <> <AppTag verified={user.app === 'verified'} size="sm" className="top-0 ml-0 align-baseline" /></>}
-        </button>
+        </Name>
         {notable && (
           <Tooltip label={note || ADD_NOTE}>
             <button type="button" aria-label={note ? 'Edit Note (only visible to you)' : ADD_NOTE} onClick={() => onAction?.('note')} className="dc-focus-ring flex size-6 shrink-0 cursor-pointer items-center justify-center self-start rounded-[4px] text-dc-icon-subtle opacity-0 group-hover/profile:opacity-100 hover:text-dc-icon-strong focus-visible:opacity-100">
@@ -223,9 +227,9 @@ export function UserProfileNames({ user, username, pronouns, serverTag, badges, 
         )}
       </div>
       <div className={cn('flex flex-wrap items-center gap-x-[9.33px] gap-y-0.5 text-[14px]/[18px] text-dc-text-strong', (pronouns || user.app) && 'gap-x-1.5', user.app && 'mt-2', size === 'lg' && 'gap-y-1')}>
-        <button type="button" className={cn('dc-focus-ring flex h-6 cursor-pointer items-center rounded-[4px] text-left hover:underline', user.app && 'h-5.5')} onClick={onClick}><span className="min-w-0 break-all">{username}</span></button>
+        <Name {...nameProps} className={cn('flex h-6 items-center text-left', user.app && size === 'lg' && 'h-5.5', onClick && NAME_LINK)}><span className="min-w-0 break-all">{username}</span></Name>
         {pronouns && <><span className="mx-px size-1 rounded-full bg-dc-text" /><Tooltip label="Pronouns" delay={300}><span className="mr-0.5 min-w-0 truncate">{pronouns}</span></Tooltip></>}
-        {serverTag && <ServerTag size="md" className="group-data-themed/profile:group-data-[discord-theme=light]/profile:bg-dc-opacity-white-24 group-data-themed/profile:group-data-[discord-theme=light]/profile:hover:bg-dc-opacity-white-40" {...serverTag} />}
+        {serverTag && <ServerTag size="md" role="button" tabIndex={0} onClick={() => onAction?.('server-tag')} className="dc-focus-ring cursor-pointer group-data-themed/profile:group-data-[discord-theme=light]/profile:bg-dc-opacity-white-24 group-data-themed/profile:group-data-[discord-theme=light]/profile:hover:bg-dc-opacity-white-40" {...serverTag} />}
         <BadgeList badges={user.app ? badges : badges.slice(0, MAX_BADGES)} count={badges.length} framed={!user.app} editable={editable} onSelect={() => onAction?.('badge')} onEdit={() => onAction?.('edit-badges')} onViewAll={() => onAction?.('all-badges')} />
       </div>
     </div>

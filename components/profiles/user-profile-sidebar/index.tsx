@@ -3,7 +3,7 @@ import { cn } from '#utils';
 import { Button } from '#components/button';
 import { MutualListSummary } from '#components/mutual-list';
 import {
-  USER_PROFILE_FADE, USER_PROFILE_FRIEND_BUTTONS, UserProfile, UserProfileAbout, UserProfileActionButton, UserProfileActivity, UserProfileCommands, UserProfileFriendRequest, UserProfileHeader, UserProfileHidden, UserProfileMemberSince, UserProfileNames, UserProfileSection, UserProfileStatusBubble, type UserProfileDetails, type UserProfileHiddenProps,
+  USER_PROFILE_FADE, USER_PROFILE_FRIEND_BUTTONS, UserProfile, UserProfileAbout, UserProfileActionButton, UserProfileActivity, UserProfileCommands, UserProfileFriendRequest, UserProfileHeader, UserProfileHidden, UserProfileMemberSince, UserProfileNames, UserProfileSection, UserProfileStatusBubble, type UserProfileCommandDetails, type UserProfileDetails, type UserProfileHiddenProps,
 } from '#components/user-profile';
 
 export interface UserProfileSidebarProps extends Omit<UserProfileDetails, 'roles'> {
@@ -13,8 +13,8 @@ export interface UserProfileSidebarProps extends Omit<UserProfileDetails, 'roles
   onShow?: () => void;
   /** Called by the button Don't show this again, before `onShow`. Needs `hidden` to be `ignored`. */
   onDontShowAgain?: () => void;
-  /** The most used commands of an app, without the slash. Each becomes a button. */
-  commands?: readonly string[];
+  /** The most used commands of an app. Each becomes a button. */
+  commands?: readonly UserProfileCommandDetails[];
   /** More cards under the activity, such as a User Profile Game Collection. */
   children?: ReactNode;
   /** Called by the button View Full Profile, and by a click on the picture, the name, the username or View Full Bio. */
@@ -24,7 +24,7 @@ export interface UserProfileSidebarProps extends Omit<UserProfileDetails, 'roles
 }
 
 export function UserProfileSidebar({
-  user, username, status = 'online', pronouns, serverTag, colors, banner, bannerColor, badges = [], customStatus, about, activity, memberSince, mutualFriends, mutualServers, mutualServerCount, friendship, requestNote, onAccept, onIgnore, privateProfile, note, effect, hidden, onShow, onDontShowAgain, commands = [], onCommand, children, onOpenProfile, moreMenu, onAction, className,
+  user, username, status = 'online', pronouns, serverTag, colors, banner, bannerColor, badges = [], customStatus, about, activity, memberSince, mutualFriends, mutualServers, mutualServerCount, friendship, requestNote, onAccept, onIgnore, privateProfile, note, effect, hidden, onShow, onDontShowAgain, commands = [], onCommand, children, onOpenProfile, friendMenu, moreMenu, onAction, className,
 }: UserProfileSidebarProps) {
   const [shownUsername, setShownUsername] = useState<string>();
 
@@ -49,7 +49,7 @@ export function UserProfileSidebar({
             bubble={customStatus && <UserProfileStatusBubble interactive={!user.app} {...customStatus} />}
             actions={
               <>
-                {friendship && <UserProfileActionButton {...USER_PROFILE_FRIEND_BUTTONS[friendship]} onClick={() => onAction?.('friend')} />}
+                {friendship && <UserProfileActionButton {...USER_PROFILE_FRIEND_BUTTONS[friendship]} menu={friendMenu} onClick={() => onAction?.('friend')} />}
                 <UserProfileActionButton icon="more-horizontal" label="More" menu={moreMenu} onClick={() => onAction?.('more')} />
               </>
             }

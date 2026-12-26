@@ -28,7 +28,7 @@ const BUTTON = 'var(--dc-profile-button)';
 const DARK = {
   '--dc-text': '#fffffff5', '--dc-text-muted': '#ffffffc2', '--dc-text-subtle': '#ffffffe0',
   '--dc-user-profile-overlay-background': '#97979f29', '--dc-user-profile-overlay-background-hover': '#97979f33',
-  '--dc-user-profile-border': '#ffffff14', '--dc-user-profile-background-hover': '#ffffff0a', '--dc-border-subtle': '#ffffff14',
+  '--dc-user-profile-border': '#ffffff14', '--dc-user-profile-background-hover': '#ffffff0a',
   '--dc-control-secondary-background': '#ffffff14', '--dc-control-secondary-background-hover': '#ffffff29', '--dc-control-secondary-background-active': '#ffffff1f',
   '--dc-control-primary-background': BUTTON, '--dc-control-primary-background-hover': `color-mix(in srgb, ${BUTTON} 90%, #000)`, '--dc-control-primary-background-active': `color-mix(in srgb, ${BUTTON} 80%, #000)`,
   '--dc-profile-overlay': '#00000099', '--dc-profile-bubble-border': 'var(--dc-border-strong)',
@@ -38,7 +38,7 @@ const DARK = {
 const LIGHT = {
   '--dc-text': '#000000f5', '--dc-text-muted': '#000000c2', '--dc-text-subtle': '#000000e0',
   '--dc-user-profile-overlay-background': '#ffffff3d', '--dc-user-profile-overlay-background-hover': '#ffffff5c',
-  '--dc-user-profile-border': '#00000014', '--dc-user-profile-background-hover': '#00000014', '--dc-border-subtle': '#00000014',
+  '--dc-user-profile-border': '#00000014', '--dc-user-profile-background-hover': '#00000014',
   '--dc-control-secondary-background': '#ffffffb8', '--dc-control-secondary-background-hover': '#ffffffeb', '--dc-control-secondary-background-active': '#ffffffd6',
   '--dc-control-primary-background': BUTTON, '--dc-control-primary-background-hover': `color-mix(in srgb, ${BUTTON} 90%, #fff)`, '--dc-control-primary-background-active': `color-mix(in srgb, ${BUTTON} 80%, #fff)`,
   '--dc-profile-overlay': '#ffffff99',
@@ -85,25 +85,42 @@ export interface UserProfileTheme {
   readonly style: CSSProperties;
 }
 
-function textTint(primary: Rgb, secondary: Rgb, isDark: boolean): string {
+const BORDERS = {
+  dark: { '--dc-border-muted': '#97979f0a', '--dc-border-subtle': '#97979f1f', '--dc-border-normal': '#97979f33', '--dc-border-strong': '#97979f70', '--dc-control-secondary-border': '#97979f0a' },
+  light: { '--dc-border-muted': '#97979f33', '--dc-border-subtle': '#97979f47', '--dc-border-normal': '#97979f66', '--dc-border-strong': '#97979f85', '--dc-control-secondary-border': '#97979f33' },
+} as const;
+
+const TEXTS = {
+  dark: { strong: '#fbfbfb', subtle: '#abacb2', muted: '#96979e', brand: '#798df9', link: '#4d96ee' },
+  light: { strong: '#28282d', subtle: '#595a63', muted: '#6c6d76', brand: '#525fe0', link: '#006dd4' },
+} as const;
+
+function tints(primary: Rgb, secondary: Rgb, theme: 'light' | 'dark'): Record<string, string> {
   const [darker, lighter] = luminance(primary) > luminance(secondary) ? [secondary, primary] : [primary, secondary];
-  const tint = hue(isDark ? lighter : darker) ?? hue(lighter) ?? 0;
-  const isBlue = tint >= 200 && tint <= 300;
-  const lightness = isDark ? (isBlue ? 80 : 95) : isBlue ? 25 : 15;
-  return `color-mix(in oklab, ${isDark ? '#fbfbfb' : '#28282d'} 75%, hsl(${Math.round(tint)} 100% ${lightness}%))`;
+  const [textHue, baseHue] = theme === 'dark' ? [hue(lighter), hue(darker) ?? hue(lighter)] : [hue(darker) ?? hue(lighter), hue(lighter)];
+  const isBlue = textHue !== undefined && textHue >= 200 && textHue <= 300;
+  const toColor = (value: number | undefined, lightness: number) => `hsl(${Math.round(value ?? 0)} ${value === undefined ? 0 : 100}% ${lightness}%`;
+  const text = `${toColor(textHue, theme === 'dark' ? (isBlue ? 80 : 95) : isBlue ? 25 : 15)})`;
+  const base = toColor(baseHue, theme === 'dark' ? 5 : 90);
+  const tint = (color: string) => `color-mix(in oklab, ${color} 80%, ${text})`;
+  const { strong, subtle, muted, brand, link } = TEXTS[theme];
+  return {
+    ...Object.fromEntries(Object.entries(BORDERS[theme]).map(([name, color]) => [name, `color-mix(in oklab, ${color} 66.67%, ${base} / ${Number.parseInt(color.slice(7), 16) / 255}))`])),
+    '--dc-text-strong': tint(strong), '--dc-interactive-text-active': tint(strong), '--dc-interactive-text-hover': tint(strong), '--dc-icon-strong': tint(strong),
+    '--dc-interactive-text': tint(subtle), '--dc-icon-subtle': tint(subtle),
+    '--dc-icon-muted': tint(muted), '--dc-text-brand': tint(brand), '--dc-text-link': tint(link),
+  };
 }
 
 export function userProfileTheme([primary, secondary]: UserProfileColors): UserProfileTheme {
   const colors = [toRgb(primary), toRgb(secondary)] as const;
-  const isDark = brightness(colors[0]) < 0.5;
-  const strong = textTint(...colors, isDark);
+  const theme = brightness(colors[0]) < 0.5 ? 'dark' : 'light';
   const style: CSSProperties & Record<`--${string}`, string> = {
     '--dc-profile-primary': primary,
     '--dc-profile-secondary': secondary,
     '--dc-profile-button': buttonColor(colors[0]),
-    ...(isDark ? DARK : LIGHT),
-    '--dc-text-strong': strong,
-    '--dc-text-brand': strong,
+    ...(theme === 'dark' ? DARK : LIGHT),
+    ...tints(...colors, theme),
   };
-  return { theme: isDark ? 'dark' : 'light', style };
+  return { theme, style };
 }

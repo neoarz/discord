@@ -4,7 +4,7 @@ import { Button } from '#components/button';
 import { MutualListSummary } from '#components/mutual-list';
 import { RoleList, type RoleListRole } from '#components/role-list';
 import {
-  USER_PROFILE_FADE, USER_PROFILE_FRIEND_BUTTONS, UserProfile, UserProfileAbout, UserProfileActionButton, UserProfileActivity, UserProfileCommands, UserProfileFriendRequest, UserProfileHeader, UserProfileHidden, UserProfileMessageField, UserProfileNames, UserProfileSection, UserProfileStatusBubble, type UserProfileDetails, type UserProfileDetailsAction, type UserProfileHiddenProps,
+  USER_PROFILE_FADE, USER_PROFILE_FRIEND_BUTTONS, UserProfile, UserProfileAbout, UserProfileActionButton, UserProfileActivity, UserProfileCommands, UserProfileFriendRequest, UserProfileHeader, UserProfileHidden, UserProfileMessageField, UserProfileNames, UserProfileSection, UserProfileStatusBubble, type UserProfileCommandDetails, type UserProfileDetails, type UserProfileDetailsAction, type UserProfileHiddenProps,
 } from '#components/user-profile';
 
 export type UserProfilePopoutAction = UserProfileDetailsAction | 'mod-view' | 'edit-profile' | 'add-role' | 'emoji';
@@ -24,8 +24,8 @@ export interface UserProfilePopoutProps extends Omit<UserProfileDetails, 'onActi
   moderator?: boolean;
   /** Content under the names, such as the button Add App. */
   actions?: ReactNode;
-  /** The most used commands of an app, without the slash. Each becomes a button. */
-  commands?: readonly string[];
+  /** The most used commands of an app. Each becomes a button. */
+  commands?: readonly UserProfileCommandDetails[];
   /** Content under the activity, such as a User Profile Voice Activity. */
   children?: ReactNode;
   /** Called by the buttons without a field of their own, with the name of what was clicked. */
@@ -41,7 +41,7 @@ export interface UserProfilePopoutProps extends Omit<UserProfileDetails, 'onActi
 }
 
 export function UserProfilePopout({
-  user, username, status = 'online', pronouns, serverTag, colors, banner, bannerColor, badges = [], customStatus, about, activity, roles = [], mutualFriends, mutualServers, mutualServerCount, friendship, requestNote, onAccept, onIgnore, privateProfile, note, effect, editable, editableRoles, hidden, onShow, onDontShowAgain, moderator, actions, commands = [], onCommand, children, onOpenProfile, moreMenu, onAction, onRemoveRole, onSend, className,
+  user, username, status = 'online', pronouns, serverTag, colors, banner, bannerColor, badges = [], customStatus, about, activity, roles = [], mutualFriends, mutualServers, mutualServerCount, friendship, requestNote, onAccept, onIgnore, privateProfile, note, effect, editable, editableRoles, hidden, onShow, onDontShowAgain, moderator, actions, commands = [], onCommand, children, onOpenProfile, friendMenu, moreMenu, onAction, onRemoveRole, onSend, className,
 }: UserProfilePopoutProps) {
   const [shownUsername, setShownUsername] = useState<string>();
 
@@ -67,13 +67,13 @@ export function UserProfilePopout({
         actions={
           <>
             {moderator && <UserProfileActionButton icon="moderation" label="Open in Mod View" onClick={() => onAction?.('mod-view')} />}
-            {friendship && <UserProfileActionButton {...USER_PROFILE_FRIEND_BUTTONS[friendship]} onClick={() => onAction?.('friend')} />}
+            {friendship && <UserProfileActionButton {...USER_PROFILE_FRIEND_BUTTONS[friendship]} menu={friendMenu} onClick={() => onAction?.('friend')} />}
             <UserProfileActionButton icon="more-horizontal" label="More" menu={moreMenu} onClick={() => onAction?.('more')} />
           </>
         }
         onAvatarClick={onOpenProfile}
       />
-      <div className={cn('dc-scrollbar-thin flex min-h-0 flex-col gap-3 overflow-y-auto px-4 pt-1 pb-2', USER_PROFILE_FADE)}>
+      <div className={cn('dc-scrollbar-thin dc-scrollbar-fade flex min-h-0 flex-col gap-3 overflow-y-auto px-4 pt-1 pb-2', USER_PROFILE_FADE)}>
         <UserProfileNames user={user} username={username} pronouns={pronouns} serverTag={serverTag} badges={badges} editable={editable} notable note={note} onClick={onOpenProfile} onAction={onAction} />
         <MutualListSummary friends={mutualFriends} servers={mutualServers} serverCount={mutualServerCount} onSelect={(list) => onAction?.(`mutual-${list}`)} />
         {actions}

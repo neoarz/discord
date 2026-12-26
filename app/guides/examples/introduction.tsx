@@ -10,12 +10,13 @@ import { MarkdownInline } from '#components/markdown';
 import { Message } from '#components/message';
 import { ModalLayer } from '#components/modal-layer';
 import { MutualList, MutualListEmpty, MutualListFriend, MutualListServerItem, mutualListLabel } from '#components/mutual-list';
+import { Popout } from '#components/popout';
 import { Reactions } from '#components/reactions';
 import { TabBar } from '#components/tab-bar';
 import {
   UserProfile, UserProfileAbout, UserProfileCommand, UserProfileConnections, UserProfileHeader, UserProfileMemberSince, UserProfileNames, UserProfileNote, UserProfilePanel, UserProfilePermission, UserProfileSection, UserProfileStatusBubble,
 } from '#components/user-profile';
-import { UserProfilePopout } from '#components/user-profile-popout';
+import { UserProfilePopout, type UserProfilePopoutAction } from '#components/user-profile-popout';
 import accountAgeImage from '#assets/badges/account-age.png';
 import appCommandsImage from '#assets/badges/app-commands.png';
 import automodImage from '#assets/badges/automod.png';
@@ -80,45 +81,41 @@ const CONNECTIONS = [
   { platform: 'Twitter', name: 'neoarz', href: 'https://twitter.com/neoarz', image: twitterImage, memberSince: 'Sep 12, 2024' },
 ];
 
+interface Opened {
+  readonly profile: Profile;
+  readonly tab?: string;
+  readonly note?: boolean;
+}
+
+const FRIENDS_TAB = mutualListLabel(FRIENDS.length, 'Friend');
+const SERVERS_TAB = mutualListLabel(SERVERS.length, 'Server');
+
 export default function GuideIntroduction() {
-  const [profile, setProfile] = useState<Profile>(NEO);
+  const [opened, setOpened] = useState<Opened>({ profile: NEO });
   const [isOpen, setIsOpen] = useState(false);
 
-  function open(next: Profile) {
-    setProfile(next);
+  function open(next: Opened) {
+    setOpened(next);
     setIsOpen(true);
+  }
+
+  function openAt(profile: Profile, action: UserProfilePopoutAction) {
+    if (action === 'mutual-friends') open({ profile, tab: FRIENDS_TAB });
+    if (action === 'mutual-servers') open({ profile, tab: SERVERS_TAB });
+    if (action === 'note') open({ profile, note: true });
   }
 
   const neoPopout = (
     <UserProfilePopout
       {...NEO}
       friendship="friend"
+      friendMenu={<FriendMenu />}
       mutualFriends={FRIENDS}
       mutualServers={SERVERS}
       roles={[{ name: 'Host', color: '#e74c3c' }]}
-      onOpenProfile={() => open(NEO)}
-      moreMenu={
-        <ContextMenu>
-          <ContextMenuItem onClick={() => open(NEO)}>View Full Profile</ContextMenuItem>
-          <ContextMenuItem submenu={SERVERS.map(({ name }) => <ContextMenuItem key={name}>{name}</ContextMenuItem>)}>Invite to Server</ContextMenuItem>
-          <ContextMenuSeparator />
-          <ContextMenuItem>Ignore</ContextMenuItem>
-          <ContextMenuItem>Block</ContextMenuItem>
-          <ContextMenuItem variant="danger">Report User Profile</ContextMenuItem>
-          <ContextMenuSeparator />
-          <ContextMenuItem
-            submenu={
-              <>
-                <ContextMenuItem copies={SAMPLE_ID}>Copy User ID</ContextMenuItem>
-                <ContextMenuItem copies={`https://discord.com/users/${SAMPLE_ID}`}>Copy Profile Link</ContextMenuItem>
-                <ContextMenuItem copies="https://github.com/neoarz.png">Copy Avatar Image Link</ContextMenuItem>
-              </>
-            }
-          >
-            Copy User Info
-          </ContextMenuItem>
-        </ContextMenu>
-      }
+      onOpenProfile={() => open({ profile: NEO })}
+      onAction={(action) => openAt(NEO, action)}
+      moreMenu={<NeoMenu onOpenProfile={() => open({ profile: NEO })} />}
     />
   );
   const boredPopout = (
@@ -127,20 +124,10 @@ export default function GuideIntroduction() {
       customStatus={BORED_STATUS}
       mutualServers={SERVERS}
       actions={<Button icon="plus-small" variant="primary" size="sm" fullWidth>Add App</Button>}
-      commands={COMMANDS.map(({ name }) => name)}
-      onOpenProfile={() => open(BORED)}
-      moreMenu={
-        <ContextMenu>
-          <ContextMenuItem onClick={() => open(BORED)}>View Full Profile</ContextMenuItem>
-          <ContextMenuSeparator />
-          <ContextMenuItem>Ignore</ContextMenuItem>
-          <ContextMenuItem>Block</ContextMenuItem>
-          <ContextMenuItem variant="danger">Report App</ContextMenuItem>
-          <ContextMenuSeparator />
-          <ContextMenuItem icon="link" copies="https://bored.rest/invite">Copy Link</ContextMenuItem>
-          <ContextMenuItem icon="id" copies={SAMPLE_ID}>Copy App ID</ContextMenuItem>
-        </ContextMenu>
-      }
+      commands={COMMANDS}
+      onOpenProfile={() => open({ profile: BORED })}
+      onAction={(action) => openAt(BORED, action)}
+      moreMenu={<BoredMenu onOpenProfile={() => open({ profile: BORED })} />}
     />
   );
 
@@ -172,33 +159,83 @@ export default function GuideIntroduction() {
           picker={(add) => <EmojiPicker type="reaction" sections={EMOJI_PICKER_SECTIONS} onSelect={(_, value) => add(value)} />}
         />
       </Message>
-      <ModalLayer open={isOpen} onClose={() => setIsOpen(false)}>
-        {profile === NEO ? <NeoFullProfile onClose={() => setIsOpen(false)} /> : <BoredFullProfile onClose={() => setIsOpen(false)} />}
+      <ModalLayer open={isOpen} onClose={() => setIsOpen(false)} className="p-12 max-[928px]:p-0 [@media(max-height:784px)]:py-0">
+        {opened.profile === NEO ? <NeoFullProfile {...opened} onClose={() => setIsOpen(false)} /> : <BoredFullProfile {...opened} onClose={() => setIsOpen(false)} />}
       </ModalLayer>
     </div>
   );
 }
 
-function NeoFullProfile({ onClose }: { onClose: () => void }) {
+function FriendMenu() {
+  return <ContextMenu><ContextMenuItem>Remove Friend</ContextMenuItem></ContextMenu>;
+}
+
+function NeoMenu({ onOpenProfile }: { onOpenProfile?: () => void }) {
+  return (
+    <ContextMenu>
+      {onOpenProfile && <ContextMenuItem onClick={onOpenProfile}>View Full Profile</ContextMenuItem>}
+      <ContextMenuItem>Share Profile</ContextMenuItem>
+      <ContextMenuItem submenu={SERVERS.map(({ name }) => <ContextMenuItem key={name}>{name}</ContextMenuItem>)}>Invite to Server</ContextMenuItem>
+      <ContextMenuSeparator />
+      <ContextMenuItem>Ignore</ContextMenuItem>
+      <ContextMenuItem>Block</ContextMenuItem>
+      <ContextMenuItem variant="danger">Report User Profile</ContextMenuItem>
+      <ContextMenuSeparator />
+      <ContextMenuItem
+        submenu={
+          <>
+            <ContextMenuItem copies={SAMPLE_ID}>Copy User ID</ContextMenuItem>
+            <ContextMenuItem copies={`https://discord.com/users/${SAMPLE_ID}`}>Copy Profile Link</ContextMenuItem>
+            <ContextMenuItem copies="https://github.com/neoarz.png">Copy Avatar Image Link</ContextMenuItem>
+          </>
+        }
+      >
+        Copy User Info
+      </ContextMenuItem>
+    </ContextMenu>
+  );
+}
+
+function BoredMenu({ onOpenProfile }: { onOpenProfile?: () => void }) {
+  return (
+    <ContextMenu>
+      {onOpenProfile && <ContextMenuItem onClick={onOpenProfile}>View Full Profile</ContextMenuItem>}
+      <ContextMenuItem>Share Profile</ContextMenuItem>
+      <ContextMenuSeparator />
+      <ContextMenuItem>Ignore</ContextMenuItem>
+      <ContextMenuItem>Block</ContextMenuItem>
+      <ContextMenuItem variant="danger">Report App</ContextMenuItem>
+      <ContextMenuSeparator />
+      <ContextMenuItem icon="link" copies="https://bored.rest/invite">Copy Link</ContextMenuItem>
+      <ContextMenuItem icon="id" copies={SAMPLE_ID}>Copy App ID</ContextMenuItem>
+    </ContextMenu>
+  );
+}
+
+interface OpenedProfileProps extends Pick<Opened, 'tab' | 'note'> {
+  onClose: () => void;
+}
+
+function NeoFullProfile(opened: OpenedProfileProps) {
   return (
     <FullProfile
+      {...opened}
       profile={NEO}
-      onClose={onClose}
       tabs={{
         Activity: (
-          <div className="flex flex-1 flex-col items-center justify-center gap-6">
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-6">
             <MutualListEmpty title="neo doesn't have any activity to share here" className="m-0 py-0">No activity shared yet - drop them a friendly hello to start chatting</MutualListEmpty>
             <Button icon="chat" variant="secondary" size="sm">Message</Button>
           </div>
         ),
-        [mutualListLabel(FRIENDS.length, 'Friend')]: <MutualList>{FRIENDS.map((user) => <MutualListFriend key={user.name} user={user} />)}</MutualList>,
-        [mutualListLabel(SERVERS.length, 'Server')]: <MutualServers />,
+        [FRIENDS_TAB]: <MutualList>{FRIENDS.map((user) => <MutualListFriend key={user.name} user={user} />)}</MutualList>,
+        [SERVERS_TAB]: <MutualServers />,
       }}
     >
       <div className="flex gap-2">
-        <Button icon="chat" variant="primary" size="sm">Message</Button>
-        <Button icon="user-check" label="Friend" variant="secondary" size="sm" />
-        <Button icon="more-horizontal" label="More" variant="secondary" size="sm" />
+        <Button data-discord-autofocus={!opened.note} icon="chat" variant="primary" size="sm">Message</Button>
+        <Popout content={<FriendMenu />}><Button icon="user-check" label="Friend" variant="secondary" size="sm" /></Popout>
+        <Popout content={<NeoMenu />}><Button icon="more-horizontal" label="More" variant="secondary" size="sm" /></Popout>
       </div>
       <UserProfileAbout>{NEO.about}</UserProfileAbout>
       <UserProfileSection title="Member Since" variant="subtle"><UserProfileMemberSince date="Aug 26, 2016" /></UserProfileSection>
@@ -208,12 +245,12 @@ function NeoFullProfile({ onClose }: { onClose: () => void }) {
   );
 }
 
-function BoredFullProfile({ onClose }: { onClose: () => void }) {
+function BoredFullProfile(opened: OpenedProfileProps) {
   return (
     <FullProfile
+      {...opened}
       profile={BORED}
       bubble={<UserProfileStatusBubble interactive={false} {...BORED_STATUS} />}
-      onClose={onClose}
       tabs={{
         Commands: (
           <div className="grid gap-2">
@@ -226,7 +263,7 @@ function BoredFullProfile({ onClose }: { onClose: () => void }) {
           <div className="grid gap-6">
             <UserProfilePermission icon="chat" title="Read Messages">Can access messages in this server and read their contents.</UserProfilePermission>
             <UserProfilePermission icon="group" title="Members">{"Can see who's in the server and their roles, nicknames, and permission changes."}</UserProfilePermission>
-            <p className="text-[12px]/[16px] text-dc-text">All apps can access a set of baseline data. Please visit the <MarkdownInline>[Help Center](https://support.discord.com)</MarkdownInline> to learn more.</p>
+            <p className="text-[12px]/[16px] text-dc-text">All apps can access a set of baseline data. Please visit the <MarkdownInline>[Help Center](https://support.discord.com/hc/articles/7933951485975)</MarkdownInline> to learn more.</p>
           </div>
         ),
       }}
@@ -234,7 +271,7 @@ function BoredFullProfile({ onClose }: { onClose: () => void }) {
       <div className="flex gap-2">
         <Button icon="plus-small" variant="primary" size="sm">Add App</Button>
         <Button icon="chat" label="Message" variant="secondary" size="sm" />
-        <Button icon="more-horizontal" label="More" variant="secondary" size="sm" />
+        <Popout content={<BoredMenu />}><Button icon="more-horizontal" label="More" variant="secondary" size="sm" /></Popout>
       </div>
       <UserProfileAbout>{BORED.about}</UserProfileAbout>
       <UserProfileSection title="Created On" variant="subtle"><UserProfileMemberSince date="Jan 2, 2026" /></UserProfileSection>
@@ -246,29 +283,28 @@ function MutualServers() {
   return <MutualList>{SERVERS.map((server) => <MutualListServerItem key={server.name} server={server} />)}</MutualList>;
 }
 
-interface FullProfileProps {
+interface FullProfileProps extends OpenedProfileProps {
   profile: Profile;
   bubble?: ReactNode;
   tabs: Readonly<Record<string, ReactNode>>;
-  onClose: () => void;
   children: ReactNode;
 }
 
-function FullProfile({ profile: { user, username, status, badges, serverTag, colors }, bubble, tabs, onClose, children }: FullProfileProps) {
+function FullProfile({ profile: { user, username, status, badges, serverTag, colors }, bubble, tabs, tab: firstTab, note, onClose, children }: FullProfileProps) {
   const names = Object.keys(tabs);
-  const [tab, setTab] = useState(names[0]);
+  const [tab, setTab] = useState(firstTab ?? names[0]);
   return (
-    <UserProfile type="modal" colors={colors} aria-label={`${user.name}'s profile`} className="h-[min(800px,100%)] border border-dc-border-normal">
-      <Button icon="x-small" label="Close" variant="secondary" size="sm" className="absolute top-[7px] right-[7px] z-2" onClick={onClose} />
-      <div className="flex min-h-0 flex-1 gap-8 pt-12 pr-8 pl-12 max-md:flex-col max-md:overflow-y-auto max-md:px-4">
+    <UserProfile type="modal" colors={colors} aria-label={`${user.name}'s profile`} className="h-[min(800px,100%)] border border-dc-border-normal max-[928px]:h-full max-[928px]:w-full max-[928px]:rounded-none max-[928px]:border-0 [@media(max-height:784px)]:h-full [@media(max-height:784px)]:rounded-none [@media(max-height:784px)]:border-y-0">
+      <Button icon="x-small" aria-label="Close" variant="secondary" size="sm" className="absolute top-[7px] right-[7px] z-2" onClick={onClose} />
+      <div className="flex min-h-0 flex-1 gap-8 pt-12 pr-8 pl-12 max-[1024px]:pt-8 max-[1024px]:pr-4 max-[1024px]:pl-8 max-md:flex-col max-md:overflow-y-auto max-md:px-4 max-md:pt-12">
         <UserProfilePanel className="max-md:w-full" header={<UserProfileHeader type="modal" user={user} status={status} bubble={bubble} bannerColor={colors?.[0]} themed={Boolean(colors)} />}>
           <UserProfileNames user={user} username={username} serverTag={serverTag} badges={badges} size="lg" />
           {children}
-          <UserProfileSection title="Note (only visible to you)" variant="subtle" className="gap-1"><UserProfileNote /></UserProfileSection>
+          <UserProfileSection title="Note (only visible to you)" variant="subtle" className="gap-1"><UserProfileNote autoFocus={note} /></UserProfileSection>
         </UserProfilePanel>
         <div className="flex min-w-0 flex-1 flex-col pt-5">
-          <TabBar aria-label="Profile" color="brand" className="mr-4" value={tab} onSelect={setTab} tabs={names.map((name) => ({ value: name, label: name }))} />
-          <div className="dc-scrollbar-thin flex min-h-0 flex-1 flex-col overflow-y-auto pt-[18px] pr-2 pb-4 [scrollbar-gutter:stable]">{tab && tabs[tab]}</div>
+          <TabBar aria-label="Profile" className="mr-4" value={tab} onSelect={setTab} tabs={names.map((name) => ({ value: name, label: name }))} />
+          <div className="relative mt-2 min-h-0 flex-1 max-md:min-h-60"><div className="dc-scrollbar-thin dc-scrollbar-fade h-full overflow-y-auto pt-2.5 pr-2 pb-4 [scrollbar-gutter:stable]">{tab && tabs[tab]}</div></div>
         </div>
       </div>
     </UserProfile>

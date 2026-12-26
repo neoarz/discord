@@ -15,7 +15,7 @@ export default function UserProfilePopoutApp() {
         mutualServers={[{ name: 'Game Night', image: '/images/servers/game-night.png' }, { name: 'Book Club', image: '/images/servers/book-club.png' }]}
         actions={<Button icon="plus-small" variant="primary" size="sm" fullWidth>Add App</Button>}
         about={'**Website:** https://bored.rest/\n**Purchase**: https://discord.gg/boredbot\n**Invite:** https://bored.rest/invite\n**Commands:** https://bored.rest/commands'}
-        commands={['repost', 'avatar']}
+        commands={[{ name: 'repost', description: 'Share a public post, photo or video in this chat' }, { name: 'avatar', description: "Get a user's avatar or server avatar" }]}
         moreMenu={
           <ContextMenu>
             <ContextMenuItem>View Full Profile</ContextMenuItem>
