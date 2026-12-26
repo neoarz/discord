@@ -1,6 +1,8 @@
 # Discord
 
-Discord's interface as React components. Made for screenshots and previews that look like the real thing.
+This is a library which creates Discord as reusable React components which can be used to make sites, screenshots or any Discord UI in general. If any component or part of Discord is not here, feel free to make an issue!
+
+See them all in the [docs](https://neoarz.github.io/discord/).
 
 ## Install
 
@@ -30,7 +32,7 @@ bun run dev
 
 `bun run preview` builds the site and serves it as fast as it is online.
 
-Run `bun run check`, `lint`, `typecheck` and `test` before you push.
+Run `bun run check`, `lint` and `typecheck` before you push.
 
 ## License
 
