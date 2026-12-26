@@ -69,8 +69,15 @@ export function Search({ onClose }: { onClose: () => void }) {
     void navigate(entry.path);
   }
 
+  /** Enter can come before the list has loaded. Then it opens the first result, unless the search was closed. */
+  async function openSelected() {
+    if (entries) return open(results[selected]);
+    const [first] = findEntries(await loadSearch(), query);
+    if (layerRef.current) open(first);
+  }
+
   function onKeyDown(event: KeyboardEvent) {
-    if (event.key === 'Enter') open(results[selected]);
+    if (event.key === 'Enter') openSelected().catch(console.error);
     if ((event.key !== 'ArrowDown' && event.key !== 'ArrowUp') || results.length === 0) return;
     event.preventDefault();
     setSelected((selected + (event.key === 'ArrowDown' ? 1 : -1) + results.length) % results.length);

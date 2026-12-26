@@ -18,10 +18,16 @@ export async function loader({ request }: Route.LoaderArgs) {
   return page;
 }
 
+/** On a slow connection the text is shown first. */
+const MOST_WAIT_MS = 500;
+
 /** Opens the page once its examples are there too, so that nothing appears late. */
 export async function clientLoader({ request, serverLoader }: Route.ClientLoaderArgs) {
-  const [page] = await Promise.all([serverLoader(), loadExamples(examplesOfPath(new URL(request.url).pathname))]);
-  await loadExamples([...page.intro, ...page.sections.flatMap(({ blocks }) => blocks)].flatMap((block) => (block.type === 'example' ? [block.name] : [])));
+  const wait = new Promise((resolve) => setTimeout(resolve, MOST_WAIT_MS));
+  const early = loadExamples(examplesOfPath(new URL(request.url).pathname));
+  const page = await serverLoader();
+  const names = [...page.intro, ...page.sections.flatMap(({ blocks }) => blocks)].flatMap((block) => (block.type === 'example' ? [block.name] : []));
+  await Promise.race([Promise.all([early, loadExamples(names)]), wait]);
   return page;
 }
 
