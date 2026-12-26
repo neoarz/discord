@@ -1,6 +1,8 @@
 # Discord
 
-Discord's interface as React components. Made for screenshots and previews that look like the real thing. See them all in the [docs](https://neoarz.github.io/discord/).
+This is a library which creates Discord as reusable React components which can be used to make sites, screenshots or any Discord UI in general. If any component or part of Discord is not here, feel free to make an issue!
+
+See them all in the [docs](https://neoarz.github.io/discord/).
 
 ## Install
 
