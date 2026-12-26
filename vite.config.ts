@@ -8,6 +8,8 @@ import { capture, parseTheme } from './scripts/capture';
 
 const SHOT_SCALE = 2;
 
+const base = process.env.BASE_PATH ?? '/';
+
 /** Serves `/__shoot/<component>/<example>?theme=` as a PNG in development. */
 function shootPlugin(): Plugin {
   return {
@@ -46,8 +48,21 @@ function coloredCodePlugin(): Plugin {
   };
 }
 
+/** The site is below `/discord/` on GitHub Pages, so its pictures and fonts are too. The code that is shown keeps the short address. */
+function publicPathPlugin(): Plugin {
+  return {
+    name: 'discord-public-path',
+    enforce: 'pre',
+    transform(source, id) {
+      if (base === '/' || !/\/(app|components)\/.*\.tsx?$/.test(id) || id.includes('/node_modules/')) return null;
+      return { code: source.replaceAll(/(?<=["'`(|])\/(?=(?:avatars|fonts|images)\/)/g, base), map: null };
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [coloredCodePlugin(), shootPlugin(), tailwindcss(), reactRouter(), tsconfigPaths()],
+  base,
+  plugins: [coloredCodePlugin(), publicPathPlugin(), shootPlugin(), tailwindcss(), reactRouter(), tsconfigPaths()],
   // Found only once a page loads, which would reload that page.
   // The highlighter finds its files next to itself, which Vite's bundling of dependencies breaks.
   optimizeDeps: { include: ['class-variance-authority', 'clsx', 'tailwind-merge'], exclude: ['@discord/arborium-rt-wasm'] },

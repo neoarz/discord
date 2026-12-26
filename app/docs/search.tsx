@@ -7,7 +7,7 @@ import { LineIcon } from './icons';
 let entries: Promise<readonly SearchEntry[]> | undefined;
 
 export function loadSearch(): Promise<readonly SearchEntry[]> {
-  entries ??= fetch('/search.json').then((response): Promise<readonly SearchEntry[]> => {
+  entries ??= fetch(`${import.meta.env.BASE_URL}search.json`).then((response): Promise<readonly SearchEntry[]> => {
     if (!response.ok) throw new Error(`The search did not load: ${response.status}`);
     return response.json();
   });

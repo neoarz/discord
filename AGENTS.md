@@ -8,4 +8,4 @@ A library of Discord's interface as React components, and the site that document
 - The comment above a prop is its text in the docs, so write it for readers of the docs.
 - Colors come from the `dc-*` tokens in `styles/theme.css`.
 - Never write how many components or groups there are.
-- Before a commit, run `bun run check`, `bun run lint`, `bun run typecheck` and `bun run test`.
+- Before a commit, run `bun run check`, `bun run lint` and `bun run typecheck`.

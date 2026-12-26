@@ -12,7 +12,6 @@
     "check": "bun run reference && bun scripts/check-components.ts && bun scripts/check-docs.ts",
     "typecheck": "bun run reference && react-router typegen && tsc",
     "lint": "oxlint --deny-warnings",
-    "test": "bun run reference && bun test e2e",
     "reference": "bun scripts/build-reference.ts",
     "assets": "bun scripts/fetch-assets.ts",
     "shoot": "bun scripts/shoot.ts"

@@ -41,6 +41,6 @@ export async function loadExamples(names: readonly string[]): Promise<void> {
 }
 
 export const examplesOfPath = (path: string): readonly string[] => {
-  const component = /^\/components\/([^/]+)/.exec(path)?.[1];
+  const component = /\/components\/([^/]+)/.exec(path)?.[1];
   return component ? exampleNames.filter((name) => name.startsWith(`${component}/`)) : [];
 };

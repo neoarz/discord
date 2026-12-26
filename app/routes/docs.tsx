@@ -13,7 +13,10 @@ import type { Route } from './+types/docs';
 
 /** Runs while the site is built. The page then holds only its own text. */
 export async function loader({ request }: Route.LoaderArgs) {
-  const page = await readPage(new URL(request.url).pathname.replace(/\.data$/, ''));
+  const { pathname } = new URL(request.url);
+  // The site can be in a folder, such as `/discord/` on GitHub Pages.
+  const path = `/${`${pathname}/`.slice(import.meta.env.BASE_URL.length)}`.replace(/\/$/, '') || '/';
+  const page = await readPage(path.replace(/\.data$/, '').replace(/^\/_root$/, '/'));
   if (!page) throw data(null, 404);
   return page;
 }
