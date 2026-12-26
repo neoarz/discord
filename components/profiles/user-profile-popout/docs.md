@@ -32,6 +32,14 @@ A `nameStyle` on the `user` takes the effects of a [Display Name](/components/di
 
 With `hidden`, a question stands in the place of the profile. A click on Yes, show profile draws the profile and calls `onShow`. For someone you ignored there is also Don't show this again, which calls `onDontShowAgain` too.
 
+## More Menu
+
+Give a [Context Menu](/components/context-menu) to `moreMenu`, and the three dots on the banner open it.
+
+```tsx
+moreMenu={<ContextMenu><ContextMenuItem>Block</ContextMenuItem></ContextMenu>}
+```
+
 ## Clicks
 
 `onOpenProfile` is called by the picture, the names and View Full Bio, which open the full profile in Discord. `onSend`, `onCommand` and `onRemoveRole` get what was sent or clicked. All other buttons call `onAction` with their name:
@@ -39,7 +47,7 @@ With `hidden`, a question stands in the place of the profile. A click on Yes, sh
 | Action | Button |
 |---|---|
 | `friend` | The friend button |
-| `more` | The three dots |
+| `more` | The three dots, which also open `moreMenu` |
 | `mod-view` | Open in Mod View |
 | `note` | The note beside the name |
 | `badge` | A badge |

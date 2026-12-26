@@ -1,4 +1,5 @@
 import { Button } from '#components/button';
+import { ContextMenu, ContextMenuItem, ContextMenuSeparator } from '#components/context-menu';
 import { UserProfilePopout } from '#components/user-profile-popout';
 import appCommandsImage from '#assets/badges/app-commands.png';
 
@@ -14,6 +15,18 @@ export default function UserProfilePopoutApp() {
         actions={<Button icon="plus-small" variant="primary" size="sm" fullWidth>Add App</Button>}
         about={'**Website:** https://bored.rest/\n**Purchase**: https://discord.gg/boredbot\n**Invite:** https://bored.rest/invite\n**Commands:** https://bored.rest/commands'}
         commands={['repost', 'avatar']}
+        moreMenu={
+          <ContextMenu>
+            <ContextMenuItem>View Full Profile</ContextMenuItem>
+            <ContextMenuSeparator />
+            <ContextMenuItem>Ignore</ContextMenuItem>
+            <ContextMenuItem>Block</ContextMenuItem>
+            <ContextMenuItem variant="danger">Report App</ContextMenuItem>
+            <ContextMenuSeparator />
+            <ContextMenuItem icon="link">Copy Link</ContextMenuItem>
+            <ContextMenuItem icon="id">Copy App ID</ContextMenuItem>
+          </ContextMenu>
+        }
       />
     </div>
   );

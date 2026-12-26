@@ -1,5 +1,6 @@
 import { ActionRow } from '#components/action-row';
 import { Button } from '#components/button';
+import { ContextMenu, ContextMenuItem, ContextMenuSeparator } from '#components/context-menu';
 import { Embed } from '#components/embed';
 import { EMOJI_PICKER_SECTIONS, EmojiPicker } from '#components/emoji-picker';
 import { Message } from '#components/message';
@@ -20,6 +21,18 @@ const neoProfile = (
     badges={[{ label: 'Subscriber since 3/6/26', image: nitroGoldImage }]}
     about="climb the mountain not so the world can see you, but so you can see the world"
     roles={[{ name: 'Host', color: '#e74c3c' }]}
+    moreMenu={
+      <ContextMenu>
+        <ContextMenuItem>View Full Profile</ContextMenuItem>
+        <ContextMenuItem submenu={<><ContextMenuItem>Game Night</ContextMenuItem><ContextMenuItem>Book Club</ContextMenuItem></>}>Invite to Server</ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem>Ignore</ContextMenuItem>
+        <ContextMenuItem>Block</ContextMenuItem>
+        <ContextMenuItem variant="danger">Report User Profile</ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem submenu={<><ContextMenuItem>Copy User ID</ContextMenuItem><ContextMenuItem>Copy Profile Link</ContextMenuItem><ContextMenuItem>Copy Avatar Image Link</ContextMenuItem></>}>Copy User Info</ContextMenuItem>
+      </ContextMenu>
+    }
   />
 );
 const boredProfile = (
@@ -30,6 +43,18 @@ const boredProfile = (
     badges={[{ label: 'Supports Commands', image: appCommandsImage }]}
     actions={<Button icon="plus-small" variant="primary" size="sm" fullWidth>Add App</Button>}
     commands={['repost', 'avatar']}
+    moreMenu={
+      <ContextMenu>
+        <ContextMenuItem>View Full Profile</ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem>Ignore</ContextMenuItem>
+        <ContextMenuItem>Block</ContextMenuItem>
+        <ContextMenuItem variant="danger">Report App</ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem icon="link">Copy Link</ContextMenuItem>
+        <ContextMenuItem icon="id">Copy App ID</ContextMenuItem>
+      </ContextMenu>
+    }
   />
 );
 

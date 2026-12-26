@@ -41,7 +41,7 @@ export interface UserProfilePopoutProps extends Omit<UserProfileDetails, 'onActi
 }
 
 export function UserProfilePopout({
-  user, username, status = 'online', pronouns, serverTag, colors, banner, bannerColor, badges = [], customStatus, about, activity, roles = [], mutualFriends, mutualServers, mutualServerCount, friendship, requestNote, onAccept, onIgnore, privateProfile, note, effect, editable, editableRoles, hidden, onShow, onDontShowAgain, moderator, actions, commands = [], onCommand, children, onOpenProfile, onAction, onRemoveRole, onSend, className,
+  user, username, status = 'online', pronouns, serverTag, colors, banner, bannerColor, badges = [], customStatus, about, activity, roles = [], mutualFriends, mutualServers, mutualServerCount, friendship, requestNote, onAccept, onIgnore, privateProfile, note, effect, editable, editableRoles, hidden, onShow, onDontShowAgain, moderator, actions, commands = [], onCommand, children, onOpenProfile, moreMenu, onAction, onRemoveRole, onSend, className,
 }: UserProfilePopoutProps) {
   const [shownUsername, setShownUsername] = useState<string>();
 
@@ -68,7 +68,7 @@ export function UserProfilePopout({
           <>
             {moderator && <UserProfileActionButton icon="moderation" label="Open in Mod View" onClick={() => onAction?.('mod-view')} />}
             {friendship && <UserProfileActionButton {...USER_PROFILE_FRIEND_BUTTONS[friendship]} onClick={() => onAction?.('friend')} />}
-            <UserProfileActionButton icon="more-horizontal" label="More" onClick={() => onAction?.('more')} />
+            <UserProfileActionButton icon="more-horizontal" label="More" menu={moreMenu} onClick={() => onAction?.('more')} />
           </>
         }
         onAvatarClick={onOpenProfile}

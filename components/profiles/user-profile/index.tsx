@@ -59,6 +59,8 @@ export interface UserProfileDetails extends Pick<UserProfileNamesProps, 'pronoun
   friendship?: keyof typeof USER_PROFILE_FRIEND_BUTTONS;
   /** The message with a friend request, hidden until you click View Request. Needs `friendship` to be `received`. */
   requestNote?: string;
+  /** A ContextMenu that the button More on the banner opens. */
+  moreMenu?: ReactNode;
   /** Called by the buttons without a field of their own, with the name of what was clicked. */
   onAction?: (action: UserProfileDetailsAction) => void;
   /** Called with the name of the command you click, without the slash. */

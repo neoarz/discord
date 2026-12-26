@@ -6,6 +6,7 @@ import { BadgeList, type BadgeListProps } from '#components/badge-list';
 import { DisplayName } from '#components/display-name';
 import { Emoji } from '#components/emoji';
 import { Icon, type IconName } from '#components/icon';
+import { Popout } from '#components/popout';
 import { ServerTag, type ServerTagDetails } from '#components/server-tag';
 import { Tooltip } from '#components/tooltip';
 
@@ -112,16 +113,19 @@ export interface UserProfileActionButtonProps extends ComponentProps<'button'> {
   icon: IconName;
   /** The tooltip, also read by screen readers. */
   label: string;
+  /** A ContextMenu that opens beside the button when you click it. */
+  menu?: ReactNode;
 }
 
-export function UserProfileActionButton({ icon, label, className, ...props }: UserProfileActionButtonProps) {
-  return (
+export function UserProfileActionButton({ icon, label, menu, className, ...props }: UserProfileActionButtonProps) {
+  const button = (
     <Tooltip label={label}>
       <button type="button" aria-label={label} className={cn('dc-focus-ring flex size-8 cursor-pointer items-center justify-center rounded-full border border-dc-opacity-white-8 bg-dc-control-overlay-secondary-background text-white transition-[background-color] duration-50 ease-in hover:bg-dc-control-overlay-secondary-background-active hover:duration-150 hover:ease-out disabled:opacity-50', className)} {...props}>
         <Icon name={icon} size={16} />
       </button>
     </Tooltip>
   );
+  return menu ? <Popout content={menu}>{button}</Popout> : button;
 }
 
 export interface UserProfileHeaderProps {

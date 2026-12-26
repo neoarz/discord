@@ -24,7 +24,7 @@ export interface UserProfileSidebarProps extends Omit<UserProfileDetails, 'roles
 }
 
 export function UserProfileSidebar({
-  user, username, status = 'online', pronouns, serverTag, colors, banner, bannerColor, badges = [], customStatus, about, activity, memberSince, mutualFriends, mutualServers, mutualServerCount, friendship, requestNote, onAccept, onIgnore, privateProfile, note, effect, hidden, onShow, onDontShowAgain, commands = [], onCommand, children, onOpenProfile, onAction, className,
+  user, username, status = 'online', pronouns, serverTag, colors, banner, bannerColor, badges = [], customStatus, about, activity, memberSince, mutualFriends, mutualServers, mutualServerCount, friendship, requestNote, onAccept, onIgnore, privateProfile, note, effect, hidden, onShow, onDontShowAgain, commands = [], onCommand, children, onOpenProfile, moreMenu, onAction, className,
 }: UserProfileSidebarProps) {
   const [shownUsername, setShownUsername] = useState<string>();
 
@@ -50,7 +50,7 @@ export function UserProfileSidebar({
             actions={
               <>
                 {friendship && <UserProfileActionButton {...USER_PROFILE_FRIEND_BUTTONS[friendship]} onClick={() => onAction?.('friend')} />}
-                <UserProfileActionButton icon="more-horizontal" label="More" onClick={() => onAction?.('more')} />
+                <UserProfileActionButton icon="more-horizontal" label="More" menu={moreMenu} onClick={() => onAction?.('more')} />
               </>
             }
             onAvatarClick={onOpenProfile}
