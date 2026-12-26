@@ -7,7 +7,7 @@ import { Reactions } from '#components/reactions';
 import { SystemMessage, SystemMessageLink } from '#components/system-message';
 import { TypingIndicator } from '#components/typing-indicator';
 
-const NEO = { name: 'neo', avatar: '/avatars/neo.png' };
+const NEO = { name: 'neo', avatar: '/avatars/neo.webp' };
 const SAM = { name: 'sam', avatar: '/avatars/1.png', color: '#3bc487' };
 const ALEX = { name: 'alex', avatar: '/avatars/2.png' };
 

@@ -2,10 +2,10 @@ import { Embed } from '#components/embed';
 import { Message } from '#components/message';
 import { Reactions } from '#components/reactions';
 
-const neo = { name: 'neo', avatar: '/avatars/neo.png' };
+const neo = { name: 'neo', avatar: '/avatars/neo.webp' };
 const sam = { name: 'sam', avatar: '/avatars/1.png', color: '#3bc487' };
 const alex = { name: 'alex', avatar: '/avatars/2.png', color: '#9fc6eb' };
-const bored = { name: 'bored', avatar: '/avatars/bored.png', app: 'verified' } as const;
+const bored = { name: 'bored', avatar: '/avatars/bored.webp', app: 'verified' } as const;
 
 export default function MessageCompact() {
   return (

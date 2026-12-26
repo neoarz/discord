@@ -1,7 +1,7 @@
 import { Message } from '#components/message';
 import { MessageAction, MessageActions, MessageActionSeparator } from '#components/message-actions';
 
-const neo = { name: 'neo', avatar: '/avatars/neo.png' };
+const neo = { name: 'neo', avatar: '/avatars/neo.webp' };
 
 export default function MessageActionsHover() {
   return (

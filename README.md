@@ -28,6 +28,8 @@ bun install
 bun run dev
 ```
 
+`bun run preview` builds the site and serves it as fast as it is online.
+
 Run `bun run check`, `lint`, `typecheck` and `test` before you push.
 
 ## License

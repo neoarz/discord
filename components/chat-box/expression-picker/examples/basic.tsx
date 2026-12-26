@@ -5,7 +5,7 @@ import { GifPicker } from '#components/gif-picker';
 import { STICKER_PICKER_PACKS, StickerPicker } from '#components/sticker-picker';
 
 const GIF_CATEGORIES = [
-  { name: 'Favorites', image: '/images/gifs/frog.png', type: 'favorites' },
+  { name: 'Favorites', image: '/images/gifs/frog.webp', type: 'favorites' },
   { name: 'Trending GIFs', image: '/images/gifs/kitten.gif', type: 'trending' },
 ] as const;
 

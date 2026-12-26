@@ -1,7 +1,7 @@
 import { Attachment } from '#components/attachment';
 import { Message } from '#components/message';
 
-const neo = { name: 'neo', avatar: '/avatars/neo.png' };
+const neo = { name: 'neo', avatar: '/avatars/neo.webp' };
 
 export default function AttachmentFile() {
   return (

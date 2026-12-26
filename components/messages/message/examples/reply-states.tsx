@@ -1,8 +1,8 @@
 import { Message, type MessageContext } from '#components/message';
 
-const neo = { name: 'neo', avatar: '/avatars/neo.png' };
+const neo = { name: 'neo', avatar: '/avatars/neo.webp' };
 const sam = { name: 'sam', avatar: '/avatars/1.png', color: '#3bc487' };
-const bored = { name: 'bored', avatar: '/avatars/bored.png', app: 'verified' } as const;
+const bored = { name: 'bored', avatar: '/avatars/bored.webp', app: 'verified' } as const;
 
 const REPLIES: readonly (readonly [string, MessageContext])[] = [
   ['yes, see you there', { type: 'reply', user: sam, text: '**Friday** at `7 PM`, right? <:wave|👋:>', mention: true }],

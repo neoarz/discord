@@ -1,12 +1,12 @@
 import { InviteChannel, InviteStream } from '#components/invite';
 import { Message } from '#components/message';
 
-const server = { serverName: 'Game Night', serverIcon: '/images/servers/game-night.png' };
+const server = { serverName: 'Game Night', serverIcon: '/images/servers/game-night.webp' };
 
 export default function InviteChannels() {
   return (
     <div className="w-[560px] pb-4">
-      <Message user={{ name: 'neo', avatar: '/avatars/neo.png' }} time="8:14 PM">
+      <Message user={{ name: 'neo', avatar: '/avatars/neo.webp' }} time="8:14 PM">
         <InviteChannel channelName="Lounge" badge="verified" {...server} />
         <InviteChannel type="stage" channelName="Friday quiz" {...server} />
       </Message>

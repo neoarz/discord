@@ -1,7 +1,7 @@
 import { ChannelList, ChannelListItem } from '#components/channel-list';
 import { UnreadBar } from '#components/unread-bar';
 
-const USERS = [{ name: 'neo', avatar: '/avatars/neo.png' }, { name: 'sam', avatar: '/avatars/1.png' }, { name: 'alex', avatar: '/avatars/2.png' }];
+const USERS = [{ name: 'neo', avatar: '/avatars/neo.webp' }, { name: 'sam', avatar: '/avatars/1.png' }, { name: 'alex', avatar: '/avatars/2.png' }];
 
 export default function UnreadBarBasic() {
   return (

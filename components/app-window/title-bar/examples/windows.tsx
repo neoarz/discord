@@ -13,7 +13,7 @@ export default function TitleBarWindows() {
         <TitleBarButton icon="circle-question" label="Help" />
         <TitleBarButton icon="download" label="Downloading Update" variant="success" className="motion-safe:[&>svg]:animate-[dc-update-arrow_2s_ease-in-out_infinite]" disabled />
       </TitleBar>
-      <TitleBar platform="windows" size="lg" title="Game Night" iconUrl="/images/servers/game-night.png" history={<TitleBarHistory platform="windows" />}>
+      <TitleBar platform="windows" size="lg" title="Game Night" iconUrl="/images/servers/game-night.webp" history={<TitleBarHistory platform="windows" />}>
         <TitleBarButton icon="inbox" label="Inbox" />
         <TitleBarButton icon="circle-question" label="Help" />
       </TitleBar>

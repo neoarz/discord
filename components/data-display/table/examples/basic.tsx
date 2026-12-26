@@ -4,7 +4,7 @@ import { RolePill } from '#components/role-pill';
 import { Table, TableCell, TableHead, TableHeading, TableRow } from '#components/table';
 
 const MEMBERS = [
-  { name: 'neo', username: 'neoarz', avatar: '/avatars/neo.png', since: '2 years ago', role: 'Host', color: '#e67e22' },
+  { name: 'neo', username: 'neoarz', avatar: '/avatars/neo.webp', since: '2 years ago', role: 'Host', color: '#e67e22' },
   { name: 'sam', username: 'sam_i_am', avatar: '/avatars/1.png', since: '8 months ago', role: 'Player', color: '#3498db' },
   { name: 'alex', username: 'alex.b', avatar: '/avatars/2.png', since: '3 days ago', role: 'Player', color: '#3498db' },
 ];

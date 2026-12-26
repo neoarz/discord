@@ -10,14 +10,14 @@ export default function EmojiPopoutBasic() {
         name="capybara"
         value="/images/emoji/capybara.png"
         description="This emoji is from one of your servers. Type its name in the chat bar to use it."
-        server={{ name: 'Game Night', iconUrl: '/images/servers/game-night.png', joined: true }}
+        server={{ name: 'Game Night', iconUrl: '/images/servers/game-night.webp', joined: true }}
       />
       <EmojiPopout
         name="capybara"
         value="/images/emoji/capybara.png"
         description="Want to use this emoji everywhere? Join the server."
         actionLabel="Join Server"
-        server={{ name: 'Game Night', iconUrl: '/images/servers/game-night.png', onlineCount: 1284, badge: 'verified', more: MORE, onOpen: () => undefined }}
+        server={{ name: 'Game Night', iconUrl: '/images/servers/game-night.webp', onlineCount: 1284, badge: 'verified', more: MORE, onOpen: () => undefined }}
       />
     </div>
   );

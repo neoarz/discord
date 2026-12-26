@@ -27,7 +27,7 @@ Options with the same `group` stand under one heading. Keep them next to each ot
 
 ```tsx
 options={[
-  { label: 'neo', avatar: '/avatars/neo.png', group: 'Online' },
+  { label: 'neo', avatar: '/avatars/neo.webp', group: 'Online' },
   { label: 'alex', avatar: '/avatars/2.png', group: 'Offline' },
 ]}
 ```

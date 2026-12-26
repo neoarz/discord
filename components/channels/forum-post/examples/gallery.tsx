@@ -1,10 +1,10 @@
 import { ForumPost } from '#components/forum-post';
 
-const NEO = { name: 'neo', avatar: '/avatars/neo.png' };
+const NEO = { name: 'neo', avatar: '/avatars/neo.webp' };
 const SAM = { name: 'sam', avatar: '/avatars/1.png' };
 const ALEX = { name: 'alex', avatar: '/avatars/2.png' };
 const PAINTING = { name: 'Painting', emoji: '🎨' };
-const IMAGES = ['lagoon.png', 'plaza.png', 'book-cart.jpg', 'city.png', 'candles.webp', 'party.jpg'].map((file) => `/images/media/${file}`);
+const IMAGES = ['lagoon', 'plaza', 'book-cart', 'city', 'candles', 'party'].map((name) => `/images/media/${name}.webp`);
 
 export default function ForumPostGallery() {
   return (

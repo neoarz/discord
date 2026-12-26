@@ -1,13 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { toId } from '~/groups';
-import { neighbors, type Block, type Page, type PageSection } from '~/content';
+import { loadExampleCode } from '~/example-code';
 import { parseInline } from '~/markdown';
-import { Icon } from '#components/icon';
+import type { Block, CodeText, Page, PageLink, PageSection } from '~/page';
 import { cn } from '#utils';
 import { Code } from './code';
 import { CopyPage } from './copy-page';
-import { LineIcon, SolidIcon } from './icons';
+import { DiscordIcon, LineIcon, SolidIcon } from './icons';
 import { Preview } from './preview';
 import type { DocsTheme } from './theme';
 
@@ -62,7 +62,7 @@ function Heading({ section: { title, level } }: { section: PageSection }) {
 
 function BlockView({ block, theme }: { block: Block; theme: DocsTheme }) {
   if (block.type === 'text') return <p className="my-5">{inline(block.text)}</p>;
-  if (block.type === 'code') return <Code language={block.language} load={block.load} />;
+  if (block.type === 'code') return <Code code={block.code} />;
   if (block.type === 'list') return <ul className="my-5 list-disc marker:text-docs-600">{block.items.map((item) => <li key={item} className="my-2 ml-6 pl-1.5">{inline(item)}</li>)}</ul>;
   if (block.type === 'callout') return <Callout variant={block.variant}>{inline(block.text)}</Callout>;
   if (block.type === 'table') return <Table columns={block.columns} rows={block.rows} />;
@@ -70,20 +70,20 @@ function BlockView({ block, theme }: { block: Block; theme: DocsTheme }) {
     return (
       <>
       <div className="relative mt-5 mb-3 rounded-2xl p-2 bg-docs-800/25 max-sm:-mx-4 max-sm:p-1.5">
-        <Preview example={block.example} theme={theme} />
+        <Preview name={block.name} theme={theme} />
         <div className="pointer-events-none absolute inset-0 rounded-2xl border border-white/5" />
       </div>
-      <Accordion title="Example Code" note={`${block.example.component}/${block.example.name}`}><Code language="ts" load={block.example.source} bare /></Accordion>
+      <Accordion title="Example Code" note={block.name}><ExampleCode name={block.name} /></Accordion>
       </>
     );
   }
   if (block.type === 'cards') {
     return (
       <ul className="grid gap-x-4 sm:grid-cols-2">
-        {block.links.map(({ path, title, description, icon }) => (
+        {block.cards.map(({ path, title, description, icon }) => (
           <li key={title} className="flex">
-            <Link to={path} className="group my-2 w-full rounded-2xl border px-6 py-5 border-white/10 bg-docs-background hover:border-docs-primary-light">
-              {icon && <Icon name={icon} className="size-6 text-white" />}
+            <Link prefetch="intent" to={path} className="group my-2 w-full rounded-2xl border px-6 py-5 border-white/10 bg-docs-background hover:border-docs-primary-light">
+              <DiscordIcon paths={icon} className="size-6 text-white" />
               <h3 className="mt-4 text-base leading-6 font-semibold text-white">{title}</h3>
               <p className="mt-1 text-base leading-6 text-docs-400">{description}</p>
             </Link>
@@ -114,6 +114,12 @@ function Table({ columns, rows }: { columns: readonly string[]; rows: readonly (
       </table>
     </div>
   );
+}
+
+function ExampleCode({ name }: { name: string }) {
+  const [code, setCode] = useState<CodeText>();
+  useEffect(() => void loadExampleCode(name).then(setCode), [name]);
+  return code && <Code code={code} bare />;
 }
 
 const CALLOUTS = {
@@ -151,7 +157,7 @@ function inline(source: string): ReactNode {
     if (part.type === 'code') return <code key={index} className="rounded-md px-2 py-0.5 font-docs-mono text-[0.875em] font-medium [overflow-wrap:anywhere] bg-white/5 text-docs-200">{part.text}</code>;
     if (part.type === 'strong') return <strong key={index} className="font-semibold text-docs-50">{part.text}</strong>;
     if (part.type !== 'link') return part.text;
-    if (part.href.startsWith('/')) return <Link key={index} to={part.href} className={LINK}>{part.text}</Link>;
+    if (part.href.startsWith('/')) return <Link key={index} prefetch="intent" to={part.href} className={LINK}>{part.text}</Link>;
     return <a key={index} href={part.href} className={LINK} {...(part.href.startsWith('http') && { target: '_blank', rel: 'noreferrer' })}>{part.text}</a>;
   });
 }
@@ -196,7 +202,7 @@ function TableOfContents({ page }: { page: Page }) {
 }
 
 function Pager({ page }: { page: Page }) {
-  const { previous, next } = neighbors(page);
+  const { previous, next } = page;
   return (
     <nav aria-label="Pagination" className="grid gap-4 lg:grid-cols-2">
       {previous ? <PagerLink page={previous} /> : <span className="max-lg:hidden" />}
@@ -205,10 +211,10 @@ function Pager({ page }: { page: Page }) {
   );
 }
 
-function PagerLink({ page, isNext }: { page: Page; isNext?: boolean }) {
+function PagerLink({ page, isNext }: { page: PageLink; isNext?: boolean }) {
   const chevron = <LineIcon name={isNext ? 'chevron-right' : 'chevron-left'} strokeWidth={2} className="size-2.5 text-docs-600" />;
   return (
-    <Link to={page.path} rel={isNext ? 'next' : 'prev'} className={cn('min-w-0 space-y-1 rounded-xl border px-4 py-3 border-docs-800/70 hover:border-docs-700', isNext && 'text-right')}>
+    <Link prefetch="intent" to={page.path} rel={isNext ? 'next' : 'prev'} className={cn('min-w-0 space-y-1 rounded-xl border px-4 py-3 border-docs-800/70 hover:border-docs-700', isNext && 'text-right')}>
       <span className="block truncate leading-6 font-medium text-docs-200">{page.title}</span>
       <span className={cn('flex items-center gap-x-1 text-sm font-medium text-docs-400', isNext && 'justify-end')}>{!isNext && chevron}{isNext ? 'Next' : 'Previous'}{isNext && chevron}</span>
     </Link>

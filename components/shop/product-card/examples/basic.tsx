@@ -17,19 +17,19 @@ export default function ProductCardBasic() {
   return (
     <div className="w-[568px] shrink-0 py-4 grid grid-cols-2 gap-6 px-6">
       <ProductCard name="Fox Hat" price="$4.99" badge="New">
-        <Avatar src="/avatars/neo.png" size={96} decoration={foxHatImage} />
+        <Avatar src="/avatars/neo.webp" size={96} decoration={foxHatImage} />
       </ProductCard>
       <ProductCard name="Night Bundle" price="$9.99" fullPrice="$12.99" bundle wishlisted>
-        <img className="absolute inset-0 size-full object-cover" src="/images/media/city.png" alt="" />
+        <img className="absolute inset-0 size-full object-cover" src="/images/media/city.webp" alt="" />
       </ProductCard>
       <ProductCard name="Cityscape" orbPrice={1400} insufficientOrbs>
         <img className="h-11 w-full rounded-[8px] object-cover object-right" src={cityscapeImage} alt="" />
       </ProductCard>
       <ProductCard name="Fox Hat" price="$4.99" hovered>
-        <Avatar src="/avatars/neo.png" size={96} decoration={foxHatImage} />
+        <Avatar src="/avatars/neo.webp" size={96} decoration={foxHatImage} />
       </ProductCard>
       <ProductCard name="Night Bundle" price="$9.99" fullPrice="$12.99" bundle hovered>
-        <img className="absolute inset-0 size-full object-cover" src="/images/media/city.png" alt="" />
+        <img className="absolute inset-0 size-full object-cover" src="/images/media/city.webp" alt="" />
       </ProductCard>
       <ProductCard name="Headset" price="$3.99" fullPrice="$4.99" variants={VARIANTS}>
         <Avatar src="/avatars/1.png" size={96} decoration={headsetImage} />

@@ -1,6 +1,6 @@
 import { Message } from '#components/message';
 
-const NEO = { name: 'neo', avatar: '/avatars/neo.png' };
+const NEO = { name: 'neo', avatar: '/avatars/neo.webp' };
 const SAM = { name: 'sam', avatar: '/avatars/1.png', color: '#3bc487' };
 
 export default function SystemMessageMediaMention() {

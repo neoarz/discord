@@ -6,7 +6,7 @@ The preview is the child of the card. Use an [Avatar](/components/avatar) with a
 import foxHat from 'discord/assets/decorations/fox-hat';
 
 <ProductCard name="Fox Hat" price="$4.99" badge="New">
-  <Avatar src="/avatars/neo.png" size={96} decoration={foxHat} />
+  <Avatar src="/avatars/neo.webp" size={96} decoration={foxHat} />
 </ProductCard>
 ```
 

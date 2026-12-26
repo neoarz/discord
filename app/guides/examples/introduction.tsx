@@ -40,7 +40,7 @@ interface Profile {
 /** Stands for the real one, which you copy in Discord. */
 const SAMPLE_ID = '80351110224678912';
 
-const SERVERS = [{ name: 'Game Night', image: '/images/servers/game-night.png' }, { name: 'Book Club', image: '/images/servers/book-club.png' }];
+const SERVERS = [{ name: 'Game Night', image: '/images/servers/game-night.webp' }, { name: 'Book Club', image: '/images/servers/book-club.webp' }];
 
 const FRIENDS: readonly User[] = [{ name: 'Sam', avatar: '/avatars/1.png' }, { name: 'Robin', avatar: '/avatars/3.png' }];
 
@@ -52,7 +52,7 @@ const COMMANDS = [
 const BORED_STATUS = { text: '🔗 bored.rest' };
 
 const NEO: Profile = {
-  user: { name: 'neo', avatar: '/avatars/neo.png' },
+  user: { name: 'neo', avatar: '/avatars/neo.webp' },
   username: 'neoarz',
   status: 'dnd',
   about: 'climb the mountain not so the world can see you, but so you can see the world <:owl|/images/emoji/owl.webp:>',
@@ -67,7 +67,7 @@ const NEO: Profile = {
 };
 
 const BORED: Profile = {
-  user: { name: 'bored', avatar: '/avatars/bored.png', app: 'verified' },
+  user: { name: 'bored', avatar: '/avatars/bored.webp', app: 'verified' },
   username: 'bored#1335',
   status: 'online',
   about: '**Website:** https://bored.rest/\n**Purchase**: https://discord.gg/boredbot\n**Invite:** https://bored.rest/invite\n**Commands:** https://bored.rest/commands',

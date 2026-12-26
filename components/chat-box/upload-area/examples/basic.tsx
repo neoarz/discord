@@ -3,7 +3,7 @@ import { ChatBox } from '#components/chat-box';
 import { Message } from '#components/message';
 import { UploadArea } from '#components/upload-area';
 
-const NEO = { name: 'neo', avatar: '/avatars/neo.png', color: '#e67e22' };
+const NEO = { name: 'neo', avatar: '/avatars/neo.webp', color: '#e67e22' };
 const SAM = { name: 'sam', avatar: '/avatars/1.png' };
 
 export default function UploadAreaBasic() {

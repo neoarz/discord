@@ -8,7 +8,7 @@ export default function UserProfilePopoutOwn() {
   return (
     <div className="w-[332px] py-4 px-4">
       <UserProfilePopout
-        user={{ name: 'neo', avatar: '/avatars/neo.png' }}
+        user={{ name: 'neo', avatar: '/avatars/neo.webp' }}
         username="neoarz"
         serverTag={{ name: 'levi', badge: 'leaf' }}
         colors={['#ffffff', '#5787ca']}

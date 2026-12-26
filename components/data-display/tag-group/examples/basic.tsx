@@ -8,7 +8,7 @@ const GENRES = [
 ];
 
 const MEMBERS = [
-  { label: 'neo', avatar: '/avatars/neo.png' },
+  { label: 'neo', avatar: '/avatars/neo.webp' },
   { label: 'sam', avatar: '/avatars/1.png' },
   { label: 'alex', avatar: '/avatars/2.png' },
 ];

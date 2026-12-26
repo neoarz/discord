@@ -8,11 +8,11 @@ export default function UserProfilePopoutApp() {
   return (
     <div className="w-[332px] py-4 px-4">
       <UserProfilePopout
-        user={{ name: 'bored', avatar: '/avatars/bored.png', app: 'verified' }}
+        user={{ name: 'bored', avatar: '/avatars/bored.webp', app: 'verified' }}
         username="bored#1335"
         customStatus={{ text: '🔗 bored.rest' }}
         badges={[{ label: 'Supports Commands', image: appCommandsImage }, { label: 'Uses AutoMod', image: automodImage }]}
-        mutualServers={[{ name: 'Game Night', image: '/images/servers/game-night.png' }, { name: 'Book Club', image: '/images/servers/book-club.png' }]}
+        mutualServers={[{ name: 'Game Night', image: '/images/servers/game-night.webp' }, { name: 'Book Club', image: '/images/servers/book-club.webp' }]}
         actions={<Button icon="plus-small" variant="primary" size="sm" fullWidth>Add App</Button>}
         about={'**Website:** https://bored.rest/\n**Purchase**: https://discord.gg/boredbot\n**Invite:** https://bored.rest/invite\n**Commands:** https://bored.rest/commands'}
         commands={[{ name: 'repost', description: 'Share a public post, photo or video in this chat' }, { name: 'avatar', description: "Get a user's avatar or server avatar" }]}

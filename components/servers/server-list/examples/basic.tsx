@@ -5,12 +5,12 @@ export default function ServerListBasic() {
     <div className="w-[72px]">
       <ServerList>
         <ServerListButton icon="clyde" label="Direct Messages" />
-        <ServerListItem name="neo" round src="/avatars/neo.png" mentionCount={2} unread />
+        <ServerListItem name="neo" round src="/avatars/neo.webp" mentionCount={2} unread />
         <ServerListSeparator />
-        <ServerListItem name="Game Night" src="/images/servers/game-night.png" selected />
-        <ServerListItem name="Book Club" unread media="voice" activities={{ voice: [{ name: 'neo', avatar: '/avatars/neo.png' }] }} />
-        <ServerListFolder name="School" servers={[{ name: 'Study' }, { name: 'Chess Club', src: '/images/servers/chess-club.png' }, { name: 'Art', src: '/images/servers/art-club.png' }]} mentionCount={12} />
-        <ServerListItem name="Music" src="/images/servers/music.png" mentionCount={1204} unread />
+        <ServerListItem name="Game Night" src="/images/servers/game-night.webp" selected />
+        <ServerListItem name="Book Club" unread media="voice" activities={{ voice: [{ name: 'neo', avatar: '/avatars/neo.webp' }] }} />
+        <ServerListFolder name="School" servers={[{ name: 'Study' }, { name: 'Chess Club', src: '/images/servers/chess-club.webp' }, { name: 'Art', src: '/images/servers/art-club.webp' }]} mentionCount={12} />
+        <ServerListItem name="Music" src="/images/servers/music.webp" mentionCount={1204} unread />
         <ServerListButton icon="circle-plus" label="Add a Server" />
         <ServerListButton icon="compass" label="Discover" />
       </ServerList>

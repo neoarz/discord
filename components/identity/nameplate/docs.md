@@ -9,7 +9,7 @@ import twilight from 'discord/assets/nameplates/twilight';
 
 <div className="relative isolate flex h-[42px] items-center gap-3 rounded-[8px] px-2">
   <Nameplate color="cobalt" image={twilight} />
-  <Avatar src="/avatars/neo.png" />
+  <Avatar src="/avatars/neo.webp" />
   neo
 </div>
 ```

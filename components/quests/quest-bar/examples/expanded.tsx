@@ -3,7 +3,7 @@ import { QuestBar } from '#components/quest-bar';
 const quest = {
   name: 'Fortnite',
   logo: 'FORTNITE',
-  image: '/images/games/fortnite-art.png',
+  image: '/images/games/fortnite-art.webp',
   description: 'Play Fortnite for 15 minutes with your Discord client open to unlock 700 Orbs.',
   availableUntil: '1/8/2027',
 };
@@ -14,7 +14,7 @@ export default function QuestBarExpanded() {
       <QuestBar
         name="Rocket League"
         logo={<span className="text-[11px]">ROCKET LEAGUE</span>}
-        image="/images/games/rocket-league-art.png"
+        image="/images/games/rocket-league-art.webp"
         description="Play Rocket League for 15 minutes with your Discord client open to unlock 700 Orbs."
         bonus={1.2}
         nitro

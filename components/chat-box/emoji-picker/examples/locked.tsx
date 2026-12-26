@@ -10,7 +10,7 @@ const SERVERS = ['Music', 'Art Club', 'Book Club', 'Chess Club', 'Game Night', '
 
 const SECTIONS: readonly EmojiPickerSection[] = [
   { name: 'Frequently Used', icon: 'clock', emoji: [{ value: '😂', name: 'joy' }, { value: '🎉', name: 'tada' }] },
-  ...SERVERS.map((name) => ({ name, server: { name, iconUrl: `/images/servers/${name.toLowerCase().replace(' ', '-')}.png` }, locked: true, emoji: EMOJI })),
+  ...SERVERS.map((name) => ({ name, server: { name, iconUrl: `/images/servers/${name.toLowerCase().replace(' ', '-')}.webp` }, locked: true, emoji: EMOJI })),
   ...EMOJI_PICKER_SECTIONS,
 ];
 

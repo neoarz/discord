@@ -1,7 +1,7 @@
 import { Message } from '#components/message';
 import { SystemMessageVoiceInviteCard } from '#components/system-message';
 
-const neo = { name: 'neo', avatar: '/avatars/neo.png' };
+const neo = { name: 'neo', avatar: '/avatars/neo.webp' };
 const sam = { name: 'sam', avatar: '/avatars/1.png', color: '#3bc487' };
 const alex = { name: 'alex', avatar: '/avatars/2.png' };
 

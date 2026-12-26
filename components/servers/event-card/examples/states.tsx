@@ -1,6 +1,6 @@
 import { EventCard } from '#components/event-card';
 
-const NEO = { name: 'neo', avatar: '/avatars/neo.png' };
+const NEO = { name: 'neo', avatar: '/avatars/neo.webp' };
 const SAM = { name: 'sam', avatar: '/avatars/1.png' };
 const ALEX = { name: 'alex', avatar: '/avatars/2.png' };
 

@@ -3,7 +3,7 @@ import { QuestBar, QuestBarLaunchCheck, QuestBarNotice, QuestBarPlatforms, Quest
 const quest = {
   name: 'Fortnite',
   logo: 'FORTNITE',
-  image: '/images/games/fortnite-art.png',
+  image: '/images/games/fortnite-art.webp',
   description: 'Play Fortnite for 15 minutes to unlock 700 Orbs.',
   availableUntil: '1/8/2027',
   state: 'accepted',

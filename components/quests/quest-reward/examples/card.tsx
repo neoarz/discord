@@ -9,7 +9,7 @@ export default function QuestRewardCard() {
     <div className="grid w-[696px] grid-cols-3 gap-6">
       <Card {...reward} reward="700 Orbs" />
       <Card {...reward} reward="700 Orbs" hovered />
-      <Card {...reward} reward="Fox Hat" image="/images/games/fortnite-art.png" avatar={<Avatar src="/avatars/neo.png" size={80} decoration={foxHatImage} />} />
+      <Card {...reward} reward="Fox Hat" image="/images/games/fortnite-art.webp" avatar={<Avatar src="/avatars/neo.webp" size={80} decoration={foxHatImage} />} />
     </div>
   );
 }

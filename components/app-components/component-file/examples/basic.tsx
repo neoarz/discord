@@ -3,7 +3,7 @@ import { Container } from '#components/container';
 import { Message } from '#components/message';
 import { TextDisplay } from '#components/text-display';
 
-const bored = { name: 'bored', avatar: '/avatars/bored.png', app: 'verified' } as const;
+const bored = { name: 'bored', avatar: '/avatars/bored.webp', app: 'verified' } as const;
 
 export default function ComponentFileBasic() {
   return (

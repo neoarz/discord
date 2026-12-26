@@ -9,7 +9,7 @@ export default function TagBasic() {
       {SIZES.map((size) => (
         <div key={size} className="flex flex-wrap items-center gap-2">
           <Tag size={size}>Game Night</Tag>
-          <Tag size={size} avatar="/avatars/neo.png">neo</Tag>
+          <Tag size={size} avatar="/avatars/neo.webp">neo</Tag>
           <Tag size={size} color="#3498db">Players</Tag>
           <Tag size={size} icon="game-controller" onRemove={ignore}>Games</Tag>
           <Tag size={size} selected onClick={ignore}>Selected</Tag>

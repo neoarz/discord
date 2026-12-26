@@ -1,6 +1,6 @@
 import { EventCard } from '#components/event-card';
 
-const NEO = { name: 'neo', avatar: '/avatars/neo.png' };
+const NEO = { name: 'neo', avatar: '/avatars/neo.webp' };
 
 export default function EventCardBasic() {
   return (

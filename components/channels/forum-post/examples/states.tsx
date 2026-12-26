@@ -1,6 +1,6 @@
 import { ForumPost } from '#components/forum-post';
 
-const NEO = { name: 'neo', avatar: '/avatars/neo.png' };
+const NEO = { name: 'neo', avatar: '/avatars/neo.webp' };
 const SAM = { name: 'sam', avatar: '/avatars/1.png' };
 const TAGS = [{ name: 'Strategy', emoji: '🧩' }, { name: 'Question' }, { name: 'Party games', emoji: '🎉' }, { name: 'Solo' }, { name: 'Two players' }];
 

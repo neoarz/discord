@@ -1,7 +1,7 @@
 import { AppSelectSearch } from '#components/app-select';
 import { Message } from '#components/message';
 
-const bored = { name: 'bored', avatar: '/avatars/bored.png', app: 'verified' } as const;
+const bored = { name: 'bored', avatar: '/avatars/bored.webp', app: 'verified' } as const;
 
 const CHANNELS = [
   { label: 'game-night', channelType: 'text' },

@@ -1,7 +1,7 @@
 import { Message } from '#components/message';
 
-const neo = { name: 'neo', avatar: '/avatars/neo.png' };
-const bored = { name: 'bored', avatar: '/avatars/bored.png', app: 'verified' } as const;
+const neo = { name: 'neo', avatar: '/avatars/neo.webp' };
+const bored = { name: 'bored', avatar: '/avatars/bored.webp', app: 'verified' } as const;
 
 export default function MessageReply() {
   return (

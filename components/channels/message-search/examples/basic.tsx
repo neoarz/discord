@@ -15,7 +15,7 @@ export default function MessageSearchBasic() {
             <MessageSearchItem icon="filters-horizontal" label="More filters" subtext="dates, author type, and more" />
           </MessageSearchGroup>
           <MessageSearchGroup label="History" onClear={clear}>
-            <MessageSearchItem icon="magnifying-glass" filter={{ name: 'from', answer: 'neo', avatar: '/avatars/neo.png' }} label="snacks" />
+            <MessageSearchItem icon="magnifying-glass" filter={{ name: 'from', answer: 'neo', avatar: '/avatars/neo.webp' }} label="snacks" />
             <MessageSearchItem icon="magnifying-glass" filter={{ name: 'in', answer: 'general', icon: 'text' }} label="friday" />
           </MessageSearchGroup>
         </MessageSearchPopout>

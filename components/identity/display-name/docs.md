@@ -41,7 +41,7 @@ Put the style in the `nameStyle` of a user, and every place that writes the name
 ```tsx
 const neo = {
   name: 'neo',
-  avatar: '/avatars/neo.png',
+  avatar: '/avatars/neo.webp',
   nameStyle: { font: 'sakura', effect: 'gradient', colors: ['#ff4cd2', '#5865f2'] },
 };
 ```

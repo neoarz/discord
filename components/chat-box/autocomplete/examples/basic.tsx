@@ -6,7 +6,7 @@ export default function AutocompleteBasic() {
     <div className="w-[640px] py-4">
       <Autocomplete className="mx-2 mb-2" label="Members">
         <AutocompleteTitle>Members</AutocompleteTitle>
-        <AutocompleteOption avatar="/avatars/neo.png" status="online" description="neo" selected>neo</AutocompleteOption>
+        <AutocompleteOption avatar="/avatars/neo.webp" status="online" description="neo" selected>neo</AutocompleteOption>
         <AutocompleteOption avatar="/avatars/1.png" status="idle" description="sam_plays">sam</AutocompleteOption>
         <AutocompleteOption avatar="/avatars/2.png" status="offline" description="alex">alex</AutocompleteOption>
         <AutocompleteDivider />

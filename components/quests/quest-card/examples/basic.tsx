@@ -6,7 +6,7 @@ const quest = {
   promoter: 'Epic Games',
   description: 'Play Fortnite for 15 minutes with your Discord client open to unlock 700 Orbs.',
   endsAt: '1/8',
-  image: '/images/games/fortnite-art.png',
+  image: '/images/games/fortnite-art.webp',
   logo: 'FORTNITE',
 };
 

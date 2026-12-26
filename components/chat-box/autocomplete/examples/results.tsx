@@ -1,7 +1,7 @@
 import { Autocomplete, AutocompleteCommandBrowser, AutocompleteGif, AutocompleteGifs, AutocompleteMessage, AutocompleteNitroOffer, AutocompleteOption, AutocompleteTitle } from '#components/autocomplete';
 
 const GROUPS = [
-  { user: { name: 'bored', avatar: '/avatars/bored.png' }, commands: [{ name: 'remind', description: 'Reminds someone later' }], loading: true },
+  { user: { name: 'bored', avatar: '/avatars/bored.webp' }, commands: [{ name: 'remind', description: 'Reminds someone later' }], loading: true },
   { user: { name: 'Card Dealer', avatar: '/avatars/5.png' }, commands: [] },
 ];
 const EMOJI = ['/images/emoji/duck.png', '/images/emoji/donut.png', '/images/emoji/snail.png'];
@@ -12,9 +12,9 @@ export default function AutocompleteResults() {
       <Autocomplete label="GIFs">
         <AutocompleteTitle query="join">/gif content</AutocompleteTitle>
         <AutocompleteGifs>
-          <AutocompleteGif src="/images/gifs/join-vc.png" alt="Join the voice channel" selected />
-          <AutocompleteGif src="/images/gifs/join-us.png" alt="Join us" />
-          <AutocompleteGif src="/images/gifs/frog.png" alt="A frog" />
+          <AutocompleteGif src="/images/gifs/join-vc.webp" alt="Join the voice channel" selected />
+          <AutocompleteGif src="/images/gifs/join-us.webp" alt="Join us" />
+          <AutocompleteGif src="/images/gifs/frog.webp" alt="A frog" />
           <AutocompleteGif src="/images/gifs/kitten.gif" alt="A kitten" />
         </AutocompleteGifs>
       </Autocomplete>

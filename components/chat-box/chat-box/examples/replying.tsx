@@ -1,6 +1,6 @@
 import { ChatBox, ChatBoxBar, ChatBoxReplyBar } from '#components/chat-box';
 
-const NEO = { name: 'neo', avatar: '/avatars/neo.png', color: '#e67e22' };
+const NEO = { name: 'neo', avatar: '/avatars/neo.webp', color: '#e67e22' };
 const SAM = { name: 'sam', avatar: '/avatars/1.png' };
 
 export default function ChatBoxReplying() {

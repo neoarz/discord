@@ -1,19 +1,42 @@
 import { useEffect, useState } from 'react';
-import { useLocation } from 'react-router';
-import { findPage, NOT_FOUND } from '~/content';
+import { data, useLocation, type ShouldRevalidateFunctionArgs } from 'react-router';
+import { readPage } from '~/content.server';
 import { Article } from '~/docs/article';
+import { isPage } from '~/docs/links';
 import { Navbar } from '~/docs/navbar';
-import { Search } from '~/docs/search';
+import { loadSearch, Search } from '~/docs/search';
 import { Sidebar } from '~/docs/sidebar';
 import { useDocsTheme } from '~/docs/theme';
+import { NOT_FOUND, type Page } from '~/page';
+import type { Route } from './+types/docs';
 
-export default function Docs() {
+/** Runs while the site is built. The page then holds only its own text. */
+export async function loader({ request }: Route.LoaderArgs) {
+  const page = await readPage(new URL(request.url).pathname.replace(/\.data$/, ''));
+  if (!page) throw data(null, 404);
+  return page;
+}
+
+/** All pages are one route, which would keep the text of the first one. */
+export const shouldRevalidate = ({ currentUrl, nextUrl }: ShouldRevalidateFunctionArgs) => currentUrl.pathname !== nextUrl.pathname;
+
+export default function DocsPage({ loaderData }: Route.ComponentProps) {
+  return <Docs page={loaderData} />;
+}
+
+/** A host answers an unknown address in its own way, so the address itself tells if there is a page. */
+export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  const { pathname } = useLocation();
+  if (!isPage(pathname)) return <Docs page={NOT_FOUND} />;
+  throw error;
+}
+
+function Docs({ page }: { page: Page }) {
   const { pathname, hash } = useLocation();
   const { theme, setTheme } = useDocsTheme();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const page = findPage(pathname) ?? NOT_FOUND;
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -23,6 +46,12 @@ export default function Docs() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    const load = () => void loadSearch().catch(() => {});
+    window.addEventListener('pointermove', load, { once: true });
+    return () => window.removeEventListener('pointermove', load);
   }, []);
 
   // The examples load after the page and push the heading down, so go there again.
@@ -41,7 +70,7 @@ export default function Docs() {
       <Navbar page={page} onSearch={() => setIsSearchOpen(true)} onOpenSidebar={() => setIsSidebarOpen(true)} />
       <div className="relative flex items-start">
         <Sidebar page={page} theme={theme} collapsed={isCollapsed} open={isSidebarOpen} onThemeChange={setTheme} onCollapse={() => setIsCollapsed(!isCollapsed)} onClose={() => setIsSidebarOpen(false)} />
-        <Article page={page} theme={theme} />
+        <Article key={page.path} page={page} theme={theme} />
       </div>
       {isSearchOpen && <Search onClose={() => setIsSearchOpen(false)} />}
     </div>

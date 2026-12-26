@@ -17,7 +17,7 @@ export default function EventCardRepeating() {
         time="Fri Dec 25th · 8:00 PM"
         recurrence="Repeats every Friday"
         location="Game Table"
-        user={{ name: 'neo', avatar: '/avatars/neo.png' }}
+        user={{ name: 'neo', avatar: '/avatars/neo.webp' }}
         interestedCount={12}
         occurrences={OCCURRENCES}
       />

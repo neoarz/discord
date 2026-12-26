@@ -1,7 +1,7 @@
 import { Message } from '#components/message';
 import { TextDisplayUnsupported } from '#components/text-display';
 
-const BORED = { name: 'bored', avatar: '/avatars/bored.png', app: 'verified' } as const;
+const BORED = { name: 'bored', avatar: '/avatars/bored.webp', app: 'verified' } as const;
 
 export default function TextDisplayUnsupportedNote() {
   return (

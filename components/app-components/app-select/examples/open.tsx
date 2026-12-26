@@ -1,7 +1,7 @@
 import { Message } from '#components/message';
 import { AppSelect } from '#components/app-select';
 
-const bored = { name: 'bored', avatar: '/avatars/bored.png', app: 'verified' } as const;
+const bored = { name: 'bored', avatar: '/avatars/bored.webp', app: 'verified' } as const;
 
 const OPTIONS = [
   { label: 'Announcements', description: 'Server news and updates', emoji: '📣' },

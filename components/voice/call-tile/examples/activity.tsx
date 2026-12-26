@@ -1,6 +1,6 @@
 import { CallTileActivity as Activity } from '#components/call-tile';
 
-const neo = { name: 'neo', avatar: '/avatars/neo.png' };
+const neo = { name: 'neo', avatar: '/avatars/neo.webp' };
 const sam = { name: 'sam', avatar: '/avatars/1.png' };
 const alex = { name: 'alex', avatar: '/avatars/2.png' };
 

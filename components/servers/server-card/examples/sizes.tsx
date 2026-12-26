@@ -3,7 +3,7 @@ import { ServerCard, ServerCardJoinHub } from '#components/server-card';
 const server = {
   name: 'Game Night',
   description: 'Board games, party games and long strategy games.',
-  iconUrl: '/images/servers/game-night.png',
+  iconUrl: '/images/servers/game-night.webp',
   image: '/images/media/lounge.webp',
   memberCount: 936,
 };

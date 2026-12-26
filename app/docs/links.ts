@@ -1,27 +1,35 @@
 import { sections } from '~/catalog';
-import { GUIDES, groupOf, PAGES, type Page } from '~/content';
+import type { PageLink } from '~/page';
 import type { SolidIconName } from './icons';
 
 export interface DocsTab {
   readonly title: string;
   readonly icon?: SolidIconName;
-  readonly groups: readonly { readonly title: string; readonly pages: readonly Page[] }[];
+  readonly groups: readonly { readonly title: string; readonly pages: readonly PageLink[] }[];
 }
 
-const pagesOf = (group: string) => PAGES.filter((page) => page.group === group);
+const GUIDES: readonly PageLink[] = [
+  { path: '/', title: 'Introduction' },
+  { path: '/installation', title: 'Installation' },
+  { path: '/building-a-message', title: 'Building a Message' },
+  { path: '/themes', title: 'Themes' },
+  { path: '/screenshots', title: 'Screenshots' },
+  { path: '/components', title: 'All Components' },
+];
 
 export const TABS: readonly DocsTab[] = [
   { title: 'Home', groups: [{ title: 'Getting Started', pages: GUIDES }] },
   ...sections.map(({ title, groups }, index): DocsTab => ({
     title,
     icon: index === 0 ? 'book' : 'list',
-    groups: groups.map((group) => ({ title: group.title, pages: pagesOf(group.title) })),
+    groups: groups.map((group) => ({ title: group.title, pages: group.entries.map((entry) => ({ path: `/components/${entry.name}`, title: entry.title })) })),
   })),
 ];
 
-export function tabOf(page: Page): DocsTab | undefined {
-  const group = groupOf(page.path);
-  return TABS.find(({ groups }) => groups.some(({ title }) => title === (group?.title ?? page.group)));
-}
+export const tabOf = ({ group }: { readonly group: string }): DocsTab | undefined => TABS.find(({ groups }) => groups.some(({ title }) => title === group));
 
 export const firstPath = (tab: DocsTab) => tab.groups[0]?.pages[0]?.path ?? '/';
+
+const PATHS = new Set(TABS.flatMap(({ groups }) => groups.flatMap(({ pages }) => pages.map(({ path }) => path))));
+
+export const isPage = (path: string): boolean => PATHS.has(path.length > 1 ? path.replace(/\/$/, '') : path);

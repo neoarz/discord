@@ -8,7 +8,7 @@ export default function UserProfileSidebarCustomTheme() {
   return (
     <div className="w-[320px]">
       <UserProfileSidebar
-        user={{ name: 'neo', avatar: '/avatars/neo.png', nameStyle: { effect: 'neon', colors: ['#2ee6c0'] } }}
+        user={{ name: 'neo', avatar: '/avatars/neo.webp', nameStyle: { effect: 'neon', colors: ['#2ee6c0'] } }}
         username="neoarz"
         status="dnd"
         colors={['#0f5e57', '#102a43']}

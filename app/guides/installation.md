@@ -36,7 +36,7 @@ export function Example() {
   return (
     <div data-discord-theme="dark">
       <Message
-        user={{ name: 'neo', avatar: '/avatars/neo.png' }}
+        user={{ name: 'neo', avatar: '/avatars/neo.webp' }}
         time="11:31 AM"
         content="hey, how do i get the event pings?"
       />

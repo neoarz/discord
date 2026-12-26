@@ -3,7 +3,7 @@ import { Select } from '#components/select';
 const DURATIONS = [{ label: '1 hour' }, { label: '8 hours' }, { label: '24 hours' }, { label: '3 days', disabled: true }];
 
 const MEMBERS = [
-  { label: 'neo', avatar: '/avatars/neo.png', trailing: 'Owner', group: 'Online' },
+  { label: 'neo', avatar: '/avatars/neo.webp', trailing: 'Owner', group: 'Online' },
   { label: 'sam', avatar: '/avatars/1.png', group: 'Online' },
   { label: 'alex', avatar: '/avatars/2.png', description: 'Runs the game nights', group: 'Offline' },
 ];

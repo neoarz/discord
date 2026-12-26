@@ -1,4 +1,5 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { stickerFile } from '../components/chat-box/sticker-picker/sticker-picker-names';
 import { openLottie } from './draw-lottie';
@@ -205,16 +206,16 @@ const GIFS = {
 };
 
 const MEDIA = {
-  'book-cart.jpg': 'https://discord.com/assets/a0b7aa606b955b8c.jpg',
-  'candles.webp': `${CONTENT}/b67b65e666d1350c52ff2abab5ac4eb205fa6545f63665aef16beeaa0efef060.webp`,
-  'city.png': `${CONTENT}/e321ddf99270fad41d4c5b21de89a82984d8469c892a3f9a924f5996764d33b4.png`,
-  'lagoon.png': `${CONTENT}/cc4247f477caba753bfda3b66dd480a417c59ccd741b3809fedbfc3c8bdd49fd.png`,
-  'living-room.png': 'https://cdn.discordapp.com/banners/169256939211980800/2f3eafc1ae0b88f923326bff5749815b.png?size=1024',
-  'lounge.webp': `${CONTENT}/57484075eadcb2b2e48de8d41457552634a2f8b7f280f903d9322804fbda494c.webp`,
-  'map.png': 'https://discord.com/assets/d4955aabdcb5bdee.png',
-  'party.jpg': 'https://discord.com/assets/74219c6bc2199cf6.jpg',
-  'plaza.png': `${CONTENT}/435961b527cedf836cfdfb34cf7c4c7353b248f93be15c30a9a3b778b7d20c76.png`,
-  'stars.webp': `${CONTENT}/7dde187de68290a9dfe1ff7e2521ade9682c866b64ec57e8c1d3e9278ddd73d6.webp`,
+  'book-cart': 'https://discord.com/assets/a0b7aa606b955b8c.jpg',
+  candles: `${CONTENT}/b67b65e666d1350c52ff2abab5ac4eb205fa6545f63665aef16beeaa0efef060.webp`,
+  city: `${CONTENT}/e321ddf99270fad41d4c5b21de89a82984d8469c892a3f9a924f5996764d33b4.png`,
+  lagoon: `${CONTENT}/cc4247f477caba753bfda3b66dd480a417c59ccd741b3809fedbfc3c8bdd49fd.png`,
+  'living-room': 'https://cdn.discordapp.com/banners/169256939211980800/2f3eafc1ae0b88f923326bff5749815b.png?size=1024',
+  lounge: `${CONTENT}/57484075eadcb2b2e48de8d41457552634a2f8b7f280f903d9322804fbda494c.webp`,
+  map: 'https://discord.com/assets/d4955aabdcb5bdee.png',
+  party: 'https://discord.com/assets/74219c6bc2199cf6.jpg',
+  plaza: `${CONTENT}/435961b527cedf836cfdfb34cf7c4c7353b248f93be15c30a9a3b778b7d20c76.png`,
+  stars: `${CONTENT}/7dde187de68290a9dfe1ff7e2521ade9682c866b64ec57e8c1d3e9278ddd73d6.webp`,
 };
 
 const GAMES = 'https://cdn.discordapp.com/app-icons';
@@ -308,11 +309,11 @@ const FILES: Readonly<Record<string, string>> = {
   'assets/server-card.svg': 'https://discord.com/assets/b00e3f0a7090b61f.svg',
   'assets/server-card-light.svg': 'https://discord.com/assets/90bd7fcad4aab8ed.svg',
   'assets/student-hub.svg': 'https://discord.com/assets/c47298d5d6eac3b2.svg',
-  ...Object.fromEntries(Object.entries(SERVERS).map(([name, url]) => [`public/images/servers/${name}.png`, url])),
+  ...Object.fromEntries(Object.entries(SERVERS).map(([name, url]) => [`public/images/servers/${name}.webp`, url])),
   ...Object.fromEntries(Object.entries(EMOJI).map(([name, hash]) => [`public/images/emoji/${name}.png`, `${CONTENT}/${hash}.png`])),
-  ...Object.fromEntries(Object.entries(GIFS).map(([name, url]) => [`public/images/gifs/${name}.${url.split('.').at(-1)}`, url])),
-  ...Object.fromEntries(Object.entries(MEDIA).map(([file, url]) => [`public/images/media/${file}`, url])),
-  ...Object.fromEntries(Object.entries(GAME_ART).map(([name, url]) => [`public/images/games/${name}.png`, url])),
+  ...Object.fromEntries(Object.entries(GIFS).map(([name, url]) => [`public/images/gifs/${name}.${url.endsWith('.gif') ? 'gif' : 'webp'}`, url])),
+  ...Object.fromEntries(Object.entries(MEDIA).map(([name, url]) => [`public/images/media/${name}.webp`, url])),
+  ...Object.fromEntries(Object.entries(GAME_ART).map(([name, url]) => [`public/images/games/${name}.webp`, url])),
   ...Object.fromEntries(Object.entries(DECORATIONS).map(([name, hash]) => [`assets/decorations/${name}.png`, `https://cdn.discordapp.com/avatar-decoration-presets/${hash}.png?size=240&passthrough=false`])),
   ...Object.fromEntries(NAMEPLATES.map((name) => [`assets/nameplates/${name.replace('_', '-')}.png`, `https://cdn.discordapp.com/assets/collectibles/nameplates/nameplates/${name}/static.png`])),
   ...Object.fromEntries(Object.entries(PROFILE_EFFECTS).map(([name, file]) => [`assets/profile-effects/${name}.png`, `https://cdn.discordapp.com/assets/profile_effects/effects/${file}.png`])),
@@ -403,6 +404,20 @@ async function downloadBytes(url: string): Promise<Buffer> {
   return Buffer.from(await (await download(url)).arrayBuffer());
 }
 
+const PHOTO_WIDTH = 1200;
+
+/** The pictures of the examples are far larger than they are shown. Needs `cwebp`, from `brew install webp`. */
+async function downloadPhoto(url: string): Promise<Buffer> {
+  const folder = await mkdtemp(path.join(tmpdir(), 'discord-photo-'));
+  try {
+    const file = path.join(folder, 'photo');
+    await writeFile(file, await downloadBytes(url));
+    return Buffer.from(await Bun.$`cwebp -quiet -q 86 -m 6 -resize ${PHOTO_WIDTH} 0 -resize_mode down_only ${file} -o -`.arrayBuffer());
+  } finally {
+    await rm(folder, { recursive: true });
+  }
+}
+
 async function inParallel<Item>(items: readonly Item[], run: (item: Item) => Promise<void>): Promise<void> {
   const waiting = [...items];
   await Promise.all(Array.from({ length: 8 }, async () => {
@@ -414,7 +429,7 @@ const lottie = await openLottie();
 await save('assets/gift-box.svg', await lottie.toSvg(await (await download(GIFT_BOX)).json()));
 const [stickerCount] = await Promise.all([
   saveStickers(),
-  inParallel(Object.entries(FILES), async ([file, url]) => save(file, await downloadBytes(url))),
+  inParallel(Object.entries(FILES), async ([file, url]) => save(file, await (file.startsWith('public/images/') && file.endsWith('.webp') ? downloadPhoto(url) : downloadBytes(url)))),
 ]);
 await lottie.close();
 console.log(`Saved ${Object.keys(FILES).length + stickerCount + 1} files`);

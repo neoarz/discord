@@ -18,7 +18,7 @@ export default function UserProfilePopoutCustomTheme() {
         badges={[{ label: 'Subscriber since Mar 3, 2024', image: nitroImage }]}
         friendship="friend"
         effect={springBloomImage}
-        activity={{ label: 'Playing', title: 'Minecraft', details: ['Survival'], image: '/images/games/minecraft.png', elapsed: '1:23:45', stacked: true, children: <Button variant="secondary" size="sm">Ask to Join</Button> }}
+        activity={{ label: 'Playing', title: 'Minecraft', details: ['Survival'], image: '/images/games/minecraft.webp', elapsed: '1:23:45', stacked: true, children: <Button variant="secondary" size="sm">Ask to Join</Button> }}
         roles={[{ name: 'Moderator', color: '#3498db' }, { name: 'Early Bird' }]}
       />
       <UserProfilePopout

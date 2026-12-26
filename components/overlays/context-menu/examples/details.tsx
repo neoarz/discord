@@ -5,7 +5,7 @@ export default function ContextMenuDetails() {
   return (
     <div className="w-[300px] p-6">
       <ContextMenu className="w-[252px]">
-        <ContextMenuItem avatar="/avatars/neo.png">neo</ContextMenuItem>
+        <ContextMenuItem avatar="/avatars/neo.webp">neo</ContextMenuItem>
         <ContextMenuItem emoji="🎮">Game Night</ContextMenuItem>
         <ContextMenuItem status="dnd">Do Not Disturb</ContextMenuItem>
         <ContextMenuItem iconStart="settings" submenu>Voice Settings</ContextMenuItem>

@@ -15,7 +15,7 @@ export default function UploadPreviewCommandOption() {
       <ChatBox
         attachments={
           <UploadPreviewList>
-            <UploadPreview optionName="banner" name="night.png" src="/images/media/city.png" />
+            <UploadPreview optionName="banner" name="night.png" src="/images/media/city.webp" />
           </UploadPreviewList>
         }
       />

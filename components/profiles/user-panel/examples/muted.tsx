@@ -1,7 +1,7 @@
 import { ActivityLine } from '#components/activity-line';
 import { UserPanel, UserPanelButton } from '#components/user-panel';
 
-const neo = { name: 'neo', avatar: '/avatars/neo.png' };
+const neo = { name: 'neo', avatar: '/avatars/neo.webp' };
 
 export default function UserPanelMuted() {
   return (

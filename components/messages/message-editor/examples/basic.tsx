@@ -1,7 +1,7 @@
 import { Message } from '#components/message';
 import { MessageEditor } from '#components/message-editor';
 
-const NEO = { name: 'neo', avatar: '/avatars/neo.png' };
+const NEO = { name: 'neo', avatar: '/avatars/neo.webp' };
 
 export default function MessageEditorBasic() {
   return (

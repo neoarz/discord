@@ -1,6 +1,6 @@
 import { UserPanelButton, UserPanel } from '#components/user-panel';
 
-const neo = { name: 'neo', avatar: '/avatars/neo.png' };
+const neo = { name: 'neo', avatar: '/avatars/neo.webp' };
 
 export default function UserPanelBasic() {
   return (

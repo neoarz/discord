@@ -3,8 +3,8 @@ import { Button } from '#components/button';
 import { Embed } from '#components/embed';
 import { Message } from '#components/message';
 
-const neo = { name: 'neo', avatar: '/avatars/neo.png' };
-const bored = { name: 'bored', avatar: '/avatars/bored.png', app: 'verified' } as const;
+const neo = { name: 'neo', avatar: '/avatars/neo.webp' };
+const bored = { name: 'bored', avatar: '/avatars/bored.webp', app: 'verified' } as const;
 
 export default function GuideButtons() {
   return (

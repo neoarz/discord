@@ -6,6 +6,7 @@
   "packageManager": "bun@1.4.5",
   "scripts": {
     "dev": "bun run reference && react-router dev",
+    "preview": "bun run build && bun scripts/preview.ts",
     "build": "bun run check && react-router build",
     "package": "bun scripts/build-package.ts",
     "check": "bun run reference && bun scripts/check-components.ts && bun scripts/check-docs.ts",

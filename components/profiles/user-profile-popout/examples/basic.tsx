@@ -6,7 +6,7 @@ import gameVarietyImage from '#assets/badges/game-variety.png';
 import nitroGoldImage from '#assets/badges/nitro-gold.png';
 
 const alex = { name: 'alex', avatar: '/avatars/2.png' };
-const neo = { name: 'neo', avatar: '/avatars/neo.png' };
+const neo = { name: 'neo', avatar: '/avatars/neo.webp' };
 const sam = { name: 'sam', avatar: '/avatars/1.png' };
 
 export default function UserProfilePopoutBasic() {

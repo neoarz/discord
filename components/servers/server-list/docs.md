@@ -5,9 +5,9 @@ Place it beside a [Channel List](/components/channel-list). The arrow keys move 
 ```tsx
 <ServerList>
   <ServerListButton icon="clyde" label="Direct Messages" />
-  <ServerListItem name="neo" round src="/avatars/neo.png" mentionCount={2} unread />
+  <ServerListItem name="neo" round src="/avatars/neo.webp" mentionCount={2} unread />
   <ServerListSeparator />
-  <ServerListItem name="Game Night" src="/images/servers/game-night.png" selected />
+  <ServerListItem name="Game Night" src="/images/servers/game-night.webp" selected />
   <ServerListFolder name="School" servers={[{ name: 'Study' }, { name: 'Art' }]} />
   <ServerListButton icon="circle-plus" label="Add a Server" />
 </ServerList>
@@ -29,7 +29,7 @@ Discord collects them in a folder with an hourglass. Set `icon` on the folder, a
 
 ```tsx
 <ServerListFolder name="Pending Applications" icon="hourglass" servers={[]} defaultOpen>
-  <ServerListItem name="Art" src="/images/servers/art-club.png" joinRequest="pending" />
+  <ServerListItem name="Art" src="/images/servers/art-club.webp" joinRequest="pending" />
 </ServerListFolder>
 ```
 

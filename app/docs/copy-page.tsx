@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { toMarkdown, type Page } from '~/content';
+import { toMarkdown, type Page } from '~/page';
 import { cn } from '#utils';
 import { useCopy } from './code';
 import { BrandIcon, LineIcon, type BrandIconName } from './icons';

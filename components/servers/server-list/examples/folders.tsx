@@ -1,9 +1,9 @@
 import { ServerList, ServerListFolder, ServerListItem } from '#components/server-list';
 
 const study = { name: 'Study' };
-const chess = { name: 'Chess Club', src: '/images/servers/chess-club.png' };
-const art = { name: 'Art', src: '/images/servers/art-club.png' };
-const film = { name: 'Film', src: '/images/servers/movie-club.png' };
+const chess = { name: 'Chess Club', src: '/images/servers/chess-club.webp' };
+const art = { name: 'Art', src: '/images/servers/art-club.webp' };
+const film = { name: 'Film', src: '/images/servers/movie-club.webp' };
 
 export default function ServerListFolders() {
   return (

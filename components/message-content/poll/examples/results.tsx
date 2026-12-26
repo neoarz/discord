@@ -1,7 +1,7 @@
 import { Message } from '#components/message';
 import { Poll } from '#components/poll';
 
-const neo = { name: 'neo', avatar: '/avatars/neo.png' };
+const neo = { name: 'neo', avatar: '/avatars/neo.webp' };
 
 export default function PollResults() {
   return (

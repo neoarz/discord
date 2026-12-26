@@ -1,6 +1,6 @@
 import { ServerWidget, ServerWidgetChannel, ServerWidgetItem, ServerWidgetMembers } from '#components/server-widget';
 
-const neo = { name: 'neo', avatar: '/avatars/neo.png' };
+const neo = { name: 'neo', avatar: '/avatars/neo.webp' };
 const kim = { name: 'kim', avatar: '/avatars/5.png' };
 
 export default function ServerWidgetBasic() {

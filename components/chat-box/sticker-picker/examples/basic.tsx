@@ -6,8 +6,8 @@ import waveImage from '#assets/stickers/wumpus-beyond/wave.png';
 
 const SECTIONS: readonly StickerPickerSection[] = [
   { name: 'Frequently Used', icon: 'clock', stickers: [{ name: 'Wave', src: waveImage }, { name: 'Sup', src: supImage }, { name: 'Hello', src: helloImage }] },
-  { name: 'Game Night', server: { name: 'Game Night', iconUrl: '/images/servers/game-night.png' }, canAdd: true, stickers: [{ name: 'Capybara', src: '/images/emoji/capybara.png' }, { name: 'Cool Duck', src: '/images/emoji/duck.png' }] },
-  { name: 'Art Club', server: { name: 'Art Club', iconUrl: '/images/servers/art-club.png' }, locked: true, stickers: [{ name: 'Snail', src: '/images/emoji/snail.png' }, { name: 'Donut', src: '/images/emoji/donut.png' }] },
+  { name: 'Game Night', server: { name: 'Game Night', iconUrl: '/images/servers/game-night.webp' }, canAdd: true, stickers: [{ name: 'Capybara', src: '/images/emoji/capybara.png' }, { name: 'Cool Duck', src: '/images/emoji/duck.png' }] },
+  { name: 'Art Club', server: { name: 'Art Club', iconUrl: '/images/servers/art-club.webp' }, locked: true, stickers: [{ name: 'Snail', src: '/images/emoji/snail.png' }, { name: 'Donut', src: '/images/emoji/donut.png' }] },
   ...STICKER_PICKER_PACKS,
 ];
 

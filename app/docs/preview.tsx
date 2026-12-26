@@ -1,12 +1,11 @@
 import { useLayoutEffect, useRef } from 'react';
 import { ExampleView } from '~/example-view';
-import type { Example } from '~/examples';
 import type { DocsTheme } from './theme';
 
 const NARROWEST = 480;
 
 /** Examples wrap to the width of the page, but not to less than `NARROWEST`. One that still does not fit is drawn smaller. */
-export function Preview({ example, theme }: { example: Example; theme: DocsTheme }) {
+export function Preview({ name, theme }: { name: string; theme: DocsTheme }) {
   const contentRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -41,7 +40,7 @@ export function Preview({ example, theme }: { example: Example; theme: DocsTheme
 
   return (
     <div data-docs-preview="" data-discord-theme={theme} className="overflow-x-clip rounded-xl bg-dc-background-base-lower p-2 sm:p-6 font-dc leading-normal text-dc-text subpixel-antialiased">
-      <div ref={contentRef} className="flex origin-top-left justify-center-safe"><ExampleView example={example} /></div>
+      <div ref={contentRef} className="flex origin-top-left justify-center-safe"><ExampleView name={name} /></div>
     </div>
   );
 }

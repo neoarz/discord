@@ -8,7 +8,7 @@ export default function UploadPreviewBasic() {
         defaultValue="look at this map"
         attachments={
           <UploadPreviewList>
-            <UploadPreview name="map.png" src="/images/media/map.png" alt="The new map" />
+            <UploadPreview name="map.png" src="/images/media/map.webp" alt="The new map" />
             <UploadPreview name="ending.png" src="/images/media/candles.webp" spoiler />
           </UploadPreviewList>
         }

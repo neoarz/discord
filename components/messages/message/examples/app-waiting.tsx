@@ -1,6 +1,6 @@
 import { Message } from '#components/message';
 
-const bored = { name: 'bored', avatar: '/avatars/bored.png', app: true };
+const bored = { name: 'bored', avatar: '/avatars/bored.webp', app: true };
 
 export default function MessageAppWaiting() {
   return (

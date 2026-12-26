@@ -2,7 +2,7 @@ import { UserPanel, UserPanelButton } from '#components/user-panel';
 import cityscapeImage from '#assets/nameplates/cityscape.png';
 import koiPondImage from '#assets/nameplates/koi-pond.png';
 
-const neo = { name: 'neo', avatar: '/avatars/neo.png' };
+const neo = { name: 'neo', avatar: '/avatars/neo.webp' };
 
 export default function UserPanelNameplate() {
   return (

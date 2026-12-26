@@ -7,7 +7,7 @@ export default function PopoverBasic() {
       <Popover title="Meet your new inbox" badge="New" link={{ text: 'Learn more' }} actions={<Button variant="primary" size="sm">Got it</Button>}>
         Mentions, reminders and unread messages are now in one place.
       </Popover>
-      <Popover title="Make it yours" image="/images/media/city.png" gradient="purple" side="right" align="start" actions={<><Button variant="primary" size="sm">Try it</Button><Button variant="secondary" size="sm">Not now</Button></>}>
+      <Popover title="Make it yours" image="/images/media/city.webp" gradient="purple" side="right" align="start" actions={<><Button variant="primary" size="sm">Try it</Button><Button variant="secondary" size="sm">Not now</Button></>}>
         Pick a color for the whole app.
       </Popover>
     </div>

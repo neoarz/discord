@@ -2,7 +2,7 @@ import { Message } from '#components/message';
 import { ThreadPreview } from '#components/thread-preview';
 
 const sam = { name: 'sam', avatar: '/avatars/1.png', color: '#3bc487' };
-const bored = { name: 'bored', avatar: '/avatars/bored.png', app: 'verified' } as const;
+const bored = { name: 'bored', avatar: '/avatars/bored.webp', app: 'verified' } as const;
 
 export default function ThreadPreviewStates() {
   return (

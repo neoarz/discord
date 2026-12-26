@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import type { Page } from '~/content';
-import { Icon } from '#components/icon';
+import type { Page } from '~/page';
 import { cn } from '#utils';
-import { LineIcon, SolidIcon } from './icons';
+import { CLYDE, DiscordIcon, LineIcon, SolidIcon } from './icons';
 import { firstPath, TABS, tabOf } from './links';
 
 const LINK = 'whitespace-nowrap font-medium text-docs-400 hover:text-docs-300';
@@ -38,8 +37,8 @@ export function Navbar({ page, onSearch, onOpenSidebar }: NavbarProps) {
       <div className="absolute inset-0 -z-10 border-b border-transparent bg-white/[0.03]" />
       <div className="mx-4 flex h-16 items-center gap-x-4 lg:mx-12 lg:grid lg:grid-cols-3">
         <div className="flex flex-1 items-center">
-          <Link to="/" aria-label="Discord home page" className="flex h-7 items-center gap-1.5 select-none text-[#fbfbfb]">
-            <Icon name="clyde" className="size-7" />
+          <Link prefetch="intent" to="/" aria-label="Discord home page" className="flex h-7 items-center gap-1.5 select-none text-[#fbfbfb]">
+            <DiscordIcon paths={CLYDE} className="size-7" />
             <span className="font-docs-logo text-[16.5px] leading-none font-extrabold tracking-[-0.01em] uppercase">Discord</span>
           </Link>
         </div>
@@ -48,15 +47,15 @@ export function Navbar({ page, onSearch, onOpenSidebar }: NavbarProps) {
           <span className="text-xs font-semibold">⌘K</span>
         </button>
         <nav aria-label="Site" className="hidden flex-1 items-center justify-end gap-6 text-sm lg:flex">
-          <Link to="/installation" className={LINK}>Installation</Link>
-          <Link to="/components" className="flex items-center gap-1 font-medium text-docs-primary-light">All Components<LineIcon name="chevron-right" strokeWidth={2} className="size-3 opacity-90" /></Link>
+          <Link prefetch="intent" to="/installation" className={LINK}>Installation</Link>
+          <Link prefetch="intent" to="/components" className="flex items-center gap-1 font-medium text-docs-primary-light">All Components<LineIcon name="chevron-right" strokeWidth={2} className="size-3 opacity-90" /></Link>
         </nav>
         <div ref={menuRef} className="relative flex items-center gap-3 lg:hidden">
           <button type="button" aria-label="Search" onClick={onSearch} className="flex size-8 items-center justify-center"><SolidIcon name="magnifying-glass" className="size-4" /></button>
           <button type="button" aria-label="More" aria-expanded={isMenuOpen} onClick={() => setIsMenuOpen(!isMenuOpen)} className="flex h-7 w-5 items-center justify-center"><SolidIcon name="ellipsis-vertical" className="size-4" /></button>
           {isMenuOpen && (
             <div className="absolute top-10 right-0 grid w-44 gap-3 rounded-2xl border p-4 text-sm border-white/[0.07] bg-docs-background">
-              {TABS.map((tab) => <Link key={tab.title} to={firstPath(tab)} onClick={() => setIsMenuOpen(false)} className={LINK}>{tab.title}</Link>)}
+              {TABS.map((tab) => <Link prefetch="intent" key={tab.title} to={firstPath(tab)} onClick={() => setIsMenuOpen(false)} className={LINK}>{tab.title}</Link>)}
             </div>
           )}
         </div>
@@ -65,7 +64,7 @@ export function Navbar({ page, onSearch, onOpenSidebar }: NavbarProps) {
         {TABS.map((tab) => {
           const isCurrent = tab === current;
           return (
-            <Link key={tab.title} to={firstPath(tab)} aria-current={isCurrent ? 'true' : undefined} className={cn('group relative flex h-full items-center gap-2 font-medium', isCurrent ? cn('text-docs-200', THICK) : 'text-docs-400 hover:text-docs-300')}>
+            <Link prefetch="intent" key={tab.title} to={firstPath(tab)} aria-current={isCurrent ? 'true' : undefined} className={cn('group relative flex h-full items-center gap-2 font-medium', isCurrent ? cn('text-docs-200', THICK) : 'text-docs-400 hover:text-docs-300')}>
               {tab.icon && <SolidIcon name={tab.icon} className="size-4" />}
               {tab.title}
               <span className={cn('absolute bottom-0 left-0 h-[1.5px] w-full', isCurrent ? 'bg-docs-primary-light' : 'group-hover:bg-docs-700')} />

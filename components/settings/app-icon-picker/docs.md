@@ -9,7 +9,7 @@ Pass `icons` to change the list. Discord's own are exported, so you can add to t
 ```tsx
 import { APP_ICON_PICKER_ICONS, AppIconPicker } from '@/components/discord/app-icon-picker';
 
-<AppIconPicker icons={[...APP_ICON_PICKER_ICONS, { name: 'Game Night', image: '/images/servers/game-night.png' }]} />
+<AppIconPicker icons={[...APP_ICON_PICKER_ICONS, { name: 'Game Night', image: '/images/servers/game-night.webp' }]} />
 ```
 
 ## Examples

@@ -3,7 +3,7 @@ import { ChannelHeader, ChannelHeaderButton } from '#components/channel-header';
 export default function ChannelHeaderTypes() {
   return (
     <div className="w-[560px] space-y-4 bg-dc-background-base-lowest py-4">
-      <ChannelHeader name="neo" avatar="/avatars/neo.png" status="online">
+      <ChannelHeader name="neo" avatar="/avatars/neo.webp" status="online">
         <ChannelHeaderButton icon="phone-call" label="Start Voice Call" />
         <ChannelHeaderButton icon="video" label="Start Video Call" />
         <ChannelHeaderButton icon="pin" label="Pinned Messages" />

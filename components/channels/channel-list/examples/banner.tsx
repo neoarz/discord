@@ -3,7 +3,7 @@ import { ChannelList, ChannelListCategory, ChannelListItem, ChannelListThread, C
 export default function ChannelListBanner() {
   return (
     <div className="w-[240px] bg-dc-background-base-lowest">
-      <ChannelList serverName="Game Night" banner="/images/media/living-room.png" editable className="pb-4">
+      <ChannelList serverName="Game Night" banner="/images/media/living-room.webp" editable className="pb-4">
         <ChannelListCategory name="Chat">
           <ChannelListItem name="general" unread />
           <ChannelListThreads>

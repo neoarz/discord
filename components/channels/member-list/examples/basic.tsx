@@ -1,8 +1,8 @@
 import { MemberListItem, MemberListGroup, MemberList } from '#components/member-list';
 
 const sam = { name: 'sam', avatar: '/avatars/1.png', color: '#3bc487' };
-const neo = { name: 'neo', avatar: '/avatars/neo.png' };
-const bored = { name: 'bored', avatar: '/avatars/bored.png', app: 'verified' } as const;
+const neo = { name: 'neo', avatar: '/avatars/neo.webp' };
+const bored = { name: 'bored', avatar: '/avatars/bored.webp', app: 'verified' } as const;
 
 export default function MemberListBasic() {
   return (

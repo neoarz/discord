@@ -1,34 +1,24 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { PAGES } from '~/content';
-import { toId } from '~/groups';
+import type { SearchEntry } from '~/search-entry';
 import { cn } from '#utils';
 import { LineIcon } from './icons';
-import { tabOf } from './links';
 
-interface SearchEntry {
-  readonly path: string;
-  readonly title: string;
-  readonly trail: readonly string[];
-  readonly type: 'page' | 'heading';
-  readonly keywords: string;
+let entries: Promise<readonly SearchEntry[]> | undefined;
+
+export function loadSearch(): Promise<readonly SearchEntry[]> {
+  entries ??= fetch('/search.json').then((response): Promise<readonly SearchEntry[]> => {
+    if (!response.ok) throw new Error(`The search did not load: ${response.status}`);
+    return response.json();
+  });
+  // A failed load is tried again the next time.
+  entries.catch(() => (entries = undefined));
+  return entries;
 }
-
-/** Sections that every component has. They only come up together with the name of one. */
-const COMMON_SECTIONS: ReadonlySet<string> = new Set(['Import', 'Examples']);
-
-const ENTRIES: readonly SearchEntry[] = PAGES.flatMap((page) => {
-  const path = page.path;
-  const trail = [tabOf(page)?.title ?? 'Home', page.group];
-  return [
-    { path, title: page.title, trail, type: 'page', keywords: page.keywords?.join(' ').toLowerCase() ?? '' } as const,
-    ...page.sections.map(({ title }) => ({ path: `${path}#${toId(title)}`, title, trail: [page.group, page.title], type: 'heading', keywords: '' }) as const),
-  ];
-});
 
 const MOST_RESULTS = 20;
 
-function findEntries(query: string): readonly SearchEntry[] {
+function findEntries(entries: readonly SearchEntry[], query: string): readonly SearchEntry[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   if (words.length === 0) return [];
   const phrase = words.join(' ');
@@ -38,8 +28,8 @@ function findEntries(query: string): readonly SearchEntry[] {
     if (type === 'page' && keywords.split(' ').includes(phrase)) return -1;
     return (name.startsWith(phrase) ? 0 : name.includes(words[0] ?? '') ? 1 : 2) + (type === 'page' ? 0 : 3);
   };
-  const isCommon = ({ title, type }: SearchEntry) => type === 'heading' && COMMON_SECTIONS.has(title) && words.every((word) => title.toLowerCase().includes(word));
-  return ENTRIES
+  const isCommon = ({ title, isCommon: isEverywhere }: SearchEntry) => isEverywhere && words.every((word) => title.toLowerCase().includes(word));
+  return entries
     .filter((entry) => !isCommon(entry) && words.every((word) => [entry.title, ...entry.trail, entry.keywords].join(' ').toLowerCase().includes(word)))
     .toSorted((a, b) => rank(a) - rank(b))
     .slice(0, MOST_RESULTS);
@@ -58,7 +48,10 @@ export function Search({ onClose }: { onClose: () => void }) {
   const listRef = useRef<HTMLUListElement>(null);
   const layerRef = useRef<HTMLDialogElement>(null);
   const navigate = useNavigate();
-  const results = findEntries(query);
+  const [entries, setEntries] = useState<readonly SearchEntry[]>();
+  const results = findEntries(entries ?? [], query);
+
+  useEffect(() => void loadSearch().then(setEntries, console.error), []);
 
   useEffect(() => { listRef.current?.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest' }); }, [selected]);
 
@@ -129,7 +122,7 @@ export function Search({ onClose }: { onClose: () => void }) {
             </div>
           </>
         )}
-        {query.trim() !== '' && results.length === 0 && <p className="px-4 pt-3 pb-6 text-center text-sm text-docs-400">No results found</p>}
+        {entries && query.trim() !== '' && results.length === 0 && <p className="px-4 pt-3 pb-6 text-center text-sm text-docs-400">No results found</p>}
       </div>
     </dialog>
   );

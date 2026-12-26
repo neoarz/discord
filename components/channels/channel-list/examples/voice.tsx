@@ -1,7 +1,7 @@
 import { ChannelList, ChannelListCategory, ChannelListItem, ChannelListVoiceUser } from '#components/channel-list';
 import { ServerTag } from '#components/server-tag';
 
-const neo = { name: 'neo', avatar: '/avatars/neo.png' };
+const neo = { name: 'neo', avatar: '/avatars/neo.webp' };
 const sam = { name: 'sam', avatar: '/avatars/1.png' };
 const alex = { name: 'alex', avatar: '/avatars/2.png' };
 const kim = { name: 'kim', avatar: '/avatars/5.png' };

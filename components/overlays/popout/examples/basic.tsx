@@ -3,7 +3,7 @@ import { Button } from '#components/button';
 import { Popout, POPOUT_CLASS } from '#components/popout';
 
 const users = [
-  { name: 'neo', avatar: '/avatars/neo.png' },
+  { name: 'neo', avatar: '/avatars/neo.webp' },
   { name: 'sam', avatar: '/avatars/1.png' },
   { name: 'alex', avatar: '/avatars/2.png' },
 ];

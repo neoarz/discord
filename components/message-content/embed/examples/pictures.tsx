@@ -12,7 +12,7 @@ export default function EmbedPictures() {
           color="#3bc487"
           author={{ name: 'sam (@sam)', iconUrl: '/avatars/1.png', url: 'https://example.com/sam' }}
           description="Three days by the lake."
-          images={['/images/media/lagoon.png', '/images/media/plaza.png', '/images/media/city.png', '/images/media/living-room.png']}
+          images={['/images/media/lagoon.webp', '/images/media/plaza.webp', '/images/media/city.webp', '/images/media/living-room.webp']}
           footer={{ text: 'Example' }}
           timestamp="Yesterday at 6:12 PM"
         />

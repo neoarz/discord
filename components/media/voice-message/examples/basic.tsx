@@ -6,7 +6,7 @@ const WAVEFORM = [0.05, 0.2, 0.55, 0.8, 0.45, 0.6, 0.95, 0.7, 0.3, 0.1, 0.4, 0.7
 export default function VoiceMessageBasic() {
   return (
     <div className="w-[560px] pb-4">
-      <Message user={{ name: 'neo', avatar: '/avatars/neo.png' }} time="8:14 PM">
+      <Message user={{ name: 'neo', avatar: '/avatars/neo.webp' }} time="8:14 PM">
         <VoiceMessage waveform={WAVEFORM} durationSeconds={24} />
       </Message>
       <Message user={{ name: 'sam', avatar: '/avatars/1.png' }} time="8:15 PM">

@@ -1,7 +1,7 @@
 import { Autocomplete, AutocompleteCommand, AutocompleteCommandBrowser, AutocompleteTitle } from '#components/autocomplete';
 import { ChatBox } from '#components/chat-box';
 
-const BORED = { name: 'bored', avatar: '/avatars/bored.png', app: 'verified' } as const;
+const BORED = { name: 'bored', avatar: '/avatars/bored.webp', app: 'verified' } as const;
 const DEALER = { name: 'Card Dealer', avatar: '/avatars/5.png', app: true } as const;
 const REMIND = { name: 'remind', description: 'Reminds someone about something later', options: [{ name: 'user', required: true }, { name: 'message', required: true }, { name: 'when' }] } as const;
 const GROUPS = [

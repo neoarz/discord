@@ -1,7 +1,7 @@
 import { AvatarPile } from '#components/avatar-pile';
 
 const users = [
-  { name: 'neo', avatar: '/avatars/neo.png' },
+  { name: 'neo', avatar: '/avatars/neo.webp' },
   { name: 'sam', avatar: '/avatars/1.png' },
   { name: 'alex', avatar: '/avatars/2.png' },
 ];

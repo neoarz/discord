@@ -1,7 +1,7 @@
 import { Message } from '#components/message';
 
 const sam = { name: 'sam', avatar: '/avatars/1.png', color: '#3bc487' };
-const neo = { name: 'neo', avatar: '/avatars/neo.png' };
+const neo = { name: 'neo', avatar: '/avatars/neo.webp' };
 
 export default function EmojiBasic() {
   return (

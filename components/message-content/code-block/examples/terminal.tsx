@@ -1,7 +1,7 @@
 import { CodeBlock } from '#components/code-block';
 import { Message } from '#components/message';
 
-const bored = { name: 'bored', avatar: '/avatars/bored.png', app: 'verified' } as const;
+const bored = { name: 'bored', avatar: '/avatars/bored.webp', app: 'verified' } as const;
 
 const LOG = [
   '\u001b[32mready\u001b[0m  signed in as \u001b[1mbored\u001b[0m',

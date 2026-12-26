@@ -1,7 +1,7 @@
 import { InviteEvent } from '#components/invite';
 import { Message } from '#components/message';
 
-const NEO = { name: 'neo', avatar: '/avatars/neo.png' };
+const NEO = { name: 'neo', avatar: '/avatars/neo.webp' };
 
 export default function InviteEvents() {
   return (
@@ -14,12 +14,12 @@ export default function InviteEvents() {
           user={NEO}
           interestedCount={14}
           serverName="Game Night"
-          serverIcon="/images/servers/game-night.png"
+          serverIcon="/images/servers/game-night.webp"
           location="Lounge"
           joined
           interested
         />
-        <InviteEvent title="Speedrun relay" time="Live Now" state="live" interestedCount={52} serverName="Game Night" serverIcon="/images/servers/game-night.png" location="Main stage" locationType="stage" joined />
+        <InviteEvent title="Speedrun relay" time="Live Now" state="live" interestedCount={52} serverName="Game Night" serverIcon="/images/servers/game-night.webp" location="Main stage" locationType="stage" joined />
       </Message>
     </div>
   );

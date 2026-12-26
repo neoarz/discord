@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
-import type { Page } from '~/content';
+import type { Page } from '~/page';
 import { cn } from '#utils';
 import { SolidIcon, type SolidIconName } from './icons';
 import { firstPath, TABS, tabOf } from './links';
@@ -52,12 +52,12 @@ export function Sidebar({ page, theme, collapsed, open, onThemeChange, onCollaps
         <div className={cn('flex min-h-0 flex-1 flex-col', collapsed && 'lg:hidden')}>
           <div ref={listRef} className="docs-scroll-fade min-h-0 flex-1 overflow-y-auto px-7 py-6 text-sm">
             <ul className="mb-6 flex flex-col gap-3 border-b border-white/[0.07] pb-6 pl-4 lg:hidden">
-              {TABS.map((one) => <li key={one.title}><Link to={firstPath(one)} aria-current={one === tab ? 'true' : undefined} className={cn('font-medium', one === tab ? 'text-docs-primary-light' : 'text-docs-400')}>{one.title}</Link></li>)}
+              {TABS.map((one) => <li key={one.title}><Link prefetch="intent" to={firstPath(one)} aria-current={one === tab ? 'true' : undefined} className={cn('font-medium', one === tab ? 'text-docs-primary-light' : 'text-docs-400')}>{one.title}</Link></li>)}
             </ul>
             {tab !== TABS[0] && <ul>
               {anchors.map(({ title, icon, path }) => (
                 <li key={title}>
-                  <Link to={path} onClick={onClose} className="group mb-3 flex items-center gap-3.5 pl-4 leading-6 text-docs-400 hover:text-docs-300">
+                  <Link prefetch="intent" to={path} onClick={onClose} className="group mb-3 flex items-center gap-3.5 pl-4 leading-6 text-docs-400 hover:text-docs-300">
                     <SolidIcon name={icon} className="size-4 bg-docs-500 group-hover:bg-docs-300" />
                     {title}
                   </Link>
@@ -72,7 +72,7 @@ export function Sidebar({ page, theme, collapsed, open, onThemeChange, onCollaps
                     const isCurrent = path === page.path;
                     return (
                       <li key={path}>
-                        <Link to={path} onClick={onClose} aria-current={isCurrent ? 'page' : undefined} className={cn('block py-1.5 pr-3 pl-4', isCurrent ? cn('text-docs-primary-light', THICK) : 'text-docs-400 hover:text-white')}>{title}</Link>
+                        <Link prefetch="intent" to={path} onClick={onClose} aria-current={isCurrent ? 'page' : undefined} className={cn('block py-1.5 pr-3 pl-4', isCurrent ? cn('text-docs-primary-light', THICK) : 'text-docs-400 hover:text-white')}>{title}</Link>
                       </li>
                     );
                   })}

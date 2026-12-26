@@ -24,7 +24,7 @@ import { Message } from '#components/message';
 export default function MessageWelcome() {
   return (
     <div className="w-[560px] pb-4">
-      <Message user={{ name: 'neo', avatar: '/avatars/neo.png' }} time="11:31 AM" content="hello!" />
+      <Message user={{ name: 'neo', avatar: '/avatars/neo.webp' }} time="11:31 AM" content="hello!" />
     </div>
   );
 }

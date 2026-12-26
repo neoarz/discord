@@ -6,7 +6,7 @@ const SECTIONS: readonly EmojiPickerSection[] = [
   { name: 'Frequently Used', icon: 'clock', emoji: [{ value: '😂', name: 'joy' }, { value: '👍', name: 'thumbsup', skinTones: true }, { value: '🎉', name: 'tada' }, { value: '👀', name: 'eyes' }, { value: '❤️', name: 'heart' }, { value: '😭', name: 'sob' }, { value: '🔥', name: 'fire' }] },
   {
     name: 'Game Night',
-    server: { name: 'Game Night', iconUrl: '/images/servers/game-night.png' },
+    server: { name: 'Game Night', iconUrl: '/images/servers/game-night.webp' },
     emoji: [
       { value: '/images/emoji/capybara.png', name: 'capybara', tag: 'popular' },
       { value: '/images/emoji/duck.png', name: 'cool_duck', tag: 'new' },
@@ -16,7 +16,7 @@ const SECTIONS: readonly EmojiPickerSection[] = [
       { value: '/images/emoji/disco.png', name: 'disco' },
     ],
   },
-  { name: 'Music', server: { name: 'Music', iconUrl: '/images/servers/music.png' }, locked: true, emoji: [{ value: '/images/emoji/cassette.png', name: 'cassette', locked: true }, { value: '/images/emoji/banana.png', name: 'banana', locked: true }, { value: '/images/emoji/plant.png', name: 'plant', locked: true }, { value: '/images/emoji/crane.png', name: 'crane', locked: true }] },
+  { name: 'Music', server: { name: 'Music', iconUrl: '/images/servers/music.webp' }, locked: true, emoji: [{ value: '/images/emoji/cassette.png', name: 'cassette', locked: true }, { value: '/images/emoji/banana.png', name: 'banana', locked: true }, { value: '/images/emoji/plant.png', name: 'plant', locked: true }, { value: '/images/emoji/crane.png', name: 'crane', locked: true }] },
   ...EMOJI_PICKER_SECTIONS,
 ];
 

@@ -8,7 +8,7 @@ export default function MessageSearchFilters() {
       <MessageSearch filters={[{ name: 'from' }]}>
         <MessageSearchPopout>
           <MessageSearchGroup label="From User">
-            <MessageSearchItem avatar="/avatars/neo.png" label="neo" subtext="neo" selected />
+            <MessageSearchItem avatar="/avatars/neo.webp" label="neo" subtext="neo" selected />
             <MessageSearchItem avatar="/avatars/1.png" label="sam" subtext="sam_plays" />
             <MessageSearchItem avatar="/avatars/2.png" label="alex" subtext="alex_draws" />
           </MessageSearchGroup>

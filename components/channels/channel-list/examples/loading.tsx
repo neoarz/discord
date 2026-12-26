@@ -6,7 +6,7 @@ export default function ChannelListLoading() {
       <ChannelList serverName="Game Night">
         <ChannelListSkeleton />
       </ChannelList>
-      <ChannelList serverName="Game Night" banner="/images/media/living-room.png">
+      <ChannelList serverName="Game Night" banner="/images/media/living-room.webp">
         <ChannelListSkeleton banner />
       </ChannelList>
     </div>

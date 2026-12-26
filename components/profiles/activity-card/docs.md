@@ -9,7 +9,7 @@ The card itself is only the header. Put one section inside it for each thing the
 | `ActivityCardStream` | Their stream, with a preview |
 
 ```tsx
-<ActivityCard user={neo} subtext="Minecraft – 2h" image="/images/games/minecraft.png">
+<ActivityCard user={neo} subtext="Minecraft – 2h" image="/images/games/minecraft.webp">
   <ActivityCardVoice serverName="Game Night" channelName="Lounge" users={[neo, sam]} />
   <ActivityCardStream user={neo} subtext="Minecraft" />
 </ActivityCard>

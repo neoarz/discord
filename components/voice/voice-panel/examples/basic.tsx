@@ -5,7 +5,7 @@ export default function VoicePanelBasic() {
   return (
     <div className="w-[376px] bg-dc-background-base-lowest">
       <UserPanel
-        user={{ name: 'neo', avatar: '/avatars/neo.png' }}
+        user={{ name: 'neo', avatar: '/avatars/neo.webp' }}
         subtext="Online"
         above={
           <VoicePanel channelName="Lounge" serverName="Game Night" ping={24} noiseSuppression>

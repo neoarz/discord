@@ -1,10 +1,10 @@
 import { AppSelectSearch } from '#components/app-select';
 import { Message } from '#components/message';
 
-const bored = { name: 'bored', avatar: '/avatars/bored.png', app: 'verified' } as const;
+const bored = { name: 'bored', avatar: '/avatars/bored.webp', app: 'verified' } as const;
 
 const PEOPLE_AND_ROLES = [
-  { label: 'neo', username: 'neo', avatar: '/avatars/neo.png', status: 'online' },
+  { label: 'neo', username: 'neo', avatar: '/avatars/neo.webp', status: 'online' },
   { label: 'Sam', username: 'sam', avatar: '/avatars/1.png', status: 'idle' },
   { label: 'alex', username: 'alex', avatar: '/avatars/2.png', status: 'offline' },
   { label: 'Moderator', roleColor: '#e67e22', memberCount: 4 },

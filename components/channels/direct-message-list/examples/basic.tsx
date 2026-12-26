@@ -1,10 +1,10 @@
 import { DirectMessageList, DirectMessageListGroup, DirectMessageListHeader, DirectMessageListItem, DirectMessageListLink, DirectMessageListSeparator } from '#components/direct-message-list';
 import { QuickSwitcherButton } from '#components/quick-switcher';
 
-const neo = { name: 'neo', avatar: '/avatars/neo.png' };
+const neo = { name: 'neo', avatar: '/avatars/neo.webp' };
 const sam = { name: 'sam', avatar: '/avatars/1.png' };
 const alex = { name: 'alex', avatar: '/avatars/2.png' };
-const bored = { name: 'bored', avatar: '/avatars/bored.png', app: 'verified' } as const;
+const bored = { name: 'bored', avatar: '/avatars/bored.webp', app: 'verified' } as const;
 
 export default function DirectMessageListBasic() {
   return (

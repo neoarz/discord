@@ -1,9 +1,9 @@
 import { ServerList, ServerListFolder, ServerListItem, ServerListUnavailable } from '#components/server-list';
 
-const game = { name: 'Game Night', src: '/images/servers/game-night.png' };
-const music = { name: 'Music', src: '/images/servers/music.png' };
-const chess = { name: 'Chess Club', src: '/images/servers/chess-club.png' };
-const art = { name: 'Art', src: '/images/servers/art-club.png' };
+const game = { name: 'Game Night', src: '/images/servers/game-night.webp' };
+const music = { name: 'Music', src: '/images/servers/music.webp' };
+const chess = { name: 'Chess Club', src: '/images/servers/chess-club.webp' };
+const art = { name: 'Art', src: '/images/servers/art-club.webp' };
 
 export default function ServerListRequests() {
   return (
