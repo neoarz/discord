@@ -1,0 +1,46 @@
+{
+  "name": "discord-ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.5",
+  "scripts": {
+    "dev": "bun run reference && react-router dev",
+    "build": "bun run check && react-router build",
+    "package": "bun scripts/build-package.ts",
+    "check": "bun run reference && bun scripts/check-components.ts && bun scripts/check-docs.ts",
+    "typecheck": "bun run reference && react-router typegen && tsc",
+    "lint": "oxlint --deny-warnings",
+    "test": "bun run reference && bun test e2e",
+    "reference": "bun scripts/build-reference.ts",
+    "assets": "bun scripts/fetch-assets.ts",
+    "shoot": "bun scripts/shoot.ts"
+  },
+  "dependencies": {
+    "@react-router/node": "^7.9.2",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "isbot": "^5.1.31",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "react-router": "^7.9.2",
+    "tailwind-merge": "^3.3.1"
+  },
+  "devDependencies": {
+    "@discord/arborium-rt-wasm": "https://github.com/discord/arborium-rt/releases/download/arborium-rt-wasm%400.1.13/discord-arborium-rt-wasm-0.1.13.tgz",
+    "@react-router/dev": "^7.9.2",
+    "@tailwindcss/cli": "^4.3.5",
+    "@tailwindcss/vite": "^4.1.13",
+    "@types/bun": "^1.2.23",
+    "@types/node": "^22",
+    "@types/react": "^19.1.13",
+    "@types/react-dom": "^19.1.9",
+    "lottie-web": "^5.13.0",
+    "oxlint": "^1.99.0",
+    "playwright": "1.66.1",
+    "tailwindcss": "^4.1.13",
+    "typescript": "^5.9.2",
+    "vite": "^7.1.7",
+    "vite-tsconfig-paths": "^5.1.4"
+  }
+}
