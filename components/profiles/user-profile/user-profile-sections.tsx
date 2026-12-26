@@ -118,7 +118,14 @@ export function UserProfileAbout({ children, clamped, onExpand, className }: Use
   const [isLong, setIsLong] = useState(false);
 
   useLayoutEffect(() => {
-    if (textRef.current) setIsLong(textRef.current.scrollHeight > ABOUT_HEIGHT);
+    const text = textRef.current;
+    if (!text) return;
+    const measure = () => setIsLong(text.scrollHeight > ABOUT_HEIGHT);
+    measure();
+    // In a popout it has no height until that opens.
+    const size = new ResizeObserver(measure);
+    size.observe(text);
+    return () => size.disconnect();
   }, [children]);
 
   return (
