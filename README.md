@@ -1,0 +1,35 @@
+# Discord UI
+
+Discord's interface as React components. Made for screenshots and previews that look like the real thing.
+
+## Install
+
+```sh
+bun add git+ssh://git@github.com/neoarz/discord.git#package
+```
+
+## Use
+
+```tsx
+import 'discord-ui/styles.css';
+import { Message } from 'discord-ui/message';
+
+<div data-discord-theme="dark">
+  <Message user={{ name: 'neo', avatar: '/neo.png' }} time="11:31 AM" content="hello" />
+</div>
+```
+
+Themes are `light`, `ash`, `dark` and `onyx`. Using Tailwind? See the [installation guide](app/guides/installation.md).
+
+## Develop
+
+```sh
+bun install
+bun run dev
+```
+
+Run `bun run check`, `lint`, `typecheck` and `test` before you push.
+
+## License
+
+[MIT](LICENSE) for the code. Fonts and artwork belong to [their owners](THIRD_PARTY_NOTICES.md).
