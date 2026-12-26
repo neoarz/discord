@@ -38,8 +38,15 @@ export function UserProfileAbout({ children, clamped, onExpand, className }) {
     const textRef = useRef(null);
     const [isLong, setIsLong] = useState(false);
     useLayoutEffect(() => {
-        if (textRef.current)
-            setIsLong(textRef.current.scrollHeight > ABOUT_HEIGHT);
+        const text = textRef.current;
+        if (!text)
+            return;
+        const measure = () => setIsLong(text.scrollHeight > ABOUT_HEIGHT);
+        measure();
+        // In a popout it has no height until that opens.
+        const size = new ResizeObserver(measure);
+        size.observe(text);
+        return () => size.disconnect();
     }, [children]);
     return (_jsxs("div", { className: className, children: [_jsx("div", { ref: textRef, onBlur: ({ currentTarget }) => (currentTarget.scrollTop = 0), className: cn('text-[14px]/[18px] wrap-break-word', clamped ? 'line-clamp-3 text-dc-text-strong' : 'text-dc-text'), children: _jsx(Markdown, { type: "bio", className: "text-[14px]/[18px]", children: children }) }), clamped && isLong && _jsx("button", { type: "button", className: "dc-focus-ring mt-4 block cursor-pointer rounded-[4px] font-dc text-[12px]/[16px] text-dc-text-strong hover:underline", onClick: onExpand, children: "View Full Bio" })] }));
 }

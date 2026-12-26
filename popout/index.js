@@ -37,6 +37,19 @@ export function Popout({ children, content, side = 'right', align = 'start', spa
             return shownSide;
         };
         const shownSide = update();
+        let isInSight = isVisible(target);
+        const onScroll = () => {
+            update();
+            const wasInSight = isInSight;
+            isInSight = isVisible(target);
+            if (isInSight === wasInSight)
+                return;
+            // One that `open` keeps open comes back with its button.
+            if (!isInSight)
+                return layer.hidePopover();
+            layer.showPopover();
+            update();
+        };
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches)
             layer.animate({ opacity: [0, 1] }, { duration: 80, easing: 'ease-out' });
         else
@@ -44,11 +57,11 @@ export function Popout({ children, content, side = 'right', align = 'start', spa
         const size = new ResizeObserver(update);
         size.observe(layer);
         window.addEventListener('resize', update);
-        window.addEventListener('scroll', update, true);
+        window.addEventListener('scroll', onScroll, true);
         return () => {
             size.disconnect();
             window.removeEventListener('resize', update);
-            window.removeEventListener('scroll', update, true);
+            window.removeEventListener('scroll', onScroll, true);
         };
     }, [isOpen, side, align, spacing]);
     return (_jsxs(_Fragment, { children: [_jsx("span", { ref: triggerRef, className: "contents", onClick: () => change(!isOpen), children: children }), isOpen && (_jsx("div", { ref: layerRef, popover: open ? 'manual' : 'auto', onToggle: ({ newState }) => newState === 'closed' && close(), className: cn('fixed inset-auto m-0 overflow-visible border-0 bg-transparent p-0 text-left', className), children: _jsx(CloseContext, { value: close, children: typeof content === 'function' ? content(close) : content }) }))] }));
@@ -56,6 +69,17 @@ export function Popout({ children, content, side = 'right', align = 'start', spa
 /** Skips wrappers without a box of their own, such as the one of a Tooltip. */
 function findBox(element) {
     return element && getComputedStyle(element).display === 'contents' ? findBox(element.firstElementChild) : element;
+}
+/** False once it is scrolled away or under something else, such as the header of a page. */
+function isVisible(target) {
+    const { left, right, top, bottom, width, height } = target.getBoundingClientRect();
+    const [x, y] = [left + width / 2, top + height / 2];
+    const points = [[x, y], [x, top + 2], [x, bottom - 2], [left + 2, y], [right - 2, y]];
+    return points.some(([pointX, pointY]) => {
+        // Popouts and tooltips over it do not count.
+        const shown = document.elementsFromPoint(pointX, pointY).find((element) => element.closest('[popover]')?.contains(target) !== false);
+        return shown !== undefined && target.contains(shown);
+    });
 }
 function position(target, width, height, preferred, align, spacing) {
     const room = { top: target.top, bottom: window.innerHeight - target.bottom, left: target.left, right: window.innerWidth - target.right };
