@@ -7,6 +7,7 @@ import { Navbar } from '~/docs/navbar';
 import { loadSearch, Search } from '~/docs/search';
 import { Sidebar } from '~/docs/sidebar';
 import { useDocsTheme } from '~/docs/theme';
+import { examplesOfPath, loadExamples } from '~/examples';
 import { NOT_FOUND, type Page } from '~/page';
 import type { Route } from './+types/docs';
 
@@ -14,6 +15,13 @@ import type { Route } from './+types/docs';
 export async function loader({ request }: Route.LoaderArgs) {
   const page = await readPage(new URL(request.url).pathname.replace(/\.data$/, ''));
   if (!page) throw data(null, 404);
+  return page;
+}
+
+/** Opens the page once its examples are there too, so that nothing appears late. */
+export async function clientLoader({ request, serverLoader }: Route.ClientLoaderArgs) {
+  const [page] = await Promise.all([serverLoader(), loadExamples(examplesOfPath(new URL(request.url).pathname))]);
+  await loadExamples([...page.intro, ...page.sections.flatMap(({ blocks }) => blocks)].flatMap((block) => (block.type === 'example' ? [block.name] : [])));
   return page;
 }
 
@@ -52,6 +60,16 @@ function Docs({ page }: { page: Page }) {
     const load = () => void loadSearch().catch(() => {});
     window.addEventListener('pointermove', load, { once: true });
     return () => window.removeEventListener('pointermove', load);
+  }, []);
+
+  useEffect(() => {
+    const load = ({ target }: Event) => {
+      const link = target instanceof Element ? target.closest<HTMLAnchorElement>('a[href^="/"]') : null;
+      if (link) void loadExamples(examplesOfPath(link.pathname));
+    };
+    const events = ['pointerover', 'pointerdown', 'focusin'];
+    for (const event of events) document.addEventListener(event, load, { passive: true });
+    return () => events.forEach((event) => document.removeEventListener(event, load));
   }, []);
 
   // The examples load after the page and push the heading down, so go there again.
