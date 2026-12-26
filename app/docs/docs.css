@@ -1,0 +1,71 @@
+/* The look of docs.discord.com. It draws everything 5% larger than the browser's default size. */
+
+@theme {
+  --font-docs: 'gg sans docs', Inter, -apple-system, 'Segoe UI', system-ui, sans-serif;
+  --font-docs-logo: 'Ginto Nord', sans-serif;
+  --font-docs-mono: 'Paper Mono', ui-monospace, monospace;
+  --color-docs-primary: #5865f2;
+  --color-docs-primary-light: #798df9;
+  --color-docs-background: #202024;
+  --color-docs-code: #0b0c0e;
+  --color-docs-line: #36373e;
+  --color-docs-50: #f5f5fa;
+  --color-docs-100: #f0f1f5;
+  --color-docs-200: #e1e1e5;
+  --color-docs-300: #d0d1d5;
+  --color-docs-400: #a1a1a5;
+  --color-docs-500: #727377;
+  --color-docs-600: #525357;
+  --color-docs-700: #414145;
+  --color-docs-800: #28282c;
+  --color-docs-900: #19191e;
+  --color-docs-950: #0c0d11;
+}
+
+html:has([data-docs]) {
+  font-size: 16.8px;
+  background: var(--color-docs-background);
+  color: white;
+  color-scheme: dark;
+}
+
+[data-docs] :is(a, button):not([data-docs-preview] *):focus-visible {
+  outline: 2px solid var(--color-docs-primary-light);
+  outline-offset: -2px;
+}
+
+[data-docs-preview] {
+  --spacing: 4px;
+  font-size: 16px;
+}
+
+@property --docs-fade-top { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --docs-fade-bottom { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@keyframes docs-scroll-fade {
+  from { --docs-fade-top: 0px; --docs-fade-bottom: 32px; }
+  10%, 90% { --docs-fade-top: 32px; --docs-fade-bottom: 32px; }
+  to { --docs-fade-top: 32px; --docs-fade-bottom: 0px; }
+}
+
+@utility docs-scroll-fade {
+  mask-image: linear-gradient(to bottom, transparent, black var(--docs-fade-top), black calc(100% - var(--docs-fade-bottom)), transparent);
+  animation: docs-scroll-fade linear;
+  animation-timeline: scroll(self);
+  scrollbar-width: none;
+}
+
+[data-docs] .docs-code {
+  --dc-code-keyword: #569cd6;
+  --dc-code-title: #dcdcaa;
+  --dc-code-variable: #9cdcfe;
+  --dc-code-decorator: #dcdcaa;
+  --dc-code-number: #b5cea8;
+  --dc-code-operator: #d4d4d4;
+  --dc-code-string: #ce9178;
+  --dc-code-regexp: #d16969;
+  --dc-code-builtin: #4ec9b0;
+  --dc-code-comment: #6a9955;
+  --dc-code-namespace: #4ec9b0;
+  --dc-code-escape: #d7ba7d;
+  --dc-text-code: #d4d4d4;
+}

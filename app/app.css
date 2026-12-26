@@ -1,0 +1,8 @@
+@import 'tailwindcss';
+@import '../styles/theme.css';
+@import './docs/docs.css';
+
+/* Scrolling past the end would show white behind the page. */
+html {
+  overscroll-behavior: none;
+}
