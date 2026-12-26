@@ -32,4 +32,4 @@ export interface UserProfilePopoutProps extends Omit<UserProfileDetails, 'onActi
     /** Classes for the profile. */
     className?: string;
 }
-export declare function UserProfilePopout({ user, username, status, pronouns, serverTag, colors, banner, bannerColor, badges, customStatus, about, activity, roles, mutualFriends, mutualServers, mutualServerCount, friendship, requestNote, onAccept, onIgnore, privateProfile, note, effect, editable, editableRoles, hidden, onShow, onDontShowAgain, moderator, actions, commands, onCommand, children, onOpenProfile, onAction, onRemoveRole, onSend, className, }: UserProfilePopoutProps): import("react").JSX.Element;
+export declare function UserProfilePopout({ user, username, status, pronouns, serverTag, colors, banner, bannerColor, badges, customStatus, about, activity, roles, mutualFriends, mutualServers, mutualServerCount, friendship, requestNote, onAccept, onIgnore, privateProfile, note, effect, editable, editableRoles, hidden, onShow, onDontShowAgain, moderator, actions, commands, onCommand, children, onOpenProfile, moreMenu, onAction, onRemoveRole, onSend, className, }: UserProfilePopoutProps): import("react").JSX.Element;

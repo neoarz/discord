@@ -16,4 +16,4 @@ export interface UserProfileSidebarProps extends Omit<UserProfileDetails, 'roles
     /** Classes for the outer box. */
     className?: string;
 }
-export declare function UserProfileSidebar({ user, username, status, pronouns, serverTag, colors, banner, bannerColor, badges, customStatus, about, activity, memberSince, mutualFriends, mutualServers, mutualServerCount, friendship, requestNote, onAccept, onIgnore, privateProfile, note, effect, hidden, onShow, onDontShowAgain, commands, onCommand, children, onOpenProfile, onAction, className, }: UserProfileSidebarProps): import("react").JSX.Element;
+export declare function UserProfileSidebar({ user, username, status, pronouns, serverTag, colors, banner, bannerColor, badges, customStatus, about, activity, memberSince, mutualFriends, mutualServers, mutualServerCount, friendship, requestNote, onAccept, onIgnore, privateProfile, note, effect, hidden, onShow, onDontShowAgain, commands, onCommand, children, onOpenProfile, moreMenu, onAction, className, }: UserProfileSidebarProps): import("react").JSX.Element;

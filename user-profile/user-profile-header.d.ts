@@ -35,8 +35,10 @@ export interface UserProfileActionButtonProps extends ComponentProps<'button'> {
     icon: IconName;
     /** The tooltip, also read by screen readers. */
     label: string;
+    /** A ContextMenu that opens beside the button when you click it. */
+    menu?: ReactNode;
 }
-export declare function UserProfileActionButton({ icon, label, className, ...props }: UserProfileActionButtonProps): import("react").JSX.Element;
+export declare function UserProfileActionButton({ icon, label, menu, className, ...props }: UserProfileActionButtonProps): import("react").JSX.Element;
 export interface UserProfileHeaderProps {
     /** The form of the profile, which decides all sizes. Use the same as on the User Profile around it. */
     type: UserProfileType;
