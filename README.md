@@ -36,4 +36,4 @@ Run `bun run check`, `lint` and `typecheck` before you push.
 
 ## License
 
-[MIT](LICENSE) for the code. Fonts and artwork belong to [their owners](THIRD_PARTY_NOTICES.md).
+The code of this repo is licensed under [MIT](LICENSE). Everything else the code uses is found in the [third party notices](THIRD_PARTY_NOTICES.md).
