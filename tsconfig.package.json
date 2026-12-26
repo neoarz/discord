@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "rootDir": ".",
+    "outDir": "dist/.compiled",
+    "types": ["vite/client"]
+  },
+  "include": ["components/**/*.ts", "components/**/*.tsx", "lib/**/*.ts"],
+  "exclude": ["components/**/examples"]
+}
