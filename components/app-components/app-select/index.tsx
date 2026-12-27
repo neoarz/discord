@@ -66,12 +66,14 @@ export function AppSelect({ options = [], value, defaultValue = [], multiple = f
   const hasEmoji = options.some(({ emoji }) => emoji);
   const selected = options.filter((option) => values.includes(optionValue(option)));
 
+  useAppSelectPopover(triggerRef, listRef, isShown && !open);
+  if (disabled && isOpened) setIsOpened(false);
+
   useLayoutEffect(() => {
     const list = listRef.current;
     const firstHidden = list?.children[MOST_VISIBLE];
-    if (list && firstHidden instanceof HTMLElement) list.style.maxHeight = `${firstHidden.offsetTop + BORDERS_WIDTH}px`;
+    if (list) list.style.maxHeight = firstHidden instanceof HTMLElement ? `${firstHidden.offsetTop + BORDERS_WIDTH}px` : '';
   }, [isShown, options]);
-  useAppSelectPopover(triggerRef, listRef, isShown && !open);
 
   useEffect(() => {
     if (!isOpened) return;
@@ -113,6 +115,7 @@ export function AppSelect({ options = [], value, defaultValue = [], multiple = f
   return (
     <div
       ref={ref}
+      data-discord-app-controls
       onKeyDown={closeOnEscape}
       onBlur={({ currentTarget, relatedTarget }) => relatedTarget && !currentTarget.contains(relatedTarget) && setIsOpened(false)}
       className={cn('relative w-[400px] max-w-full min-w-0 in-data-discord-app-field:w-full text-[16px]/[20px]', disabled && 'cursor-not-allowed opacity-50', className)}
@@ -157,12 +160,14 @@ export function AppSelect({ options = [], value, defaultValue = [], multiple = f
   );
 }
 
-export function AppSelectError({ children }: {
+export function AppSelectError({ children, className }: {
   /** What went wrong. */
   children: string;
+  /** Classes for the error line. */
+  className?: string;
 }) {
   return (
-    <p role="alert" className="mt-2 flex items-center gap-2 text-dc-text-feedback-critical">
+    <p role="alert" className={cn('my-1 flex items-center gap-2 text-[16px]/[20px] text-dc-text-feedback-critical', className)}>
       <Icon name="circle-error" size={16} className="shrink-0 text-dc-icon-feedback-critical" />
       {children}
     </p>

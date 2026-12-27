@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { cn } from '#utils';
 import { Icon } from '#components/icon';
 import { Tooltip } from '#components/tooltip';
@@ -18,6 +19,7 @@ export interface ChatBoxLimitProps {
 }
 
 export function ChatBoxLimit({ remaining, showCount = true, showNitroOffer, nitroLimit, className, onNitroClick }: ChatBoxLimitProps) {
+  const gradient = useId();
   return (
     <div className={cn('flex flex-col items-end text-[14px]/[18px]', className)}>
       <span className="flex h-6 items-center gap-1">
@@ -37,7 +39,14 @@ export function ChatBoxLimit({ remaining, showCount = true, showNitroOffer, nitr
       )}
       {showNitroOffer === true && (
         <div className="mt-2 flex max-w-full rounded-[8px] border border-dc-border-subtle bg-dc-background-surface-highest px-2 py-1">
-          <Icon name="nitro-wheel" size={18} className="shrink-0 text-dc-premium-tier-2-purple" />
+          <svg aria-hidden width="0" height="0" className="absolute">
+            <linearGradient id={gradient}>
+              <stop stopColor="var(--dc-premium-tier-2-purple-for-gradients)" />
+              <stop offset="0.502368" stopColor="var(--dc-premium-tier-2-purple-for-gradients-2)" />
+              <stop offset="1" stopColor="var(--dc-premium-tier-2-pink-for-gradients)" />
+            </linearGradient>
+          </svg>
+          <Icon name="nitro-wheel" size={18} className="shrink-0" fill={`url(#${gradient})`} />
           <span className="ml-1">
             Send longer messages with <button type="button" className="dc-focus-ring cursor-pointer rounded-[4px] text-dc-text-link hover:underline" onClick={onNitroClick}>Discord Nitro!</button>
           </span>

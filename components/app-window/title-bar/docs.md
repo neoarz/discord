@@ -17,7 +17,7 @@ Place it above everything else in the window. It draws the window buttons of mac
 </TitleBar>
 ```
 
-For Windows, set `platform="windows"` on both the `TitleBar` and the `TitleBarHistory`. The first changes the window buttons, the second the keys in the tooltips.
+For Windows, set `platform="windows"` on both the `TitleBar` and the `TitleBarHistory`. The first changes the window buttons. The second positions the arrows and search button and sets the shortcuts in their tooltips.
 
 ## Examples
 

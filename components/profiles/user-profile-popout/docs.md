@@ -22,6 +22,8 @@ Only `user` and `username` are needed. Everything else appears when you set it.
 | `game-sent` | Outgoing Game Friend Request |
 | `game-received` | Incoming Game Friend Request |
 
+Use `requestApplication` to show where the request came from. Pass `gameRequests` to show several games with individual Accept and Ignore buttons.
+
 ## Colors
 
 Set `colors` for a Nitro profile. The first color decides if the text is light or dark, in every theme of Discord. Write both as six digits, such as `#7a2f8f`. Short colors and names do not work.
@@ -31,6 +33,8 @@ A `nameStyle` on the `user` takes the effects of a [Display Name](/components/di
 ## Blocked and Ignored People
 
 With `hidden`, a question stands in the place of the profile. A click on Yes, show profile draws the profile and calls `onShow`. For someone you ignored there is also Don't show this again, which calls `onDontShowAgain` too.
+
+The profile then says that you blocked or ignored them.
 
 ## More Menu
 
@@ -42,6 +46,8 @@ moreMenu={<ContextMenu><ContextMenuItem>Block</ContextMenuItem></ContextMenu>}
 
 ## Clicks
 
+Set `canMessage={false}` to hide the message field. Enter sends the trimmed message. Changing `username` starts a fresh draft.
+
 `onOpenProfile` is called by the picture, the names and View Full Bio, which open the full profile in Discord. `onSend`, `onCommand` and `onRemoveRole` get what was sent or clicked. All other buttons call `onAction` with their name:
 
 | Action | Button |
@@ -49,9 +55,9 @@ moreMenu={<ContextMenu><ContextMenuItem>Block</ContextMenuItem></ContextMenu>}
 | `friend` | The friend button |
 | `more` | The three dots, which also open `moreMenu` |
 | `mod-view` | Open in Mod View |
+| `unignore` | Unignore, on the profile of someone you ignored |
 | `note` | The note beside the name |
 | `badge` | A badge |
-| `edit-badges` | The pencil of your own badges |
 | `all-badges` | The number of badges that do not fit |
 | `mutual-friends`, `mutual-servers` | The two parts of the line under the names |
 | `add-role` | The plus after the roles |

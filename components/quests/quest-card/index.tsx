@@ -6,6 +6,8 @@ import { QuestProgress } from '#components/quest-progress';
 import { QuestReward, QuestRewardBonus, QuestRewardGlow } from '#components/quest-reward';
 import { ServerBadgeStar } from '#components/server-badge';
 import { TextButton } from '#components/text-button';
+import { Tooltip } from '#components/tooltip';
+import completionImage from '#assets/quest-completion.webp';
 
 export type QuestCardAction = 'menu' | 'bonus' | 'details';
 
@@ -16,10 +18,12 @@ export interface QuestCardProps {
   reward: string;
   /** The URL of a picture of the reward, or `nitro` for the Nitro wheel. Without one, it draws orbs. */
   rewardImage?: string;
-  /** How many times more Orbs you get with Nitro, such as 1.2. Draws a pill after the reward. */
+  /** How many times more Orbs you get, such as 1.2. Draws a pill after the reward. */
   bonus?: number;
   /** You have Nitro. The pill for `bonus` then says "1.2x" in place of "Unlock 1.2x", and the card glows. */
   nitro?: boolean;
+  /** You get the bonus through Xbox Game Pass. The pill is blue and has no Nitro icon. */
+  xboxGamePass?: boolean;
   /** What to do. A long text is cut off until you point at the card. */
   description: string;
   /** Who pays for the quest, after "Promoted by". */
@@ -40,8 +44,14 @@ export interface QuestCardProps {
   state?: 'available' | 'accepted' | 'completed' | 'claimed';
   /** How much of the ring is green, from 0 to 100. Only used while `state` is `accepted`. */
   progress?: number;
+  /** Progress is being recorded right now. Hides errors and hints. */
+  progressing?: boolean;
+  /** The quest has ended. Hides the bonus and the text over the ring. */
+  expired?: boolean;
   /** The text of the main button, such as "Watch 30s". Without it, every `state` has its own. */
   buttonLabel?: string;
+  /** Shows a spinner on the main button while you accept the quest or claim the reward. */
+  loading?: boolean;
   /** The text of a second button for the site of the game, such as "Get the Game". */
   linkLabel?: string;
   /** Called by the play button on the picture, shown only when this is set. */
@@ -72,7 +82,7 @@ const ROUND_BUTTON =
 
 const COLLAPSED_HEIGHT = 104;
 
-export function QuestCard({ name, reward, rewardImage, bonus, nitro, description, promoter, endsAt, error, hint, image, logo, badges, state = 'available', progress = 0, buttonLabel, linkLabel, onPlay, onClick, onLinkClick, onAction, hovered, className, actions }: QuestCardProps) {
+export function QuestCard({ name, reward, rewardImage, bonus, nitro, xboxGamePass, description, promoter, endsAt, error, hint, image, logo, badges, state = 'available', progress = 0, progressing, expired, buttonLabel, loading, linkLabel, onPlay, onClick, onLinkClick, onAction, hovered, className, actions }: QuestCardProps) {
   const [textHeight, setTextHeight] = useState(COLLAPSED_HEIGHT);
   const [isInteracting, setIsInteracting] = useState(false);
   const isCut = textHeight > COLLAPSED_HEIGHT;
@@ -80,7 +90,9 @@ export function QuestCard({ name, reward, rewardImage, bonus, nitro, description
   const button = QUEST_CARD_BUTTONS[state];
   const isOrbs = rewardImage === undefined;
   const isClaimed = state === 'claimed';
-  const problem = error ?? hint;
+  const isComplete = state === 'completed' || isClaimed;
+  const problem = isComplete || progressing ? undefined : error ?? hint;
+  const playLabel = isComplete ? 'Watch again' : state === 'accepted' ? 'Continue watching' : expired ? 'Watch' : 'Start Video Quest';
 
   return (
     <article
@@ -98,7 +110,11 @@ export function QuestCard({ name, reward, rewardImage, bonus, nitro, description
           <div className="flex min-h-0 flex-1 flex-col p-3">
             <div className="flex justify-end gap-4">
               {badges && <div className="mr-auto flex items-center gap-2">{badges}</div>}
-              {onPlay && <button type="button" aria-label="Play" className={ROUND_BUTTON} onClick={onPlay}><Icon name="play" size={16} /></button>}
+              {onPlay && (
+                <Tooltip label={playLabel}>
+                  <button type="button" aria-label="Play" className={ROUND_BUTTON} onClick={onPlay}><Icon name="play" size={16} /></button>
+                </Tooltip>
+              )}
               <button type="button" aria-label="Actions" className={ROUND_BUTTON} onClick={() => onAction?.('menu')}><Icon name="more-horizontal" size={16} /></button>
             </div>
             {logo && <div className="mt-auto mb-1 text-[20px]/[24px] font-bold text-white [&_:is(img,svg)]:max-h-[34px] [&_:is(img,svg)]:max-w-[121px] [&_:is(img,svg)]:object-contain">{logo}</div>}
@@ -123,12 +139,14 @@ export function QuestCard({ name, reward, rewardImage, bonus, nitro, description
         </div>
       </div>
       <div className="relative isolate shrink-0">
-        {bonus && nitro && <QuestRewardGlow className="-z-1" />}
+        {!expired && bonus && nitro && <QuestRewardGlow className="-z-1" />}
         <div className="relative flex overflow-hidden transition-[max-height] duration-200" style={{ maxHeight: isOpen ? textHeight + 12 : COLLAPSED_HEIGHT }}>
-          <div className="relative z-1 flex flex-col justify-center py-3 pl-3">
+          <div className="z-1 flex flex-col justify-center py-3 pl-3">
+            {state === 'completed' && <div className="pointer-events-none absolute inset-0 motion-safe:animate-[dc-quest-completion_2s_ease-in-out_both] bg-[linear-gradient(180deg,rgba(45,199,113,.05),rgba(45,199,113,.1))] motion-reduce:hidden" />}
             {state !== 'available' ? (
               <div className="flex size-20 items-center justify-center">
-                <QuestProgress size={76} value={state === 'accepted' ? progress : 100} text={isOpen ? `${Math.floor(progress)}%` : undefined}><QuestReward image={rewardImage} size="100%" /></QuestProgress>
+                {isComplete && <span aria-hidden className="pointer-events-none absolute z-1 size-20 scale-140 bg-cover motion-reduce:bg-none!" style={{ backgroundImage: `url(${completionImage})` }} />}
+                <QuestProgress size={76} value={state === 'accepted' ? progress : 100} text={isOpen && !expired ? `${Math.floor(progress)}%` : undefined}><QuestReward image={rewardImage} size="100%" /></QuestProgress>
               </div>
             ) : (
               <QuestReward image={rewardImage} size={80} className="rounded-[9.4px]" />
@@ -150,7 +168,7 @@ export function QuestCard({ name, reward, rewardImage, bonus, nitro, description
                 {isOrbs && <Icon name="orbs" size={14} className="relative top-px mr-[3px] inline align-baseline" />}
                 {reward}
               </p>
-              {bonus && <QuestRewardBonus value={bonus} nitro={nitro} onClick={() => onAction?.('bonus')} />}
+              {!expired && bonus && <QuestRewardBonus value={bonus} nitro={nitro} xboxGamePass={xboxGamePass} onClick={() => onAction?.('bonus')} />}
             </div>
             <p className="text-[12px]/[16px] font-medium text-dc-text-muted">{description}</p>
           </div>
@@ -160,7 +178,7 @@ export function QuestCard({ name, reward, rewardImage, bonus, nitro, description
           {actions ?? (
             <>
               {linkLabel && <Button variant="secondary" size="md" onClick={onLinkClick}>{linkLabel}</Button>}
-              {!(linkLabel && state === 'accepted' && !buttonLabel) && <Button size="md" variant={buttonLabel ? 'primary' : button.variant} disabled={state === 'accepted' && !buttonLabel} onClick={onClick}>{buttonLabel ?? button.label}</Button>}
+              {!(linkLabel && state === 'accepted' && !buttonLabel) && <Button size="md" loading={loading} variant={buttonLabel ? 'primary' : button.variant} disabled={state === 'accepted' && !buttonLabel} onClick={onClick}>{buttonLabel ?? button.label}</Button>}
             </>
           )}
         </div>

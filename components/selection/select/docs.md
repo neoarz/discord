@@ -15,7 +15,7 @@ const [role, setRole] = useState<string>();
 />
 ```
 
-With one choice, leaving the open list with Tab or a click elsewhere takes the highlighted option, as in Discord. Escape closes the list without a change.
+With one choice, Tab in the open list takes the highlighted option. Escape or a click elsewhere closes the list without a change.
 
 ## Loading
 
@@ -34,7 +34,7 @@ options={[
 
 ## The List Alone
 
-`SelectList` is the list without the box, for choices that are always in view. It keeps nothing: change `selected` in `onPick`.
+`SelectList` is the list without the box and without a frame, for choices that are always in view. It keeps nothing: change `selected` in `onPick`.
 
 ```tsx
 <SelectList id="roles" options={ROLES} selected={roles} activeIndex={null} usesMouse onPick={({ label }) => setRoles([label])} />

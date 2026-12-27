@@ -6,7 +6,7 @@ For a value that is secret, set `hiddenText`. The button still copies the real v
 <CopyInput value={webhookUrl} hiddenText="Click to copy the address" />
 ```
 
-After a click, the box turns green. If the browser does not allow copying, it turns red. To decide this yourself, set `state`.
+After a click, the box turns green for one second. If the browser does not allow copying, it turns red. To decide this yourself, set `state`.
 
 ## Examples
 

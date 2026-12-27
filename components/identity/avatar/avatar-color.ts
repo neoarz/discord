@@ -69,7 +69,7 @@ function splitUntil(boxes: Box[], size: number, order: typeof byCount) {
 }
 
 /** Discord reads five colors from the avatar (median cut, every tenth pixel) and takes the first. */
-function mainColor({ data }: ImageData): string | undefined {
+function mainColor({ data }: ImageData): string {
   const histogram = new Map<number, number>();
   const min: [number, number, number] = [31, 31, 31];
   const max: [number, number, number] = [0, 0, 0];
@@ -84,7 +84,7 @@ function mainColor({ data }: ImageData): string | undefined {
     const key = (color[0] << 10) + (color[1] << 5) + color[2];
     histogram.set(key, (histogram.get(key) ?? 0) + 1);
   }
-  if (histogram.size === 0) return undefined;
+  if (histogram.size === 0) return 'rgb(0 0 0)';
   const boxes = [new Box(histogram, min, max)];
   splitUntil(boxes, 4, byCount);
   splitUntil(boxes, 5, byCountAndVolume);

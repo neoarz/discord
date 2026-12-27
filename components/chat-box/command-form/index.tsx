@@ -7,7 +7,7 @@ export interface CommandFormOption {
   readonly name: string;
   /** What was filled in: text, or a Mention. Leave it out for an empty option. */
   readonly value?: ReactNode;
-  /** Draws a red edge, for a value that is missing or wrong. */
+  /** Draws a red edge for a missing or wrong value once you leave the option. */
   readonly invalid?: boolean;
   /** Draws the edge of the option you are filling in. */
   readonly selected?: boolean;
@@ -29,17 +29,18 @@ export function CommandForm({ name, options = [], remainingCount = 0, className 
   return (
     <div className={cn('-mt-2 -mb-1 -ml-1 flex flex-wrap', className)}>
       <span className="mr-1 ml-1 pt-2 font-semibold">/{name}</span>
-      {options.map((option) => (
+      {options.map((option, index) => (
         <span
           key={option.name}
           className={cn(
-            'mt-1.5 mr-1.5 flex max-w-[calc(100%-30px)] self-start rounded-[4px] border border-dc-background-base-lowest bg-dc-background-mod-normal dc-light:border-dc-interactive-background-selected dc-light:bg-dc-background-base-lower',
+            'mt-1.5 flex max-w-[calc(100%-30px)] self-start rounded-[4px] border border-dc-background-base-lowest bg-dc-background-mod-normal dc-light:border-dc-interactive-background-selected dc-light:bg-dc-background-base-lower',
+            index === options.length - 1 ? 'mr-1.5' : 'mr-2',
             option.selected && 'border-[Highlight]! dc-light:border-[Highlight]!',
-            option.invalid && 'border-dc-red-400! dc-light:border-dc-red-400!',
+            option.invalid && !option.selected && 'border-dc-red-400! dc-light:border-dc-red-400!',
           )}
         >
           <span className="shrink-0 rounded-l-[4px] bg-dc-background-surface-high px-2 py-px select-none dc-light:bg-dc-background-base-lowest">{option.name}</span>
-          <span className="min-w-5 flex-1 px-2 py-px whitespace-pre-wrap">{option.value}</span>
+          <span className="min-w-4 flex-1 px-2 py-px whitespace-pre-wrap">{option.value}</span>
         </span>
       ))}
       {remainingCount > 0 && <span className="flex-1 pt-2 pl-1 whitespace-nowrap text-dc-text-muted select-none">{trailingText(remainingCount, options.length > 0)}</span>}

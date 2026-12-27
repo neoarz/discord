@@ -44,6 +44,8 @@ export interface MessageReplyContext {
   readonly user?: User;
   /** A UserProfilePopout that opens beside the picture or name of that person when you click it. */
   readonly profile?: ReactNode;
+  /** The ServerTag after the name. */
+  readonly userTag?: ReactNode;
   /** The text of that message, in Discord Markdown, cut off after one line. Leave it out when the message has only an attachment. */
   readonly text?: string;
   /** The icon after the text. Without `text` it also chooses the words, such as `Click to see sticker`. `message` has words but no icon, for a message made of App Components. `true` is the same as `image`. */
@@ -81,6 +83,8 @@ export interface MessageCommandContext {
   readonly user: User;
   /** A UserProfilePopout that opens beside the picture or name of that person when you click it. */
   readonly profile?: ReactNode;
+  /** The ServerTag after the name. */
+  readonly userTag?: ReactNode;
   /** The name of the command, without the slash. Leave it out to write that they started an activity. */
   readonly command?: string;
   /** What was filled in, in the popout that a click on the command opens. */
@@ -157,25 +161,28 @@ function JumpSpine({ onClick }: { onClick: () => void }) {
   );
 }
 
-function Reply({ user, profile, text = '', attachment, media: moment, system, forwarded, mention, state, isCompact, onPress }: MessageReplyContext & { isCompact?: boolean; onPress: PressPart }) {
+function Reply({ user, profile, userTag, text = '', attachment, media: moment, system, forwarded, mention, state, isCompact, commandTarget, onPress }: MessageReplyContext & { isCompact?: boolean; commandTarget?: boolean; onPress: PressPart }) {
   const isEmpty = !text && !moment;
-  const media = attachment || isEmpty ? MESSAGE_ATTACHMENTS[typeof attachment === 'string' ? attachment : 'image'] : undefined;
+  const media = attachment || (isEmpty && !state) ? MESSAGE_ATTACHMENTS[typeof attachment === 'string' ? attachment : 'image'] : undefined;
   const placeholder = moment ? undefined : state ? PLACEHOLDERS[state] : isEmpty && media?.placeholder;
   const preview = moment ? <MediaMoment {...moment} /> : placeholder ? <span className="pr-0.5 italic">{placeholder}</span> : <div className="min-w-0" inert><Markdown type="reply" className={cn(REPLY_TEXT_CLASS, messageDirection(text))}>{text}</Markdown></div>;
   return (
     <>
-      {system ? SYSTEM_ICONS[system] : user && state !== 'blocked' && !isCompact ? <ContextAvatar user={user} profile={profile} onPress={() => onPress('reply-author')} /> : <ReplyBadge />}
+      {commandTarget && (isCompact || !user || state === 'blocked' || state === 'unavailable' || state === 'deleted') ? (
+        <Icon name="chat" size={16} className="mr-1 shrink-0" />
+      ) : system ? SYSTEM_ICONS[system] : user && state !== 'blocked' && !isCompact ? <ContextAvatar user={user} profile={profile} onPress={() => onPress('reply-author')} /> : <ReplyBadge />}
       {!system && user?.app && <AppTag verified={user.app === 'verified'} className="top-0 mr-1 ml-0" />}
       {!system && user && <ContextName user={user} profile={profile} mention={mention} onPress={() => onPress('reply-author')} />}
+      {!system && user && userTag && <ContextTag>{userTag}</ContextTag>}
+      {forwarded && state !== 'deleted' && <Icon name="arrow-angle-right-up" size={20} className="mr-1 shrink-0 text-dc-interactive-icon" />}
       {state === 'deleted' ? (
         <div className="min-w-0 truncate">{preview}</div>
       ) : (
         <div {...pressable(() => onPress('reply'))} aria-label={placeholder || moment?.title || text} data-discord-jump="" className="dc-focus-ring flex max-h-[1.25em] min-w-0 cursor-pointer overflow-hidden rounded-[4px] group-has-[[data-discord-jump]:hover]/context:text-dc-text-strong">
-          {forwarded && <Icon name="arrow-angle-right-up" size={20} className="mr-1 shrink-0" />}
           {preview}
         </div>
       )}
-      {media?.icon && !state && <Icon name={media.icon} size={20} className="ml-1 shrink-0" style={{ width: media.width }} />}
+      {media?.icon && (!state || state === 'blocked' || state === 'ignored') && <Icon name={media.icon} size={20} className="ml-1 shrink-0" style={{ width: media.width }} />}
     </>
   );
 }
@@ -190,15 +197,16 @@ function MediaMoment({ title, time, type }: NonNullable<MessageReplyContext['med
   );
 }
 
-const REPLY_TEXT_CLASS = 'line-clamp-1 w-full break-all [&_.dc-emoji]:size-[1.25em] [&_.dc-emoji]:align-text-top';
+const REPLY_TEXT_CLASS = 'line-clamp-1 w-full break-all font-(--dc-weight-body) [&_.dc-emoji]:size-[1.25em] [&_.dc-emoji]:align-text-top';
 
-function Command({ user, profile, command, options, target, blocked, isCompact, onPress }: MessageCommandContext & { isCompact: boolean; onPress: PressPart }) {
+function Command({ user, profile, userTag, command, options, target, blocked, isCompact, onPress }: MessageCommandContext & { isCompact: boolean; onPress: PressPart }) {
   return (
     <>
       <span className={SPINE_CLASS} />
       {blocked || (isCompact && command !== undefined) ? <CommandBadge /> : <ContextAvatar user={user} profile={profile} onPress={() => onPress('command-user')} />}
       <ContextName user={user} profile={profile} onPress={() => onPress('command-user')} />
-      {command === undefined && <>{' started an '}<span {...pressable(() => onPress('activity'))} className="dc-focus-ring cursor-pointer rounded-[4px] font-medium text-dc-text-link opacity-64">activity</span></>}
+      {userTag && <ContextTag>{userTag}</ContextTag>}
+      {command === undefined && <>{' started an '}<span {...pressable(() => onPress('activity'))} className="dc-focus-ring cursor-pointer rounded-[4px] font-medium text-dc-text-link opacity-64 hover:underline">activity</span></>}
       {command !== undefined && <span>{' used '}</span>}
       {command !== undefined && (target ? (
         <span className="shrink-0 font-medium text-dc-text-link opacity-64">{command}</span>
@@ -206,7 +214,7 @@ function Command({ user, profile, command, options, target, blocked, isCompact, 
         <CommandChip command={command} options={options} onPress={() => onPress('command')} />
       ))}
       {target && <Icon name="chevron-small-right" size={12} className="mr-0.5 shrink-0" />}
-      {target && ('type' in target ? <Reply {...target} onPress={onPress} /> : <>{!isCompact && <ContextAvatar user={target} onPress={() => onPress('command-target')} />}<ContextName user={target} target onPress={() => onPress('command-target')} /></>)}
+      {target && ('type' in target ? <Reply {...target} commandTarget isCompact={isCompact} onPress={onPress} /> : <>{!isCompact && <ContextAvatar user={target} onPress={() => onPress('command-target')} />}<ContextName user={target} target onPress={() => onPress('command-target')} /></>)}
     </>
   );
 }
@@ -219,7 +227,7 @@ function CommandChip({ command, options, onPress }: { command: string; options: 
     </span>
   );
   if (!options) return chip;
-  return <Popout side="top" align="center" spacing={5} content={<CommandOptions command={command} options={options} />}>{chip}</Popout>;
+  return <Popout side="top" align="center" animation="fade" content={<CommandOptions command={command} options={options} />}>{chip}</Popout>;
 }
 
 function CommandOptions({ command, options }: { command: string; options: readonly MessageCommandOption[] }) {
@@ -236,6 +244,10 @@ function CommandOptions({ command, options }: { command: string; options: readon
 
 function ContextAvatar({ user, profile, onPress }: { user: User; profile?: ReactNode; onPress: () => void }) {
   return <ProfileTrigger profile={profile}><img className="mr-1 size-4 shrink-0 cursor-pointer rounded-full object-cover" src={user.avatar} alt="" onClick={onPress} /></ProfileTrigger>;
+}
+
+function ContextTag({ children }: { children: ReactNode }) {
+  return <span className="mr-1 -ml-0.5 flex shrink-0 opacity-64 [&_img]:size-3 [&_svg]:size-3">{children}</span>;
 }
 
 function ContextName({ user, profile, mention, target, onPress }: { user: User; profile?: ReactNode; mention?: boolean; target?: boolean; onPress: () => void }) {

@@ -4,7 +4,7 @@ Pass a Chat Box to `chatBox` of a [Chat](/components/chat), or use it alone. It 
 
 The box keeps the text itself. It starts with `defaultValue`, and you follow it with `onChange`, as on a normal `textarea`. There is no `value`, so give the box a new `key` to empty it, for example a number that grows each time you send.
 
-`onSubmit` is called by the Enter key, and by the send button that `showSendButton` adds. It is not called while the box is empty. Shift+Enter starts a new line, and so does Enter inside a code block that is still open.
+`onSubmit` is called by the Enter key, and by the send button that `showSendButton` adds. It is not called while the box is empty. Shift+Enter and Alt+Enter start a new line. Enter does too inside an open code block.
 
 ```tsx
 <ChatBox
@@ -27,6 +27,7 @@ To use Enter for something else, such as a suggestion in an [Autocomplete](/comp
 | `bars` | `ChatBoxReplyBar`, `ChatBoxBar` or `CommandFormBar`, joined to the top of the box |
 | `floatingBars` | `ChatBoxWelcomeBar`, above the other bars |
 | `attachments` | `ChatBoxStickers`, then [Upload Preview](/components/upload-preview) |
+| `command` | The app icon in place of the plus. Set `showEmoji` when the current option takes text |
 | `children` | [Command Form](/components/command-form), or text with a [Mention](/components/mention), drawn in place of the text box |
 | `voiceRecorder` | [Voice Recorder](/components/voice-recorder), in place of the text and all buttons |
 
@@ -48,7 +49,7 @@ A message can have 2000 characters, or 4000 with `nitro`. The number of characte
 
 ## When You Cannot Write
 
-Set `disabled` in a channel where you can read but not write, and say so in `placeholder`. For other reasons, draw a notice in place of the Chat Box.
+Set `disabled` in a channel where you can read but not write, and optionally pass a different `placeholder`. The box hides the draft until you can write again. For other reasons, draw a notice in place of the Chat Box.
 
 - `ChatBoxTimeoutNotice` is for a timeout; set `remaining` to the time left, and show a `ChatBoxTimeoutCard` once when it begins
 - `ChatBoxRequestNotice` is for a message from someone you do not know, with `onAccept` and `onDecline`

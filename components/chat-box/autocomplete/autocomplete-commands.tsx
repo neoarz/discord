@@ -39,7 +39,7 @@ export function AutocompleteCommand({ name, description, options = [], user, com
       {...props}
     >
       <span className="flex h-10 items-center text-dc-interactive-text">
-        {user && !compact && <img className="mt-1 mr-4 size-8 shrink-0 self-start rounded-full object-cover" src={user.avatar} alt="" />}
+        {!compact && <AutocompleteCommandImage user={user} className={cn('mt-1 mr-4 size-8 self-start', user && 'rounded-full object-cover')} />}
         <span className="flex min-w-0 grow flex-col overflow-hidden">
           <span className="flex items-center">
             <span className="shrink-0 truncate text-[16px]/[20px] font-medium text-dc-interactive-text-active">/{name}</span>
@@ -61,8 +61,10 @@ export function AutocompleteCommand({ name, description, options = [], user, com
 export interface AutocompleteCommandGroup {
   /** The app. Leave it out for the commands of Discord itself, which are named Built-In. */
   readonly user?: User;
+  /** A Frequently Used group with a clock. Give each command its own `user` for the app picture and name. */
+  readonly frequent?: boolean;
   /** The commands below the name of the app. An empty list says that you may not use any. */
-  readonly commands: readonly Pick<AutocompleteCommandProps, 'name' | 'description' | 'options'>[];
+  readonly commands: readonly Pick<AutocompleteCommandProps, 'name' | 'description' | 'options' | 'user'>[];
   /** Draws gray bars below the commands while more of them load. */
   readonly loading?: boolean;
 }
@@ -81,42 +83,55 @@ export interface AutocompleteCommandBrowserProps {
 export function AutocompleteCommandBrowser({ groups, defaultSelectedIndex = 0, className, onSelect }: AutocompleteCommandBrowserProps) {
   const [filteredIndex, setFilteredIndex] = useState<number>();
   const listRef = useRef<HTMLDivElement>(null);
-  const selectedIndex = filteredIndex ?? defaultSelectedIndex;
+  const [activeIndex, setActiveIndex] = useState(defaultSelectedIndex);
+  const selectedIndex = filteredIndex ?? activeIndex;
   const shown = filteredIndex === undefined ? groups : groups.slice(filteredIndex, filteredIndex + 1);
 
   function filter(index: number) {
     setFilteredIndex(index === filteredIndex ? undefined : index);
+    setActiveIndex(0);
     listRef.current?.scrollTo(0, 0);
+  }
+
+  function trackGroup() {
+    const list = listRef.current;
+    if (!list || filteredIndex !== undefined) return;
+    const top = list.getBoundingClientRect().top + 20;
+    const active = Array.from(list.children).findLastIndex((group) => group.getBoundingClientRect().top <= top);
+    setActiveIndex(Math.max(0, active));
   }
 
   return (
     <div className={cn('flex h-[420px] overflow-hidden rounded-[5px] bg-dc-background-surface-high font-dc whitespace-nowrap shadow-[var(--dc-shadow-border),var(--dc-shadow-high)]', className)}>
       <div className="w-12 shrink-0 overflow-y-auto bg-dc-background-base-lowest px-2 pt-4 [scrollbar-width:none]">
-        {groups.map(({ user }, index) => (
-          <div key={groupName(user)}>
-            {!user && index > 0 && <hr className="my-2 border-dc-border-subtle" />}
-            <Tooltip label={groupName(user)} side="right">
+        {groups.map(({ user, frequent }, index) => (
+          <div key={groupName(user, frequent)}>
+            {!user && !frequent && index > 0 && <hr className="my-2 border-dc-border-subtle" />}
+            <Tooltip label={groupName(user, frequent)} side="right">
               <button
                 type="button"
-                aria-label={groupName(user)}
+                aria-label={groupName(user, frequent)}
                 aria-pressed={index === selectedIndex}
                 className={cn('dc-focus-ring mb-2 flex size-8 cursor-pointer items-center justify-center overflow-hidden rounded-[16px] transition-[border-radius] duration-150 hover:rounded-[10px] aria-pressed:rounded-[10px]', !user && 'rounded-[8px] text-dc-interactive-text hover:bg-dc-interactive-background-hover hover:text-dc-interactive-text-hover aria-pressed:bg-dc-background-base-low aria-pressed:text-dc-interactive-text-active dc-light:aria-pressed:text-dc-primary-500')}
                 onClick={() => filter(index)}
               >
-                <AutocompleteCommandImage user={user} className={user ? 'size-8' : 'size-6'} />
+                <AutocompleteCommandImage user={user} frequent={frequent} className={user ? 'size-8' : 'size-6'} />
               </button>
             </Tooltip>
           </div>
         ))}
       </div>
-      <div ref={listRef} role="listbox" aria-label="Commands" className="dc-scrollbar-thin min-w-0 flex-1 overflow-y-auto py-2 pl-2" onKeyDown={(event) => moveFocus(event, '[role="option"]')}>
-        {shown.map(({ user, commands, loading }) => (
-          <div key={groupName(user)} role="group" aria-label={groupName(user)} className="mb-4 last:mb-0">
-            <h3 className="sticky -top-2 z-1 flex h-8 items-center gap-2 bg-dc-background-surface-high px-2 text-[14px]/[18px] font-semibold text-dc-text">
-              <AutocompleteCommandImage user={user} className="size-4" />
-              {groupName(user)}
+      <div ref={listRef} onScroll={trackGroup} role="listbox" aria-label="Commands" className="dc-scrollbar-thin min-w-0 flex-1 overflow-y-auto py-2 pl-2" onKeyDown={(event) => moveFocus(event, '[role="option"]')}>
+        {shown.map(({ user, frequent, commands, loading }) => (
+          <div key={groupName(user, frequent)} role="group" aria-label={groupName(user, frequent)} className="mb-4 last:mb-0">
+            <h3 className="sticky -top-2 z-1 flex h-8 items-center gap-1 bg-dc-background-surface-high px-2 text-[14px]/[18px] font-semibold text-dc-text">
+              <AutocompleteCommandImage user={user} frequent={frequent} className={cn('size-4 text-dc-interactive-text', user && 'rounded-full')} />
+              {groupName(user, frequent)}
             </h3>
-            {commands.map((command) => <AutocompleteCommand key={command.name} user={user} compact className="mx-0 w-full" onClick={() => onSelect?.(command.name, user)} {...command} />)}
+            {commands.map((command) => {
+              const app = command.user ?? user;
+              return <AutocompleteCommand key={`${app?.name}:${command.name}`} {...command} user={app} compact={!frequent} className="mx-0 w-full" onClick={() => onSelect?.(command.name, app)} />;
+            })}
             {loading && LOADING_WIDTHS.map(([name, description, source]) => (
               <div key={name} aria-hidden className="flex h-14 items-center p-2 *:rounded-[16px]">
                 <span className="flex min-w-0 grow flex-col gap-2 *:h-4 *:rounded-[16px]">
@@ -126,7 +141,7 @@ export function AutocompleteCommandBrowser({ groups, defaultSelectedIndex = 0, c
                 <span className="ml-4 h-4 shrink-0 bg-dc-background-base-low" style={{ width: source }} />
               </div>
             ))}
-            {commands.length === 0 && !loading && <AutocompleteMessage className="h-[340px]">You don't have permission to use any commands from <strong className="font-bold">{groupName(user)}</strong></AutocompleteMessage>}
+            {commands.length === 0 && !loading && <AutocompleteMessage className="h-[340px]">You don't have permission to use any commands from <strong className="font-bold">{groupName(user, frequent)}</strong></AutocompleteMessage>}
           </div>
         ))}
       </div>
@@ -136,11 +151,11 @@ export function AutocompleteCommandBrowser({ groups, defaultSelectedIndex = 0, c
 
 const LOADING_WIDTHS = [[96, 420, 72], [72, 260, 54], [112, 340, 88]] as const;
 
-function groupName(user: User | undefined): string {
-  return user?.name ?? 'Built-In';
+function groupName(user: User | undefined, frequent?: boolean): string {
+  return frequent ? 'Frequently Used' : user?.name ?? 'Built-In';
 }
 
-function AutocompleteCommandImage({ user, className }: { user?: User; className: string }) {
+function AutocompleteCommandImage({ user, frequent, className }: { user?: User; frequent?: boolean; className: string }) {
   if (user) return <img className={cn('shrink-0 rounded-[inherit] object-cover', className)} src={user.avatar} alt="" />;
-  return <Icon name="slash-box" className={cn('shrink-0', className)} />;
+  return <Icon name={frequent ? 'clock' : 'slash-box'} className={cn('shrink-0', className)} />;
 }

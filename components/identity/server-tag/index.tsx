@@ -22,13 +22,24 @@ export interface ServerTagProps extends ServerTagDetails, Omit<ComponentProps<'s
   muted?: boolean;
 }
 
-export function ServerTag({ name, badge, badgeColors, image, size = 'sm', muted, className, ...props }: ServerTagProps) {
+export function ServerTag({ name, badge, badgeColors, image, size = 'sm', muted, className, onClick, onKeyDown, ...props }: ServerTagProps) {
   const [failedImage, setFailedImage] = useState<string>();
   return (
     <span
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onClick={onClick}
+      onKeyDown={onClick ? (event) => {
+        onKeyDown?.(event);
+        if (event.defaultPrevented || (event.key !== 'Enter' && event.key !== ' ')) return;
+        event.preventDefault();
+        event.currentTarget.click();
+      } : onKeyDown}
       className={cn(
-        'relative -mt-0.5 inline-flex shrink-0 items-center rounded-[4px] bg-dc-background-mod-strong px-1 align-middle font-dc text-[12px]/[16px] font-semibold text-dc-text select-none hover:bg-dc-background-mod-muted',
-        size === 'md' && 'mt-0 h-6 font-normal rounded-[8px] border border-dc-border-muted bg-dc-background-mod-subtle px-2 transition-colors duration-50 ease-in hover:bg-dc-background-mod-strong hover:duration-150 hover:ease-out',
+        'relative -mt-0.5 inline-flex shrink-0 items-center rounded-[4px] bg-dc-background-mod-strong px-1 align-middle font-dc text-[12px]/[16px] font-semibold text-dc-text select-none',
+        onClick && 'dc-focus-ring cursor-pointer transition-[background] duration-100 ease-[ease-in-out] hover:bg-dc-background-mod-muted',
+        size === 'md' && 'mt-0 h-6 font-normal rounded-[8px] border border-dc-border-muted bg-dc-background-mod-subtle px-2',
+        size === 'md' && onClick && 'transition-colors duration-50 ease-in hover:bg-dc-background-mod-strong hover:duration-150 hover:ease-out',
         muted && 'opacity-30',
         className,
       )}
@@ -37,7 +48,8 @@ export function ServerTag({ name, badge, badgeColors, image, size = 'sm', muted,
       <span className="flex max-w-[70px] items-center overflow-hidden whitespace-nowrap">
         {image && failedImage !== image && <img className="mr-0.5 size-3.5 shrink-0" src={image} alt="" onError={() => setFailedImage(image)} />}
         {badge && !image && <ServerTagBadgeIcon badge={badge} colors={badgeColors} />}
-        {name}
+        <span className="sr-only">Server Tag: {name}</span>
+        <span aria-hidden>{name}</span>
       </span>
     </span>
   );

@@ -3,6 +3,6 @@ export interface SearchEntry {
   readonly title: string;
   readonly trail: readonly string[];
   readonly type: 'page' | 'heading';
-  readonly keywords: string;
+  readonly keywords: readonly string[];
   readonly isCommon?: boolean;
 }

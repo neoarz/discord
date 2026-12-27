@@ -1,7 +1,7 @@
 import { useId, useState, type ReactNode } from 'react';
 import { cn } from '#utils';
 import { Icon } from '#components/icon';
-import { ThemePickerTile } from '#components/theme-picker';
+import { movePickerFocus, ThemePickerTile } from '#components/theme-picker';
 import { Tooltip } from '#components/tooltip';
 import { COLOR_THEME_PICKER_THEMES, type ColorTheme } from './color-theme-picker-themes';
 
@@ -54,11 +54,12 @@ export function ColorThemePicker({ themes = COLOR_THEME_PICKER_THEMES, defaultVa
         </div>
         {actions && <div className="flex shrink-0 gap-3">{actions}</div>}
       </div>
-      <div role="radiogroup" aria-label="Color Themes" className="flex flex-wrap gap-2 pt-6">
+      <div role="radiogroup" aria-orientation="horizontal" onKeyDown={movePickerFocus} aria-label="Color Themes" className="flex flex-wrap gap-2 pt-6">
         <span className="relative">
           <ThemePickerTile
             label="Custom Theme"
-            selected={selected === 'Custom Theme'}
+            tabIndex={0}
+            showSelectionCircle={Boolean(custom) && selected === 'Custom Theme'}
             background={custom && `${SHADES.custom}, ${custom}`}
             className="flex items-center justify-center text-dc-interactive-icon shadow-[inset_0_0_0_1px_var(--dc-border-strong)] [--custom-theme-shade:var(--dc-opacity-black-40)] dc-light:[--custom-theme-shade:var(--dc-background-mod-subtle)]"
             onClick={() => (custom ? pick('Custom Theme') : onSelect?.('Custom Theme'))}
@@ -67,8 +68,8 @@ export function ColorThemePicker({ themes = COLOR_THEME_PICKER_THEMES, defaultVa
           </ThemePickerTile>
           {!custom && <NewRing />}
         </span>
-        {themes.map((theme) => (
-          <ThemePickerTile key={theme.name} label={theme.name} selected={theme.name === selected} background={colorThemePickerBackground(theme)} onClick={() => pick(theme.name)} />
+        {themes.map((theme, index) => (
+          <ThemePickerTile key={theme.name} tabIndex={index === 0 ? 0 : undefined} label={theme.name} selected={theme.name === selected} background={colorThemePickerBackground(theme)} onClick={() => pick(theme.name)} />
         ))}
       </div>
     </div>

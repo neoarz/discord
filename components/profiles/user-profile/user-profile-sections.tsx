@@ -12,6 +12,7 @@ import { ServerIcon } from '#components/server-icon';
 import { Spinner } from '#components/spinner';
 import { TextButton } from '#components/text-button';
 import { Tooltip } from '#components/tooltip';
+import type { UserProfileType } from './user-profile-header';
 import profilePreviewImage from '#assets/profile-preview.svg';
 import streamStartedImage from '#assets/stream-started.svg';
 
@@ -36,8 +37,8 @@ export interface UserProfileSectionProps {
 
 export function UserProfileSection({ title, variant = 'default', icon, children, className }: UserProfileSectionProps) {
   return (
-    <section className={cn('flex flex-col gap-2 font-dc', className)}>
-      <h2 className={cn('flex items-center gap-1 text-[12px]/[16px] select-none', SECTION_TITLES[variant])}>{title}{icon && <Icon name={icon} size={12} />}</h2>
+    <section className={cn('flex flex-col gap-2 font-dc has-[>h2:only-child]:hidden', className)}>
+      <h2 className={cn('flex items-center gap-0.5 text-[12px]/[16px] select-none', SECTION_TITLES[variant])}>{title}{icon && <Icon name={icon} size={12} />}</h2>
       {children}
     </section>
   );
@@ -47,7 +48,20 @@ export function UserProfileCard({ className, ...props }: ComponentProps<'div'>) 
   return <div className={cn('relative shrink-0 rounded-[8px] bg-dc-user-profile-overlay-background p-2 font-dc dc-light:border dc-light:border-dc-border-muted group-data-[discord-theme=dark]/profile:border-0!', className)} {...props} />;
 }
 
+export interface UserProfileRequestApplication {
+  /** The name of the app where the request started. */
+  readonly name: string;
+  /** The URL of its icon. */
+  readonly icon: string;
+}
+
 export interface UserProfileFriendRequestProps {
+  /** The form of the profile around it. In `modal` the Accept button is gray. */
+  type?: UserProfileType;
+  /** Where the request came from. */
+  application?: UserProfileRequestApplication;
+  /** The request is for a Game Friend. Needs `application`. */
+  game?: boolean;
   /** Who sent the request. */
   name: string;
   /** The message with the request. It is hidden until you click View Request. */
@@ -60,26 +74,34 @@ export interface UserProfileFriendRequestProps {
   className?: string;
 }
 
-export function UserProfileFriendRequest({ name, note, onAccept, onIgnore, className }: UserProfileFriendRequestProps) {
-  const [revealed, setRevealed] = useState(false);
+export function UserProfileFriendRequest({ type, name, note, application, game, onAccept, onIgnore, className }: UserProfileFriendRequestProps) {
   return (
     <UserProfileCard className={cn('flex flex-col gap-2 overflow-hidden px-3 py-2.5', className)}>
-      <span className="text-[14px]/[18px]"><strong className="font-semibold">{name}</strong> sent you a friend request.</span>
-      {note && (
-        <div className="relative rounded-[4px] border border-dc-border-muted bg-dc-background-mod-subtle p-3">
-          {!revealed && <div className="absolute inset-0 flex items-center justify-center"><Button variant="secondary" size="sm" icon="eye" onClick={() => setRevealed(true)}>View Request</Button></div>}
-          <div className={cn('text-[16px]/[20px] font-medium', !revealed && 'invisible')}>{note}</div>
-        </div>
-      )}
+      <span className="text-[14px]/[18px]">
+        <strong className="font-semibold">{name}</strong> sent you a {game && application ? <strong className="font-semibold">Game Friend</strong> : 'friend'} request{application && <> from <img src={application.icon} alt="" className="inline-block size-4 rounded-[4px] align-bottom" /> <strong className="font-semibold">{application.name}</strong></>}.
+      </span>
+      {note && <RequestNote key={JSON.stringify([name, application?.name, game, note])} note={note} />}
       <div className="flex items-center gap-2">
-        <Button variant="primary" size="sm" onClick={onAccept}>Accept</Button>
+        <Button variant={type === 'modal' ? 'secondary' : 'primary'} size="sm" onClick={onAccept}>Accept</Button>
         <Button variant="secondary" size="sm" onClick={onIgnore}>Ignore</Button>
       </div>
     </UserProfileCard>
   );
 }
 
+function RequestNote({ note }: { note: string }) {
+  const [revealed, setRevealed] = useState(false);
+  return (
+    <div className="relative rounded-[4px] border border-dc-border-muted bg-dc-background-mod-subtle p-3">
+      {!revealed && <div className="absolute inset-0 flex items-center justify-center"><Button variant="secondary" size="sm" icon="eye" onClick={() => setRevealed(true)}>View Request</Button></div>}
+      <div className={cn('text-[16px]/[20px] font-medium', !revealed && 'invisible')}>{note}</div>
+    </div>
+  );
+}
+
 export interface UserProfileProvisionalProps {
+  /** The URL of the icon before the game name. */
+  gameIcon?: string;
   /** The game they come from, written as "This Minecraft user". */
   game?: string;
   /** Called by the link Learn more. */
@@ -88,12 +110,12 @@ export interface UserProfileProvisionalProps {
   className?: string;
 }
 
-export function UserProfileProvisional({ game, onLearnMore, className }: UserProfileProvisionalProps) {
+export function UserProfileProvisional({ game, gameIcon, onLearnMore, className }: UserProfileProvisionalProps) {
   return (
-    <UserProfileCard className={className}>
+    <UserProfileCard className={cn('p-3 group-data-[profile-type=sidebar]/profile:p-2', className)}>
       <UserProfileSection title="Provisional Account" variant="strong" icon="circle-error">
         <p className="text-[12px]/[16px] text-dc-text">
-          This {game && <strong className="font-semibold">{game} </strong>}user does not have a Discord account yet so some features may be limited. <button type="button" className="dc-focus-ring cursor-pointer rounded-[4px] text-dc-text-link hover:underline" onClick={onLearnMore}>Learn more</button>
+          This {game && <><strong className="inline-block font-semibold">{gameIcon && <img src={gameIcon} alt="" className="ms-0.5 me-1 inline-block h-[1.33em] w-auto align-text-bottom" />}{game}</strong>{' '}</>}user does not have a Discord account yet so some features may be limited. <button type="button" className="dc-focus-ring cursor-pointer rounded-[4px] text-dc-text-link hover:underline" onClick={onLearnMore}>Learn more</button>
         </p>
       </UserProfileSection>
     </UserProfileCard>
@@ -144,14 +166,30 @@ const ACTIVITY_SIZES = {
   lg: { card: 'rounded-[12px] p-3', label: '', body: 'gap-3', image: 'size-[100px]', smallImage: 'size-8', icon: 100, actions: '' },
 } as const;
 
-export type UserProfileActivityAction = 'open' | 'picture' | 'more' | 'watch';
+export type UserProfileActivityAction = 'open' | 'picture' | 'title' | 'more' | 'watch' | 'channel' | 'server';
+
+/** A name in the middle of a line. A button could not wrap with the text around it. */
+function pressable(onPress: () => void) {
+  return {
+    role: 'button',
+    tabIndex: 0,
+    onClick: onPress,
+    onKeyDown(event: KeyboardEvent) {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      onPress();
+    },
+  } as const;
+}
+
+const CARD_LINK = 'dc-focus-ring max-w-full cursor-pointer text-left hover:underline';
 
 interface ActivityCardProps {
   /** The size of the card: `sm` for the popout, `md` for the sidebar, `lg` for the full profile. */
   size?: keyof typeof ACTIVITY_SIZES;
   /** Draws the edge of another card below, for someone with more activities. */
   stacked?: boolean;
-  /** Called with what was clicked: `open` for the card, `picture`, `more` for the three dots, or `watch` for the preview of a stream. At `lg` the card itself cannot be clicked. */
+  /** Called with what was clicked: `open` for the card, `picture`, `title` for the text of a game, `more` for the three dots, `watch` for the preview of a stream, or `channel` and `server`. At `lg` the card itself cannot be clicked. */
   onAction?: (action: UserProfileActivityAction) => void;
   /** The [buttons](/components/button) at the bottom, at size `sm`. */
   children?: ReactNode;
@@ -173,15 +211,16 @@ function ActivityFrame({ size = 'sm', stacked, label, visual, details, footer, o
   const buttons = children && <div className={cn('mt-1 flex flex-wrap items-center gap-2', actions)}>{children}</div>;
 
   function openFromCard(event: MouseEvent<HTMLElement>) {
-    if (size !== 'lg' && event.target instanceof Element && !event.target.closest('button, a')) onAction?.('open');
+    if (size !== 'lg' && event.target instanceof Element && !event.target.closest('button, a, [role="button"]')) onAction?.('open');
   }
 
   return (
     <div className={cn('group/activity relative', stacked && 'pb-2', className)} onClick={openFromCard}>
-      <UserProfileCard className={cn('z-1 flex flex-col gap-2', card, size !== 'lg' && 'cursor-pointer hover:bg-dc-user-profile-overlay-background-hover', stacked && 'shadow-dc-low transition-transform duration-200 ease-in-out group-hover/activity:-translate-y-0.5')}>
+      <UserProfileCard className={cn('z-1 flex flex-col gap-2', card, size !== 'lg' && 'cursor-pointer hover:bg-dc-user-profile-overlay-background-hover', stacked && 'shadow-dc-low transition-transform duration-200 ease-in-out group-hover/activity:-translate-y-0.5 group-focus-within/activity:-translate-y-0.5')}>
+        {size !== 'lg' && <button type="button" aria-label="View All Activity" className="dc-focus-ring pointer-events-none absolute inset-0 rounded-[8px]" onClick={() => onAction?.('open')} />}
         <div className="flex justify-between gap-1">
           <span className={cn('flex min-w-0 items-center gap-1 text-[12px]/[16px] font-medium text-dc-text-strong', labelClass)}>{label}</span>
-          <button type="button" aria-label="More" onClick={() => onAction?.('more')} className="dc-focus-ring mr-1 flex cursor-pointer items-center rounded-[4px] text-dc-interactive-text hover:text-dc-interactive-text-hover"><Icon name="more-horizontal" size={16} /></button>
+          <Tooltip label="More"><button type="button" aria-label="More" onClick={() => onAction?.('more')} className="dc-focus-ring mr-1 flex cursor-pointer items-center rounded-[4px] text-dc-interactive-text hover:text-dc-interactive-text-hover"><Icon name="more-horizontal" size={16} /></button></Tooltip>
         </div>
         <div className={cn('flex', body)}>
           {visual}
@@ -195,7 +234,7 @@ function ActivityFrame({ size = 'sm', stacked, label, visual, details, footer, o
         {footer}
         {(size !== 'lg' || !details) && buttons}
       </UserProfileCard>
-      {stacked && <span className="absolute inset-x-2 top-[calc(100%-8px)] h-2 cursor-pointer overflow-hidden transition-[height,translate] duration-200 ease-in-out group-hover/activity:h-3 group-hover/activity:-translate-y-0.5"><span className="absolute inset-x-0 bottom-0 h-6 rounded-[8px] border-dc-border-muted bg-dc-user-profile-overlay-background hover:bg-dc-user-profile-overlay-background-hover dc-light:border group-data-[discord-theme=dark]/profile:border-0!" /></span>}
+      {stacked && <button type="button" aria-label="View More" onClick={() => onAction?.('open')} className="dc-focus-ring absolute inset-x-2 top-[calc(100%-8px)] h-2 cursor-pointer overflow-hidden transition-[height,translate] duration-200 ease-in-out group-hover/activity:h-3 group-hover/activity:-translate-y-0.5 group-focus-within/activity:h-3 group-focus-within/activity:-translate-y-0.5"><span className="absolute inset-x-0 bottom-0 h-6 rounded-[8px] border-dc-border-muted bg-dc-user-profile-overlay-background hover:bg-dc-user-profile-overlay-background-hover dc-light:border group-data-[discord-theme=dark]/profile:border-0!" /></button>}
     </div>
   );
 }
@@ -209,6 +248,12 @@ export interface UserProfileActivityProps extends ActivityCardProps {
   title: string;
   /** The lines under the title. Each needs a different text. */
   details?: readonly string[];
+  /** Artists on a song, in the order they appear below the track. */
+  artists?: readonly string[];
+  /** Called when the track title is clicked. */
+  onTrack?: () => void;
+  /** Called with the artist that was clicked. */
+  onArtist?: (artist: string) => void;
   /** The URL of the picture at the left. Without one, or if it does not load, there is an icon for an unknown game. */
   image?: string;
   /** The URL of a small round picture on the corner of `image`. */
@@ -243,11 +288,13 @@ export interface UserProfileActivityProps extends ActivityCardProps {
 
 const textClass = (size: ActivityCardProps['size']) => (size === 'lg' ? 'block' : 'block truncate');
 
-export function UserProfileActivity({ label, platformIcon, title, details = [], image, smallImage, elapsed, timeIcon = 'game-controller', newPlayer, streak, tags = [], party, progress, size = 'sm', ...props }: UserProfileActivityProps) {
+export function UserProfileActivity({ label, platformIcon, title, details = [], artists, onTrack, onArtist, image, smallImage, elapsed, timeIcon = 'game-controller', newPlayer, streak, tags = [], party, progress, size = 'sm', ...props }: UserProfileActivityProps) {
   const { image: imageClass, smallImage: smallImageClass, icon } = ACTIVITY_SIZES[size];
   const [failedImage, setFailedImage] = useState<string>();
   const hasImage = image !== undefined && failedImage !== image;
   const Picture = hasImage ? 'button' : 'span';
+  const isSong = Boolean(onTrack || artists?.length);
+  const Lines = hasImage && !isSong ? 'button' : 'div';
   return (
     <ActivityFrame
       size={size}
@@ -260,14 +307,19 @@ export function UserProfileActivity({ label, platformIcon, title, details = [], 
       }
       details={
         <>
-          <div className="overflow-hidden">
-            <span className={cn(textClass(size), 'text-[14px]/[18px] font-semibold')}>{title}</span>
+          <Lines {...(Lines === 'button' && { type: 'button', onClick: () => props.onAction?.('title') })} className={cn('block overflow-hidden', Lines === 'button' && [CARD_LINK, 'w-max'])}>
+            <span className={cn(textClass(size), 'text-[14px]/[18px] font-semibold')}>
+              {isSong ? <button type="button" className="dc-focus-ring max-w-full cursor-pointer truncate align-top hover:underline" onClick={onTrack}>{title}</button> : title}
+            </span>
+            {artists && artists.length > 0 && <span className={textClass(size)}>{artists.map((artist, index) => (
+              <span key={artist}>{index > 0 && ', '}<button type="button" className="dc-focus-ring cursor-pointer hover:underline" onClick={() => onArtist?.(artist)}>{artist}</button></span>
+            ))}</span>}
             {details.map((line) => <span key={line} className={textClass(size)}>{line}</span>)}
-          </div>
+          </Lines>
           {(elapsed || party || newPlayer || streak !== undefined || tags.length > 0) && (
             <div className="flex flex-wrap items-center gap-x-2">
+              {party && <span className="flex max-w-full items-center gap-1 text-dc-text-subtle"><Icon name="group" size={12} className="shrink-0" /><span className="truncate">{party}</span></span>}
               {elapsed && <span className="flex items-center gap-1 text-dc-text-feedback-positive"><Icon name={timeIcon} size={12} />{elapsed}</span>}
-              {party && <span className="flex min-w-0 items-center gap-1"><Icon name="group" size={12} className="shrink-0" /><span className="truncate">{party}</span></span>}
               {newPlayer && <span className="flex max-w-full items-center gap-1 text-dc-text-subtle"><Icon name="new-user-simple" size={12} className="shrink-0" /><span className="truncate">New Player</span></span>}
               {streak !== undefined && <span className="flex max-w-full items-center gap-1 text-dc-text-subtle" aria-label={`${streak} day streak`}><Icon name="flash" size={12} className="shrink-0" /><span className="truncate">{streak}x Streak</span></span>}
               {tags.map(({ icon: tagIcon, label: text }) => <span key={text} className="flex max-w-full items-center gap-1 text-dc-text-subtle"><Icon name={tagIcon} size={12} className="shrink-0" /><span className="truncate">{text}</span></span>)}
@@ -290,7 +342,7 @@ export function UserProfileActivity({ label, platformIcon, title, details = [], 
 const IMAGE_HOVER = "cursor-pointer after:absolute after:inset-0 after:rounded-[8px] after:bg-black after:opacity-0 after:transition-opacity after:duration-170 after:ease-[ease] after:content-[''] hover:after:opacity-20";
 
 const ACTIVITY_CUTOUT = {
-  sm: 'mask-[radial-gradient(circle_at_52px_52px,transparent_14.5px,#000_15px)]',
+  sm: 'mask-[radial-gradient(circle_at_52px_52px,transparent_13.5px,#000_14px)]',
   lg: 'mask-[radial-gradient(circle_at_88px_88px,transparent_19.5px,#000_20px)]',
 } as const;
 
@@ -308,7 +360,7 @@ const LARGE_VOICE_CIRCLES = [
   [{ left: 10, top: 10, size: 36 }, { left: 57, top: 10, size: 31 }, { left: 10, top: 57, size: 31 }, { left: 52, top: 52, size: 36 }],
 ] as const;
 
-interface VoiceChannelProps {
+interface VoiceChannelProps extends Pick<ActivityCardProps, 'onAction'> {
   /** The size of the card: `sm` for the popout, `md` for the sidebar, `lg` for the full profile. */
   size?: ActivityCardProps['size'];
   /** The small line at the top. "In a call" and "In a stage" also change the icon and leave out the status. */
@@ -336,16 +388,16 @@ export interface UserProfileVoiceActivityProps extends ActivityCardProps, VoiceC
 
 const VOICE_ICON = 'relative top-px mr-0.5 inline align-baseline text-dc-text';
 
-function VoiceChannel({ size, channel, serverName, label, private: isPrivate, ageRestricted }: VoiceChannelProps) {
+function VoiceChannel({ size, channel, serverName, label, private: isPrivate, ageRestricted, onAction }: VoiceChannelProps) {
   return (
     <div className="overflow-hidden">
       <span className="block text-[14px]/[18px] font-semibold break-all">
         {label === 'In a call'
           ? <Icon name="phone-call" size={12} className={VOICE_ICON} />
           : <ChannelIcon type={label === 'In a stage' ? 'stage' : 'voice'} private={isPrivate} ageRestricted={ageRestricted} size={12} className={VOICE_ICON} />}
-        {channel}
+        <span {...pressable(() => onAction?.('channel'))} className={CARD_LINK}>{channel}</span>
       </span>
-      {serverName && <span className={cn(textClass(size), 'wrap-anywhere')}>in {serverName}</span>}
+      {serverName && <button type="button" className={cn(textClass(size), CARD_LINK, 'w-max wrap-anywhere')} onClick={() => onAction?.('server')}>in {serverName}</button>}
     </div>
   );
 }
@@ -353,7 +405,7 @@ function VoiceChannel({ size, channel, serverName, label, private: isPrivate, ag
 function VoiceStatus({ status, onEditStatus, size }: Pick<UserProfileVoiceActivityProps, 'status' | 'onEditStatus' | 'size'>) {
   if (!status && !onEditStatus) return null;
   const text = (
-    <span className={cn(textClass(size), 'w-max max-w-full text-dc-text-subtle group-hover/status:max-w-[calc(100%-16px)] group-focus-within/status:max-w-[calc(100%-16px)]')}>
+    <span className={cn(textClass(size), 'w-max max-w-full text-dc-text-subtle [&_strong]:font-semibold group-hover/status:max-w-[calc(100%-16px)] group-focus-within/status:max-w-[calc(100%-16px)]')}>
       {status ? <MarkdownInline type="voice-status">{status}</MarkdownInline> : 'Set a channel status'}
     </span>
   );
@@ -386,14 +438,14 @@ export function UserProfileVoiceActivity({ label = 'In voice', channel, serverNa
             const style = { left, top, width: circle, height: circle };
             const user = users[index];
             const shape = cn('absolute rounded-full shadow-dc-high outline-2 outline-dc-background-surface-highest group-data-themed/profile:outline-white/24 group-data-themed/profile:group-data-[discord-theme=light]/profile:outline-white/72', isLarge && 'outline-3');
-            if (index === hiddenIndex) return <span key="more" className={cn(shape, 'flex items-center justify-center bg-dc-background-surface-highest text-[10px]/[12px] font-semibold outline-0 group-data-themed/profile:bg-white/24 group-data-themed/profile:group-data-[discord-theme=light]/profile:bg-white/72')} style={style}>{hidden > 99 ? '>99' : `+${hidden}`}</span>;
+            if (index === hiddenIndex) return <span key="more" className={cn(shape, 'flex items-center justify-center bg-dc-background-surface-highest text-[10px]/[12px] font-semibold outline-0 group-data-themed/profile:bg-white/24 group-data-themed/profile:group-data-[discord-theme=light]/profile:bg-white/72')} style={{ ...style, width: circle + 2, height: circle + 2 }}>{hidden > 99 ? '>99' : `+${hidden}`}</span>;
             return user && <Tooltip key={user.name} label={user.name}><img className={cn(shape, 'object-cover')} style={style} src={user.avatar} alt="" /></Tooltip>;
           })}
         </span>
       }
       details={
         <>
-          <VoiceChannel size={size} channel={channel} serverName={serverName} label={label} private={isPrivate} ageRestricted={ageRestricted} />
+          <VoiceChannel size={size} channel={channel} serverName={serverName} label={label} private={isPrivate} ageRestricted={ageRestricted} onAction={props.onAction} />
           {label !== 'In a call' && label !== 'In a stage' && <VoiceStatus status={status} onEditStatus={onEditStatus} size={size} />}
         </>
       }
@@ -431,13 +483,13 @@ export function UserProfileStreamActivity({ game, preview, channel, serverName, 
         loading ? <span className={cn('flex items-center justify-center', isLarge ? 'size-[100px] shrink-0' : 'aspect-video w-full')}><Spinner /></span> : <button type="button" aria-label="Watch Stream" aria-disabled={Boolean(disabledReason)} onClick={disabledReason ? undefined : () => props.onAction?.('watch')} className={cn('dc-focus-ring group/preview relative flex cursor-pointer flex-col items-center', (preview || isLarge) && 'justify-center', isLarge ? 'size-[100px] shrink-0' : 'aspect-video w-full', disabledReason && 'cursor-not-allowed')}>
           {preview ? <img className="size-full rounded-[8px] bg-dc-background-base-lowest object-contain" src={preview} alt="" /> : <img className="w-full rounded-[8px]" src={streamStartedImage} alt="" />}
           {!preview && !isLarge && <span className="mt-2 text-[14px]/[18px] font-medium">{disabledReason === 'No permission' ? disabledReason : 'Stream just started. Get in here!'}</span>}
-          {!isLarge && <span className={cn('absolute rounded-[8px] bg-dc-opacity-black-60 px-4 py-[7px] text-[14px]/[18px] font-medium text-white opacity-0 transition-opacity duration-170 ease-[ease] group-hover/preview:opacity-100', !preview && 'top-1/2 -translate-y-1/2')}>{disabledReason ?? 'Watch Stream'}</span>}
+          {!isLarge && <span className="absolute rounded-[8px] bg-dc-opacity-black-60 px-4 py-[7px] text-[14px]/[18px] font-medium text-white opacity-0 transition-opacity duration-170 ease-[ease] group-hover/preview:opacity-100">{disabledReason ?? 'Watch Stream'}</span>}
         </button>
       }
       details={
         isLarge && (
           <>
-            <VoiceChannel size={size} channel={channel} serverName={serverName} />
+            <VoiceChannel size={size} channel={channel} serverName={serverName} onAction={props.onAction} />
             <AvatarPile users={users} max={3} size={16} countColor="muted" />
           </>
         )
@@ -447,9 +499,9 @@ export function UserProfileStreamActivity({ game, preview, channel, serverName, 
           <>
             <hr className="border-dc-user-profile-border" />
             <div className="flex items-center gap-1 text-[12px]/[16px] text-dc-text-subtle">
-              <Tooltip label={serverName}><ServerIcon name={serverName} src={serverIcon} size={16} className="rounded-[4px]" /></Tooltip>
+              <Tooltip label={serverName}><button type="button" aria-label={serverName} className="dc-focus-ring cursor-pointer rounded-[4px]" onClick={() => props.onAction?.('server')}><ServerIcon name={serverName} src={serverIcon} size={16} className="rounded-[4px]" /></button></Tooltip>
               <Icon name="chevron-small-right" size={12} />
-              <span className="flex min-w-0 flex-1 items-center gap-0.5"><Icon name="voice-normal" size={12} className="shrink-0" /><span className="truncate">{channel}</span></span>
+              <span className="flex min-w-0 flex-1 items-center gap-0.5"><Icon name="voice-normal" size={12} className="shrink-0" /><button type="button" className={cn(CARD_LINK, 'truncate')} onClick={() => props.onAction?.('channel')}>{channel}</button></span>
               <AvatarPile users={users} max={3} size={16} countColor="subtle" />
             </div>
           </>
@@ -533,6 +585,8 @@ export interface UserProfileConnection {
   readonly href?: string;
   /** The URL of the logo. Discord's own are in `discord/assets/connections`, such as `discord/assets/connections/steam`. */
   readonly image: string;
+  /** Rounds the logo, for a connected app. */
+  readonly round?: boolean;
   /** When they opened that account, such as "Mar 3, 2021", written after "Member since". */
   readonly memberSince?: string;
   /** Small facts in a row at the bottom, such as "214 Games". Each needs a different text. */
@@ -542,6 +596,8 @@ export interface UserProfileConnection {
 export interface UserProfileConnectionsProps {
   /** The accounts, below each other. */
   connections: readonly UserProfileConnection[];
+  /** Adds the button Add Connection, as on your own profile. */
+  onAdd?: () => void;
   /** Classes for the outer box. */
   className?: string;
 }
@@ -551,22 +607,22 @@ function connectionDetail(detail: string | UserProfileConnectionDetail, platform
   return <span key={label} className={cn('mt-1 flex items-center', tag && 'rounded-[12px] px-2 py-px', tag && (platform === 'PayPal' ? 'bg-dc-status-positive-background text-white' : 'bg-dc-background-mod-subtle'))}>{image && <img className="mr-1 size-[18px]" src={image} alt="" />}{label}</span>;
 }
 
-export function UserProfileConnections({ connections, className }: UserProfileConnectionsProps) {
+export function UserProfileConnections({ connections, onAdd, className }: UserProfileConnectionsProps) {
   return (
     <div className={cn('flex flex-col gap-4', className)}>
-      {connections.map(({ name, platform, href, image, memberSince, details = [] }) => {
+      {connections.map(({ name, platform, href, image, round, memberSince, details = [] }) => {
         const nameLabel = <Tooltip label={name} whenTruncated><span className="truncate">{name}</span></Tooltip>;
         return (
           <div key={`${platform}:${name}`} className="flex gap-2">
             <Tooltip label={platform}>
               <span className="flex size-6 shrink-0 items-center justify-center rounded-[8px] border border-dc-border-subtle bg-white">
-                <img className="size-[18px]" src={image} alt="" />
+                <img className={cn('size-[18px]', round && 'rounded-full')} src={image} alt="" />
               </span>
             </Tooltip>
             <div className="flex min-w-0 flex-col justify-center gap-1">
               <div className="text-dc-text">
                 <span className="flex min-w-0 items-center gap-0.5 text-[14px]/[18px]">
-                  {href ? <a href={href} className="dc-focus-ring flex min-w-0 items-center gap-0.5 rounded-[4px] hover:underline">{nameLabel}<Icon name="link-external-small" size={16} className="shrink-0" /></a> : nameLabel}
+                  {href ? <a href={href} aria-label={`${platform}, ${name}, Open in Browser`} className="dc-focus-ring flex min-w-0 items-center gap-0.5 rounded-[4px] hover:underline">{nameLabel}<Icon name="link-external-small" size={16} className="shrink-0" /></a> : nameLabel}
                 </span>
                 {memberSince && <span className="block text-[12px]/[16px]">Member since {memberSince}</span>}
               </div>
@@ -575,6 +631,7 @@ export function UserProfileConnections({ connections, className }: UserProfileCo
           </div>
         );
       })}
+      {onAdd && <button type="button" className="dc-focus-ring flex cursor-pointer items-center gap-0.5 self-start rounded-[4px] text-[12px]/[16px] font-medium text-dc-text-muted transition-colors duration-50 ease-in hover:text-dc-interactive-text-hover hover:duration-150 hover:ease-out" onClick={onAdd}><Icon name="plus-small" size={18} />Add Connection</button>}
     </div>
   );
 }
@@ -662,6 +719,24 @@ export function UserProfileHidden({ user, reason, onShow, onDontShowAgain, class
   );
 }
 
+export interface UserProfileHiddenNoticeProps {
+  /** Why their profile was hidden. `ignored` also offers to stop ignoring them. */
+  reason: UserProfileHiddenProps['reason'];
+  /** Called by the link Unignore. */
+  onUnignore?: () => void;
+  /** Classes for the box. */
+  className?: string;
+}
+
+export function UserProfileHiddenNotice({ reason, onUnignore, className }: UserProfileHiddenNoticeProps) {
+  return (
+    <UserProfileCard className={cn('flex items-center gap-2 p-4 text-[14px]/[18px] font-semibold text-dc-text', className)}>
+      You {reason} them
+      {reason === 'ignored' && <><span>•</span><button type="button" className="dc-focus-ring cursor-pointer rounded-[4px] text-dc-text-link hover:underline" onClick={onUnignore}>Unignore</button></>}
+    </UserProfileCard>
+  );
+}
+
 export interface UserProfileGameCollectionProps {
   /** The games. Four are drawn, and the last one shows how many more there are. */
   games: readonly {
@@ -681,7 +756,7 @@ export interface UserProfileGameCollectionProps {
 export function UserProfileGameCollection({ games, size = 'sm', onClick, className }: UserProfileGameCollectionProps) {
   const hiddenCount = games.length - 4;
   return (
-    <UserProfileCard className={cn('flex h-10 items-center justify-between hover:bg-dc-user-profile-overlay-background-hover', className)}>
+    <UserProfileCard className={cn('flex items-center justify-between hover:bg-dc-user-profile-overlay-background-hover', className)}>
       <button type="button" onClick={onClick} className={cn("dc-focus-ring cursor-pointer rounded-[4px] text-[12px]/[16px] font-medium text-dc-text-strong after:absolute after:inset-0 after:content-['']", size === 'md' && 'text-[14px]/[18px]')}>Game Collection</button>
       <span className="flex gap-1">
         {games.slice(0, 4).map(({ name, image }, index) => (
@@ -714,6 +789,7 @@ export interface UserProfileWishlistProps {
 }
 
 export function UserProfileWishlist({ items, onSelect, onGift, onViewAll, className }: UserProfileWishlistProps) {
+  if (!items.length) return null;
   return (
     <UserProfileCard className={cn('flex flex-col gap-2', className)}>
       <div className="flex items-center justify-between">
@@ -733,16 +809,25 @@ export function UserProfileWishlist({ items, onSelect, onGift, onViewAll, classN
 }
 
 export interface UserProfileMessageFieldProps extends ComponentProps<'input'> {
-  /** Called with the text when you press Enter. The field does not empty itself. */
+  /** Called with trimmed text on Enter. An uncontrolled field clears after a successful send. */
   onSend?: (message: string) => void;
   /** Called by the button with the face. */
   onEmoji?: () => void;
 }
 
 export function UserProfileMessageField({ className, onSend, onEmoji, onKeyDown, ...props }: UserProfileMessageFieldProps) {
-  function sendOnEnter(event: KeyboardEvent<HTMLInputElement>) {
+  async function sendOnEnter(event: KeyboardEvent<HTMLInputElement>) {
     onKeyDown?.(event);
-    if (event.key === 'Enter' && !event.nativeEvent.isComposing && event.currentTarget.value.trim()) onSend?.(event.currentTarget.value);
+    if (event.defaultPrevented || event.key !== 'Enter' || event.nativeEvent.isComposing || !onSend) return;
+    const input = event.currentTarget;
+    const draft = input.value;
+    if (!draft.trim()) return;
+    try {
+      await onSend(draft.trim());
+      if (props.value === undefined && input.value === draft) input.value = '';
+    } catch {
+      // Keep the draft when Discord fails to send it.
+    }
   }
 
   return (

@@ -17,6 +17,8 @@ export interface IncomingCallProps extends Omit<ComponentProps<'div'>, 'children
   serverName?: string;
   /** Set it to false when there is no camera. It hides the camera button and the preview button that `video` adds. */
   cameraAvailable?: boolean;
+  /** Whether you may stream in this channel. When false you can still preview your camera. */
+  canStream?: boolean;
   /** A ContextMenu to choose a camera, opened by an arrow beside the camera button. */
   cameraMenu?: ReactNode;
   /** Says that it is a video call, and adds a button to join with your camera and one to preview it. */
@@ -33,7 +35,7 @@ export interface IncomingCallProps extends Omit<ComponentProps<'div'>, 'children
   onPreview?: () => void;
 }
 
-export function IncomingCall({ name, avatar, serverName, cameraAvailable = true, cameraMenu, video, preview, onDismiss, onJoin, onJoinWithVideo, onPreview, className, ...props }: IncomingCallProps) {
+export function IncomingCall({ name, avatar, serverName, cameraAvailable = true, canStream = true, cameraMenu, video, preview, onDismiss, onJoin, onJoinWithVideo, onPreview, className, ...props }: IncomingCallProps) {
   useEffect(() => {
     if (!onDismiss) return;
     const dismiss = (event: KeyboardEvent) => {
@@ -55,7 +57,7 @@ export function IncomingCall({ name, avatar, serverName, cameraAvailable = true,
   const buttons = (
     <div className="flex gap-2">
       <CallControlsButton icon="x-small" label="Dismiss" variant="disconnect" wide onClick={onDismiss} />
-      {canVideo && <CallControlsButton icon="video" menu={cameraMenu} label={serverName ? 'Connect to Video' : 'Join Video Call'} variant="join" wide onClick={onJoinWithVideo} />}
+      {canVideo && <CallControlsButton icon="video" menu={cameraMenu} disabled={!canStream} label={!canStream ? 'You can’t stream into this channel.' : serverName ? 'Connect to Video' : 'Join Video Call'} variant="join" wide onClick={onJoinWithVideo} />}
       <CallControlsButton icon="phone-call" label={serverName ? 'Connect' : 'Join Call'} variant="join" wide onClick={onJoin} />
     </div>
   );
@@ -82,7 +84,7 @@ export function IncomingCall({ name, avatar, serverName, cameraAvailable = true,
       <h2 className="mb-0.5 max-w-full text-[20px]/[24px] font-semibold wrap-break-word text-dc-text-strong">{title}</h2>
       <p className="mb-6 text-[16px]/[20px] text-dc-text">{status}</p>
       {buttons}
-      {canVideo && <Button variant="secondary" size="sm" className="mt-4" fullWidth onClick={onPreview}>Preview my camera</Button>}
+      {canVideo && <Button variant="secondary" size="sm" className="mt-4" onClick={onPreview}>Preview my camera</Button>}
     </div>
   );
 }

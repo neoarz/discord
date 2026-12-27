@@ -1,4 +1,4 @@
-An Emoji Select shows which emoji belongs to something, such as a sound, a forum tag or a channel name. While you point at an empty one, its gray face turns into a random colored one.
+An Emoji Select shows which emoji belongs to something, such as a sound, a forum tag or a channel name. While you point at the gray face of an empty one, it turns into a random colored one.
 
 It does not open a picker by itself. Show an [Emoji Picker](/components/emoji-picker) in `onClick`, then set `emoji` to what was picked.
 

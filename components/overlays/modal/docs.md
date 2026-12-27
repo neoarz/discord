@@ -34,7 +34,7 @@ With a badge, a subtitle, a notice and a checkbox beside the buttons.
 
 ### hero: Picture
 
-An `image` centers the header.
+An `image` centers the header. Set `gradient` for a purple fade or choose a color such as `blue` or `nitro-pink`.
 
 ### list: List
 

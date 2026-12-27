@@ -51,7 +51,7 @@ export interface ChatServerStartProps {
 /** The first thing in the first channel of a new server. Use it in place of a ChatStart. */
 export function ChatServerStart({ serverName, type = 'owner', steps = [], completed = [], onStepClick, className }: ChatServerStartProps) {
   return (
-    <div className={cn('flex flex-col items-center px-4 pt-4 font-dc text-[14px]/[18px] font-(--dc-weight-body) text-dc-text', className)}>
+    <div className={cn('m-4 flex flex-col items-center px-4 pt-4 font-dc text-[14px]/[18px] font-normal text-dc-text', className)}>
       <div className="flex max-w-[400px] flex-col items-center">
         <h3 className="text-center text-[32px]/[40px] font-medium text-dc-text-strong"><span className="block">Welcome to</span><span className="block">{serverName}</span></h3>
         <p className={cn('mt-2 text-center', steps.length > 0 && 'mb-3')}>

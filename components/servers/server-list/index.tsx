@@ -1,4 +1,4 @@
-import { useId, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
 import { cn, moveFocus } from '#utils';
 import type { User } from '#components/avatar';
 import { AvatarPile } from '#components/avatar-pile';
@@ -7,8 +7,76 @@ import { NumberBadge } from '#components/number-badge';
 import { ServerIcon } from '#components/server-icon';
 import { Tooltip } from '#components/tooltip';
 
-export function ServerList({ className, ...props }: ComponentProps<'nav'>) {
-  return <nav aria-label="Servers" className={cn('flex w-[72px] shrink-0 flex-col items-center gap-2 bg-dc-background-base-lowest pt-1 pb-2 font-dc', className)} onKeyDown={(event) => moveFocus(event, 'button')} {...props} />;
+const TREE_ITEM = '[role="treeitem"]:not([inert] *)';
+const EDGE_CLASS = 'dc-focus-ring absolute inset-x-2 z-10 h-6 cursor-pointer rounded-[12px] border border-dc-border-subtle bg-dc-background-feedback-notification text-[12px]/[16px] font-semibold text-dc-text-overlay-light uppercase shadow-dc-medium active:translate-y-px active:bg-dc-red-430';
+
+export function ServerList({ className, children, onKeyDown, ...props }: ComponentProps<'nav'>) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const [above, setAbove] = useState<HTMLElement>();
+  const [below, setBelow] = useState<HTMLElement>();
+
+  useLayoutEffect(() => {
+    const rail = scroller.current!;
+    function update() {
+      const items = [...rail.querySelectorAll<HTMLElement>(TREE_ITEM)];
+      const active = items.find((item) => item === document.activeElement) ?? items.find((item) => item.ariaSelected === 'true') ?? items[0];
+      const { top, bottom } = rail.getBoundingClientRect();
+      let previous, next;
+      for (const item of items) {
+        item.tabIndex = item === active ? 0 : -1;
+        if (!item.hasAttribute('data-mention')) continue;
+        const bounds = item.getBoundingClientRect();
+        if (bounds.bottom <= top) previous = item;
+        if (bounds.top >= bottom) next ??= item;
+      }
+      setAbove(previous);
+      setBelow(next);
+    }
+    const observer = new ResizeObserver(update);
+    observer.observe(rail);
+    observer.observe(rail.firstElementChild!);
+    const changes = new MutationObserver(update);
+    changes.observe(rail, { subtree: true, childList: true, attributeFilter: ['inert', 'data-mention', 'aria-selected'] });
+    rail.addEventListener('scroll', update);
+    rail.addEventListener('focusin', update);
+    update();
+    return () => {
+      observer.disconnect();
+      changes.disconnect();
+      rail.removeEventListener('scroll', update);
+      rail.removeEventListener('focusin', update);
+    };
+  }, []);
+
+  function jump(item: HTMLElement) {
+    item.scrollIntoView({ block: 'center' });
+    item.focus({ preventScroll: true });
+  }
+
+  return (
+    <nav aria-label="Servers sidebar" className={cn('relative flex w-[72px] shrink-0 flex-col bg-dc-background-base-lowest font-dc', className)} onKeyDown={(event) => {
+      onKeyDown?.(event);
+      if (event.defaultPrevented || !(event.target instanceof HTMLElement)) return;
+      const item = event.target;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+        const right = event.key === 'ArrowRight';
+        if (item.ariaExpanded === String(!right)) item.click();
+        else if (!right) {
+          const owner = item.closest('[role="group"]')?.getAttribute('aria-labelledby');
+          if (owner) document.getElementById(owner)?.focus();
+        } else if (item.ariaExpanded === 'true') {
+          document.getElementById(item.getAttribute('aria-controls')!)?.querySelector<HTMLElement>(TREE_ITEM)?.focus();
+        }
+        event.preventDefault();
+      } else moveFocus(event, TREE_ITEM);
+    }} {...props}>
+      {above && <button type="button" className={cn(EDGE_CLASS, 'top-2')} onClick={() => jump(above)}>new</button>}
+      <div ref={scroller} className="min-h-0 overflow-y-auto mask-[linear-gradient(#000_calc(100%-16px),transparent)] [scrollbar-width:none]">
+        <div role="tree" aria-label="Servers sidebar" aria-multiselectable={false} className="flex flex-col items-center gap-2 pt-1 pb-6">{children}</div>
+      </div>
+      {below && <button type="button" className={cn(EDGE_CLASS, 'bottom-6')} onClick={() => jump(below)}>new</button>}
+    </nav>
+  );
 }
 
 const TOOLTIP_CLASS = 'translate-x-px text-start wrap-break-word text-[16px]/[20px] font-semibold';
@@ -41,6 +109,25 @@ const MEDIA_ICONS = {
 
 export type ServerListMedia = keyof typeof MEDIA_ICONS;
 
+const MEDIA_LABELS = {
+  voice: 'Voice call active',
+  video: 'Video call active',
+  screen: 'Screenshare active',
+  stage: 'Live stage active',
+  event: 'Scheduled event',
+  activity: 'Activity live',
+} as const;
+
+function itemName(name: string, { mentionCount = 0, media }: BadgesProps, unread?: boolean) {
+  const prefix = mentionCount ? `${mentionCount} ${mentionCount === 1 ? 'mention' : 'mentions'}, ` : unread ? 'Unread messages, ' : '';
+  return prefix + name + (media ? `, ${MEDIA_LABELS[media]}` : '');
+}
+
+function directMessageName(name: string, { mentionCount = 0, media }: BadgesProps) {
+  const count = mentionCount ? `, ${mentionCount} unread ${mentionCount === 1 ? 'message' : 'messages'}` : '';
+  return name + count + (media ? ', Ongoing Call' : '');
+}
+
 interface BadgesProps {
   /** The red number in the corner. It does not draw the pill of `unread`. */
   mentionCount?: number;
@@ -67,18 +154,18 @@ function Badges({ mentionCount = 0, media, connected, quiet, upper, lower, child
   const id = useId();
   const top = upper ?? (media && <span className={cn(SIGN_CLASS, connected ? 'bg-dc-status-positive' : 'bg-dc-icon-overlay-dark')}><Icon name={MEDIA_ICONS[media]} size={12} /></span>);
   const bottom = mentionCount > 0 ? <NumberBadge count={mentionCount} className={cn(quiet && 'bg-dc-background-mod-strong')} /> : lower;
-  if (!top && !bottom) return children;
+  const hasBadge = top || bottom;
   const width = mentionCount < 10 ? 16 : mentionCount < 100 ? 22 : 30;
   return (
     <>
-      <svg className="absolute size-0" aria-hidden>
+      {hasBadge && <svg className="absolute size-0" aria-hidden>
         <mask id={id}>
           <rect width={size} height={size} fill="white" />
           {top && <circle cx={size - 8} cy={8} r={10} />}
           {bottom && <rect x={size - width - 2} y={size - 18} width={width + 4} height={20} rx={10} />}
         </mask>
-      </svg>
-      <span className="block" style={{ mask: `url(#${id})` }}>{children}</span>
+      </svg>}
+      <span className="block" style={{ mask: hasBadge ? `url(#${id})` : undefined }}>{children}</span>
       {top && <span className="absolute top-0 right-0">{top}</span>}
       {bottom && <span className="absolute right-0 bottom-0">{bottom}</span>}
     </>
@@ -98,6 +185,9 @@ const JOIN_REQUESTS = {
   incomplete: { icon: 'pencil', className: 'bg-dc-icon-overlay-dark', label: 'Membership Incomplete' },
 } as const satisfies Record<string, { icon: IconName; className: string; label: string }>;
 
+/** A row under another row stands 8 pixels lower, a row under a line of text does not. */
+const TOOLTIP_ROW = 'flex gap-2 [[data-row]+&]:mt-2';
+
 const ACTIVITIES = ['voice', 'screen', 'activity'] as const;
 
 export interface ServerListItemProps extends BadgesProps {
@@ -105,10 +195,17 @@ export interface ServerListItemProps extends BadgesProps {
   name: string;
   /** The URL of the server icon, or of the picture of a person. */
   src?: string;
-  /** Draws a circle, for a direct message. Its tooltip shows only the name. */
+  /** Draws a circle, for a direct message. */
   round?: boolean;
   /** Goes before the name in the tooltip, such as a ServerBadge. */
   badge?: ReactNode;
+  /** Stage speakers and audience size, shown above the other activities. */
+  stage?: {
+    /** People with the mic. */
+    speakers: readonly User[];
+    /** People listening to the Stage. */
+    listeners: number;
+  };
   /** People in voice, sharing their screen or playing, as rows of pictures in the tooltip. */
   activities?: Partial<Record<(typeof ACTIVITIES)[number], readonly User[]>>;
   /** Marks a server that is down, in the top corner. It goes before `media`. */
@@ -129,34 +226,41 @@ export interface ServerListItemProps extends BadgesProps {
   onClick?: () => void;
 }
 
-export function ServerListItem({ name, src, round, badge, activities, unavailable, joinRequest, invitesPaused, note, selected, unread, hovered, onClick, ...badges }: ServerListItemProps) {
-  const request = joinRequest && JOIN_REQUESTS[joinRequest];
-  const label = round ? name : (
+export function ServerListItem({ name, src, round, badge, stage, activities, unavailable, joinRequest, invitesPaused, note, selected, unread, hovered, onClick, ...badges }: ServerListItemProps) {
+  const request = !round && joinRequest ? JOIN_REQUESTS[joinRequest] : undefined;
+  const label = (
     <>
-      <span className="flex items-start gap-2">
-        {badge && <span className="grid size-5 shrink-0 place-items-center">{badge}</span>}
+      <span data-row className={cn(TOOLTIP_ROW, 'items-start')}>
+        {!round && badge && <span className="grid size-5 shrink-0 place-items-center [--dc-server-badge-size:20px] [--dc-server-badge-sign:15px]">{badge}</span>}
         <span className="line-clamp-2 min-w-0">{name}</span>
       </span>
-      {invitesPaused && <span className="mt-0.5 block text-[14px]/[18px] font-medium">Invites paused for this server</span>}
+      {!round && invitesPaused && <span className="mt-0.5 block text-[14px]/[18px] font-medium">Invites paused for this server</span>}
       {request && <span className="mt-2 mb-1 block text-[12px]/[16px] font-normal">{request.label}</span>}
+      {!request && stage && stage.speakers.length > 0 && (
+        <span data-row className={cn(TOOLTIP_ROW, 'items-center')}>
+          <Icon name="stage" size={20} className="text-dc-interactive-text" />
+          <AvatarPile users={stage.speakers} max={3} />
+          <span className="flex h-6 items-center gap-1 rounded-[12px] bg-dc-background-base-lowest px-2 text-[12px]/[16px] font-normal text-dc-text"><Icon name="headphones" size={16} />{stage.listeners}</span>
+        </span>
+      )}
       {!request && activities && ACTIVITIES.map((key) => {
         const users = activities[key];
         return users?.length ? (
-          <span key={key} className="mt-2 flex items-center gap-2">
+          <span key={key} data-row className={cn(TOOLTIP_ROW, 'items-center')}>
             <Icon name={key === 'screen' ? 'screen-arrow' : MEDIA_ICONS[key]} size={20} className="text-dc-interactive-text" />
             <AvatarPile users={users} max={6} />
           </span>
         ) : null;
       })}
-      {note && !request && <span className={cn('block text-[12px]/[16px] font-medium text-dc-text-muted', activities && 'mt-2')}>{note}</span>}
+      {note && !request && <span className={cn('block text-[12px]/[16px] font-medium text-dc-text-muted', (activities?.voice?.length || activities?.screen?.length) && 'mt-2')}>{note}</span>}
     </>
   );
   const lower = invitesPaused ? <span className="flex size-4 items-center justify-center rounded-full bg-dc-background-mod-strong text-dc-interactive-text-active"><Icon name="pause" size={10} /></span> : request && <span className={cn(SIGN_CLASS, request.className)}><Icon name={request.icon} size={12} /></span>;
   return (
     <Row selected={selected} unread={unread} hovered={hovered}>
       <Tooltip label={label} side="right" className={TOOLTIP_CLASS}>
-        <button type="button" aria-label={name} className={cn('relative dc-focus-ring cursor-pointer focus-visible:outline-dc-blue-345 active:translate-y-px', round ? 'rounded-full' : 'rounded-[12px]')} onClick={onClick}>
-          <Badges upper={unavailable && OUTAGE_SIGN} lower={lower} {...badges}>
+        <button type="button" role="treeitem" aria-selected={!!selected} data-mention={badges.mentionCount && !badges.quiet || undefined} aria-label={round ? directMessageName(name, badges) : itemName(name, badges, unread)} className={cn('relative dc-focus-ring cursor-pointer focus-visible:outline-dc-blue-345 active:translate-y-px', round ? 'rounded-full' : 'rounded-[12px]')} onClick={onClick}>
+          <Badges upper={unavailable ? OUTAGE_SIGN : undefined} lower={lower} {...badges}>
             <ServerIcon name={name} src={src} style={round ? { clipPath: 'none' } : undefined} className={cn(round && 'rounded-full', 'leading-[1.2] transition-colors duration-150 ease-out group-dc-hover/server:bg-dc-background-brand group-dc-hover/server:text-white', selected && 'bg-dc-background-brand text-white')} />
           </Badges>
         </button>
@@ -186,7 +290,10 @@ export function ServerListButton({ icon, label, selected, hovered, onClick, ...b
       <Tooltip label={label} side="right" className={TOOLTIP_CLASS}>
         <button
           type="button"
-          aria-label={label}
+          role="treeitem"
+          aria-selected={!!selected}
+          data-mention={badges.mentionCount && !badges.quiet || undefined}
+          aria-label={itemName(label, badges)}
           className={cn('relative dc-focus-ring cursor-pointer focus-visible:outline-dc-blue-345 active:translate-y-px', CORNERS_CLASS)}
           onClick={onClick}
         >
@@ -248,6 +355,9 @@ function folderLabel(servers: readonly ServerListServer[]) {
 export function ServerListFolder({ name, color, servers, icon, defaultOpen = false, selected, unread, hovered, onOpenChange, children, ...badges }: ServerListFolderProps) {
   const [isOpen, setIsOpen] = useState(defaultOpen);
   const label = name || folderLabel(servers);
+  const id = useId();
+  const count = isOpen ? 0 : badges.mentionCount ?? 0;
+  const accessibleName = `${label}, folder${count ? `, ${count} unread ${count === 1 ? 'mention' : 'mentions'}` : ''}`;
 
   function toggle() {
     setIsOpen(!isOpen);
@@ -260,24 +370,31 @@ export function ServerListFolder({ name, color, servers, icon, defaultOpen = fal
       {isOpen && <span className="absolute inset-y-0 left-3 w-12 rounded-[16px] border border-dc-border-muted bg-dc-background-mod-subtle" style={style} />}
       <Row showPill={!isOpen} selected={selected} unread={unread} hovered={hovered}>
         <Tooltip label={label} side="right" className={TOOLTIP_CLASS}>
-          <button type="button" aria-label={label} aria-expanded={isOpen} className={cn('relative dc-focus-ring focus-visible:outline-dc-blue-345 cursor-pointer', icon ? 'size-10 rounded-[12px]' : 'size-12 rounded-[16px]', icon && isOpen && 'my-1')} onClick={toggle}>
+          <button type="button" id={id} role="treeitem" aria-label={accessibleName} aria-expanded={isOpen} aria-controls={`${id}-items`} aria-selected={!isOpen && !!selected} data-mention={count && !badges.quiet || undefined} className={cn('relative dc-focus-ring focus-visible:outline-dc-blue-345 cursor-pointer', icon ? 'size-10 rounded-[12px]' : 'size-12 rounded-[16px]', icon && isOpen && 'my-1')} onClick={toggle}>
             {icon ? (
               <Badges {...(!isOpen && badges)}>
                 <span className="flex size-10 items-center justify-center rounded-[12px] bg-dc-background-mod-subtle text-dc-text transition-colors duration-200 ease-out hover:bg-dc-background-mod-normal"><Icon name={icon} size={18} /></span>
               </Badges>
-            ) : isOpen ? (
-              <span className="m-1 flex size-10 items-center justify-center rounded-[12px] text-dc-background-brand hover:bg-dc-background-mod-subtle" style={{ color }}><Icon name="folder" size={18} /></span>
             ) : (
-              <Badges size={48} {...badges}>
-                <span className="flex size-12 flex-wrap content-start gap-0.5 rounded-[16px] bg-dc-background-mod-subtle p-1" style={style}>
-                  {servers.slice(0, PREVIEW_CORNERS.length).map((server, index) => <ServerIcon key={server.name} {...server} size={20} style={{ width: 19, height: 19 }} className={PREVIEW_CORNERS[index]} />)}
+              <Badges size={48} {...(!isOpen && badges)}>
+                <span className="block size-12 overflow-hidden rounded-[16px]">
+                  <span className={cn('relative block motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out', !isOpen && '-translate-y-12')}>
+                    <span className="grid size-12 place-items-center"><span className="flex size-10 items-center justify-center rounded-[12px] text-dc-background-brand hover:bg-dc-background-mod-subtle" style={{ color }}><Icon name="folder" size={18} /></span></span>
+                    <span className="flex size-12 flex-wrap content-start gap-0.5 rounded-[16px] bg-dc-background-mod-subtle p-1" style={style}>
+                      {servers.slice(0, PREVIEW_CORNERS.length).map((server, index) => <ServerIcon key={server.name} {...server} size={20} style={{ width: 19, height: 19 }} className={PREVIEW_CORNERS[index]} />)}
+                    </span>
+                  </span>
                 </span>
               </Badges>
             )}
           </button>
         </Tooltip>
       </Row>
-      {isOpen && <div className="mt-1 mb-1 flex w-full flex-col items-center gap-2">{children ?? servers.map((server) => <ServerListItem key={server.name} {...server} />)}</div>}
+      <div id={`${id}-items`} role="group" aria-labelledby={id} aria-hidden={!isOpen} inert={!isOpen} className={cn('grid w-full motion-safe:transition-[grid-template-rows] motion-safe:duration-150 motion-safe:ease-out', isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}>
+        <div className="min-h-0 overflow-hidden">
+          <div className="flex w-full flex-col items-center gap-2 py-1">{children ?? servers.map((server) => <ServerListItem key={server.name} {...server} />)}</div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -295,7 +412,7 @@ export function ServerListUnavailable({ count }: ServerListUnavailableProps) {
   const label = count === 1 ? 'other server is unavailable due to a temporary outage.' : 'other servers are unavailable due to a temporary outage.';
   return (
     <Tooltip label={<><span className="font-bold">{count}</span> {label}</>} side="right" className={TOOLTIP_CLASS}>
-      <a href="https://discordstatus.com" target="_blank" rel="noreferrer" aria-label={`${count} ${label}`} className="dc-focus-ring flex size-10 shrink-0 items-center justify-center rounded-[12px] border-2 border-dc-background-feedback-mod-critical bg-dc-background-base-low text-dc-interactive-text-active transition-colors duration-150 ease-out hover:bg-dc-background-feedback-mod-critical hover:text-dc-text-feedback-critical">
+      <a role="treeitem" href="https://discordstatus.com" target="_blank" rel="noreferrer" aria-label={`${count} ${count === 1 ? 'server is' : 'servers are'} unavailable due to a temporary outage. Discord's Twitter should have more information.`} className="dc-focus-ring flex size-10 shrink-0 items-center justify-center rounded-[12px] border-2 border-dc-background-feedback-mod-critical bg-dc-background-base-low text-dc-interactive-text-active transition-colors duration-150 ease-out hover:bg-dc-background-feedback-mod-critical hover:text-dc-text-feedback-critical">
         <Icon name="circle-error" size={24} />
       </a>
     </Tooltip>

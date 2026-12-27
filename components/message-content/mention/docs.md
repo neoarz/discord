@@ -8,7 +8,7 @@ Use this component for a mention outside of Markdown.
 |---|---|
 | `user` | A person, with an @ before the name |
 | `role` | A role, with an @ before the name; set `color` for its color |
-| `everyone` | `@everyone` or `@here`, which cannot be clicked; set `name` to `everyone` or `here` |
+| `everyone` | Set `name` to `everyone` or `here`. Only `@everyone` can be clicked. |
 | `channel` | A channel, with the icon from `channelType` |
 | `command` | A slash command, with a / before the name |
 | `game` | A game, with an icon |

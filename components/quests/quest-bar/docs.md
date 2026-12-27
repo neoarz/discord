@@ -23,10 +23,10 @@ The Quest Bar does not change its state. Set `state` to `accepted` when `onClick
 
 ## Quests on a Console
 
-An open accepted quest shows its children under your progress. Discord first asks for the platform with `QuestBarPlatforms`. For a console, it then lists what is missing in `QuestBarSteps`, with a `QuestBarLaunchCheck` inside while the game was not found. `QuestBarNotice` is for a quest that cannot go on here.
+An open accepted quest shows its children under your progress. Use `step="select-platform"` with `QuestBarPlatforms` and `step="console"` with the console steps. For a console, it then lists what is missing in `QuestBarSteps`, with a `QuestBarLaunchCheck` inside while the game was not found. `QuestBarNotice` is for a quest that cannot go on here.
 
 ```tsx
-<QuestBar name="Fortnite" logo="FORTNITE" image="/fortnite.png" description="Play Fortnite for 15 minutes." state="accepted" onBack={choosePlatform}>
+<QuestBar name="Fortnite" logo="FORTNITE" image="/fortnite.png" description="Play Fortnite for 15 minutes." state="accepted" step="console" onBack={choosePlatform}>
   <QuestBarSteps
     steps={[
       { label: 'Connect your console to your Discord account', done: true },
@@ -38,6 +38,8 @@ An open accepted quest shows its children under your progress. Discord first ask
   </QuestBarSteps>
 </QuestBar>
 ```
+
+With `error`, pass the first line to `QuestBarLaunchCheck` and use `onConfigure` to open the console setup guide from the second line.
 
 ## Examples
 

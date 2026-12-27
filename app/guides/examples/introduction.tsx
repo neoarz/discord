@@ -12,6 +12,7 @@ import { ModalLayer } from '#components/modal-layer';
 import { MutualList, MutualListEmpty, MutualListFriend, MutualListServerItem, mutualListLabel } from '#components/mutual-list';
 import { Popout } from '#components/popout';
 import { Reactions } from '#components/reactions';
+import { RoleList } from '#components/role-list';
 import { TabBar } from '#components/tab-bar';
 import {
   UserProfile, UserProfileAbout, UserProfileCommand, UserProfileConnections, UserProfileHeader, UserProfileMemberSince, UserProfileNames, UserProfileNote, UserProfilePanel, UserProfilePermission, UserProfileSection, UserProfileStatusBubble,
@@ -37,8 +38,7 @@ interface Profile {
   readonly colors?: readonly [`#${string}`, `#${string}`];
 }
 
-/** Stands for the real one, which you copy in Discord. */
-const SAMPLE_ID = '80351110224678912';
+const NEO_ROLES = [{ name: 'Host', color: '#e74c3c' }];
 
 const SERVERS = [{ name: 'Game Night', image: '/images/servers/game-night.webp' }, { name: 'Book Club', image: '/images/servers/book-club.webp' }];
 
@@ -113,7 +113,7 @@ export default function GuideIntroduction() {
       friendMenu={<FriendMenu />}
       mutualFriends={FRIENDS}
       mutualServers={SERVERS}
-      roles={[{ name: 'Host', color: '#e74c3c' }]}
+      roles={NEO_ROLES}
       onOpenProfile={() => open({ profile: NEO })}
       onAction={(action) => openAt(NEO, action)}
       moreMenu={<NeoMenu onOpenProfile={() => open({ profile: NEO })} />}
@@ -180,19 +180,6 @@ function NeoMenu({ onOpenProfile }: { onOpenProfile?: () => void }) {
       <ContextMenuSeparator />
       <ContextMenuItem>Ignore</ContextMenuItem>
       <ContextMenuItem>Block</ContextMenuItem>
-      <ContextMenuItem variant="danger">Report User Profile</ContextMenuItem>
-      <ContextMenuSeparator />
-      <ContextMenuItem
-        submenu={
-          <>
-            <ContextMenuItem copies={SAMPLE_ID}>Copy User ID</ContextMenuItem>
-            <ContextMenuItem copies={`https://discord.com/users/${SAMPLE_ID}`}>Copy Profile Link</ContextMenuItem>
-            <ContextMenuItem copies="https://github.com/neoarz.png">Copy Avatar Image Link</ContextMenuItem>
-          </>
-        }
-      >
-        Copy User Info
-      </ContextMenuItem>
     </ContextMenu>
   );
 }
@@ -208,7 +195,6 @@ function BoredMenu({ onOpenProfile }: { onOpenProfile?: () => void }) {
       <ContextMenuItem variant="danger">Report App</ContextMenuItem>
       <ContextMenuSeparator />
       <ContextMenuItem icon="link" copies="https://bored.rest/invite">Copy Link</ContextMenuItem>
-      <ContextMenuItem icon="id" copies={SAMPLE_ID}>Copy App ID</ContextMenuItem>
     </ContextMenu>
   );
 }
@@ -241,6 +227,7 @@ function NeoFullProfile(opened: OpenedProfileProps) {
       <UserProfileAbout>{NEO.about}</UserProfileAbout>
       <UserProfileSection title="Member Since" variant="subtle"><UserProfileMemberSince date="Aug 26, 2016" /></UserProfileSection>
       <UserProfileSection title="Friends Since" variant="subtle"><UserProfileMemberSince date="Aug 18, 2026" /></UserProfileSection>
+      <UserProfileSection title="Roles" variant="subtle"><RoleList roles={NEO_ROLES} /></UserProfileSection>
       <UserProfileSection title="Connections" variant="subtle"><UserProfileConnections className="mt-1" connections={CONNECTIONS} /></UserProfileSection>
     </FullProfile>
   );

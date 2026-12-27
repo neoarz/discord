@@ -7,7 +7,9 @@ export default function AutocompleteChannelsAndEmoji() {
         <AutocompleteTitle query="#ga">Text channels</AutocompleteTitle>
         <AutocompleteOption channelType="text" description="Lobby" selected>game-night</AutocompleteOption>
         <AutocompleteOption channelType="forum" description="Lobby">game-ideas</AutocompleteOption>
-        <AutocompleteTitle query="#ga">Voice channels</AutocompleteTitle>
+      </Autocomplete>
+      <Autocomplete label="Voice channels">
+        <AutocompleteTitle query="#!ga">Voice channels</AutocompleteTitle>
         <AutocompleteOption channelType="voice" description="Voice">Game Room</AutocompleteOption>
       </Autocomplete>
       <Autocomplete label="Emoji">

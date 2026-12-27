@@ -43,7 +43,7 @@ The tooltip also has "Add Super Reaction". With `hasNitro={false}` it has a butt
 
 ### states: Large Counts and Read Only
 
-The second message has `readOnly`: you can look, but not react.
+The second message uses `readOnly` to disable reactions and hide the tooltip and the add button.
 
 ### super: Colors of a Super Reaction
 

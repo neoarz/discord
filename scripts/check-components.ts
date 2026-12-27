@@ -12,8 +12,6 @@ const REPLACED_WORDS: Readonly<Record<string, string>> = {
 const REPLACED_PROPS: Readonly<Record<string, string>> = {
   tone: 'variant', kind: 'type', danger: 'variant="danger"', active: 'selected or hovered', mentions: 'mentionCount',
 };
-/** Discord itself says "Guild" on this page. */
-const DISCORD_SPELLING = new Set(['server-linked-guild-settings']);
 
 const pascal = (name: string) => name.split('-').map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join('');
 
@@ -71,7 +69,6 @@ function checkExamples(folder: string, name: string): readonly string[] {
 function checkName(name: string, globals: ReadonlySet<string>): readonly string[] {
   if (!NAME.test(name)) return ['the name must be kebab-case'];
   if (globals.has(pascal(name))) return [`${pascal(name)} is already a browser or JavaScript name`];
-  if (DISCORD_SPELLING.has(name)) return [];
   return name.split('-').flatMap((word) => (REPLACED_WORDS[word] ? [`use "${REPLACED_WORDS[word]}" instead of "${word}"`] : []));
 }
 
@@ -85,13 +82,13 @@ function checkClassName(name: string): readonly string[] {
 function checkColors(): readonly string[] {
   const css = readFileSync('styles/theme.css', 'utf8');
   return globSync('{app,components}/**/*.tsx').flatMap((path) =>
-    [...readFileSync(path, 'utf8').matchAll(/(?<=[\s'"`:])(?:bg|text|border|fill|stroke|outline|ring|shadow|from|to|via)-(?:[trblxy]-)?(dc-[a-z0-9-]+)/g)]
-      .filter(([, color]) => !new RegExp(`--[a-z-]*${color}:`).test(css))
+    [...readFileSync(path, 'utf8').matchAll(/(?<=[\s'"`:])(?:bg|text|border|fill|stroke|outline|ring|inset-ring|shadow|drop-shadow|from|to|via)-(?:[trblxy]-)?(dc-[a-z0-9-]+)/g)]
+      .filter(([, color]) => !new RegExp(`--(?:color|shadow|drop-shadow)-${color}:`).test(css))
       .map(([match]) => `${path}: styles/theme.css has no ${match}`),
   );
 }
 
-export function checkComponents(): readonly string[] {
+function checkComponents(): readonly string[] {
   const globals = globalNames();
   const tsconfig = readFileSync('tsconfig.json', 'utf8');
   const groups = new Set(SECTIONS.flatMap((section) => section.groups.map(({ title }) => toId(title))));

@@ -9,7 +9,7 @@ export default function MessageBadges() {
   return (
     <div className="w-[560px] pb-4">
       <Message user={neo} userTag={<MessageNewMemberBadge />} time="11:31 AM" content="hi everyone!" />
-      <Message user={sam} userTag={<><ServerTag name="GAME" badge="leaf" /><MessageLinkedRoleBadge name="Speedrunner" color="#3bc487" /></>} time="11:32 AM" content="welcome, neo" />
+      <Message user={sam} userTag={<><ServerTag name="GAME" badge="leaf" onClick={() => {}} /><MessageLinkedRoleBadge name="Speedrunner" color="#3bc487" /></>} time="11:32 AM" content="welcome, neo" />
       <Message user={alex} roleDot time="11:33 AM" content="good to see you" />
     </div>
   );

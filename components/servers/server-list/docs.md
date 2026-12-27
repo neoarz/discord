@@ -1,6 +1,6 @@
 A Server List is the narrow column at the left edge of Discord. It starts with the button for direct messages, followed by your servers and folders.
 
-Place it beside a [Channel List](/components/channel-list). The arrow keys move the focus from icon to icon.
+Place it beside a [Channel List](/components/channel-list). Use Up and Down to move between icons. Right opens a folder. Left goes back to its header or closes it. In a short list, click New to scroll to a mention above or below.
 
 ```tsx
 <ServerList>

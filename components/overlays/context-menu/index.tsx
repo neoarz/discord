@@ -1,4 +1,4 @@
-import { Children, createContext, Fragment, isValidElement, use, useEffect, useId, useState, type ComponentProps, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { Children, createContext, Fragment, isValidElement, use, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { cn, copyText, moveFocus } from '#utils';
 import { AvatarStatus, type Status } from '#components/avatar';
 import { Badge } from '#components/badge';
@@ -14,6 +14,8 @@ import { TextInput, type TextInputProps } from '#components/text-input';
 import { ContextMenuSubmenu } from './context-menu-submenu';
 
 const CloseContext = createContext<(() => void) | undefined>(undefined);
+
+const ActiveContext = createContext<string | undefined>(undefined);
 
 function EmptyMenuItem() {
   const [isLeft, setIsLeft] = useState(false);
@@ -53,40 +55,94 @@ export interface ContextMenuProps extends ComponentProps<'div'> {
 const FOCUS_TARGETS = ':is([role^="menuitem"], [data-discord-menu-row] :is(input, button):enabled):not(:scope [role="menu"] *)';
 const MENU_CLASS = 'rounded-[8px] border border-dc-border-subtle bg-dc-background-surface-higher shadow-dc-high';
 
-export function ContextMenu({ onClose, loading, className, children, ...props }: ContextMenuProps) {
+export function ContextMenu({ onClose, loading, className, children, onKeyDown, onFocus, onBlur, onMouseMove, onMouseLeave, ...props }: ContextMenuProps) {
   const rows = menuRows(children);
   const closeParent = use(CloseContext);
   const closePopout = usePopoutClose();
+  const [active, setActive] = useState<string>();
+  const menuRef = useRef<HTMLDivElement>(null);
+  const interactive = !closeParent && Boolean(closePopout || onClose);
+
+  useEffect(() => {
+    const menu = menuRef.current;
+    if (!interactive || !menu || loading || menu.closest('[data-discord-pinned]')) return;
+    const previous = document.activeElement;
+    menu.focus({ preventScroll: true });
+    return () => {
+      if (previous instanceof HTMLElement && (menu.contains(document.activeElement) || document.activeElement === document.body)) previous.focus({ preventScroll: true });
+    };
+  }, [interactive, loading]);
 
   function close() {
     onClose?.();
     (closeParent ?? closePopout)?.();
   }
 
-  function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    onKeyDown?.(event);
+    if (event.defaultPrevented) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+      return;
+    }
+    if (event.target instanceof HTMLInputElement && (event.key === 'Home' || event.key === 'End')) return;
     moveFocus(event, FOCUS_TARGETS);
-    if (event.key === 'Escape') close();
+    if (event.defaultPrevented) {
+      event.stopPropagation();
+      return;
+    }
     if ((event.key !== 'Enter' && event.key !== ' ') || !(event.target instanceof HTMLElement) || !event.target.role?.startsWith('menuitem')) return;
     event.preventDefault();
-    if (event.target.ariaDisabled !== 'true') event.target.click();
+    event.stopPropagation();
+    if (event.repeat || event.target.ariaDisabled === 'true') return;
+    const { shiftKey, altKey, ctrlKey, metaKey } = event;
+    event.target.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true, view: window, shiftKey, altKey, ctrlKey, metaKey }));
   }
 
   if (loading) return <div role="menu" aria-busy className={cn(MENU_CLASS, 'flex w-fit min-w-[188px] justify-center p-4', className)} {...props}><Spinner /></div>;
   return (
     <div
+      ref={menuRef}
       role="menu"
+      tabIndex={closeParent ? -1 : 0}
+      aria-activedescendant={active}
+      onFocus={(event) => {
+        setActive(event.target.role?.startsWith('menuitem') ? event.target.id : undefined);
+        onFocus?.(event);
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setActive(undefined);
+        onBlur?.(event);
+      }}
+      onMouseMove={(event) => {
+        onMouseMove?.(event);
+        if (!(event.target instanceof Element) || event.target.closest('[role="menu"]') !== event.currentTarget) return;
+        const item = event.target.closest<HTMLElement>('[role^="menuitem"]');
+        if (item && item.id !== active && event.currentTarget.contains(document.activeElement) && !(document.activeElement instanceof HTMLInputElement)) {
+          item.focus({ preventScroll: true });
+        }
+        setActive(item?.id);
+      }}
+      onMouseLeave={(event) => {
+        onMouseLeave?.(event);
+        if (!event.currentTarget.contains(document.activeElement)) setActive(undefined);
+      }}
       onKeyDown={handleKeyDown}
-      className={cn(MENU_CLASS, 'dc-scrollbar-thin max-h-[calc(100vh-32px)] w-fit max-w-[320px] min-w-[188px] overflow-x-hidden overflow-y-scroll py-2 ps-2 [scrollbar-gutter:stable]', className)}
+      className={cn(MENU_CLASS, 'dc-scrollbar-thin outline-none max-h-[calc(100vh-32px)] w-fit max-w-[320px] min-w-[188px] overflow-x-hidden overflow-y-scroll py-2 ps-2 [scrollbar-gutter:stable]', className)}
       {...props}
     >
       <CloseContext value={close}>
-        {rows.length === 0 ? <EmptyMenuItem /> : rows.map((row, index) => {
-          const previous = rows[index - 1];
-          if (isValidElement(row) && row.type === ContextMenuGroup && isValidElement(previous) && previous.type !== ContextMenuSeparator) {
-            return <Fragment key={row.key}><ContextMenuSeparator />{row}</Fragment>;
-          }
-          return row;
-        })}
+        <ActiveContext value={active}>
+          {rows.length === 0 ? <EmptyMenuItem /> : rows.map((row, index) => {
+            const previous = rows[index - 1];
+            if (isValidElement(row) && row.type === ContextMenuGroup && isValidElement(previous) && previous.type !== ContextMenuSeparator) {
+              return <Fragment key={row.key}><ContextMenuSeparator />{row}</Fragment>;
+            }
+            return row;
+          })}
+        </ActiveContext>
       </CloseContext>
     </div>
   );
@@ -99,10 +155,10 @@ const CONTROLS = {
 } as const;
 
 const VARIANTS = {
-  danger: 'text-dc-text-feedback-critical outline-none dc-hover:bg-dc-background-feedback-mod-critical',
-  premium: '[&>svg]:text-dc-guild-boosting-pink dc-hover:[&>svg]:text-dc-interactive-text-active',
-  'premium-gradient': 'text-dc-text-strong dc-hover:bg-[linear-gradient(270deg,var(--dc-premium-tier-2-pink-for-gradients),var(--dc-premium-tier-2-pink-for-gradients-2)_33.63%,var(--dc-premium-tier-2-purple-for-gradients))] dc-hover:text-white',
-  success: 'text-dc-green-230 dc-hover:bg-dc-green-230 dc-hover:text-white active:bg-dc-green-360',
+  danger: 'text-dc-text-feedback-critical data-discord-hovered:bg-dc-background-feedback-mod-critical',
+  premium: 'text-dc-text-strong',
+  'premium-gradient': 'text-dc-text-strong data-discord-hovered:bg-[linear-gradient(270deg,var(--dc-premium-tier-2-pink-for-gradients),var(--dc-premium-tier-2-pink-for-gradients-2)_33.63%,var(--dc-premium-tier-2-purple-for-gradients))]',
+  success: 'text-dc-text-strong data-discord-hovered:bg-dc-green-230 active:bg-dc-green-360',
 } as const;
 
 export interface ContextMenuItemProps extends ComponentProps<'div'> {
@@ -151,15 +207,20 @@ export interface ContextMenuItemProps extends ComponentProps<'div'> {
 export function ContextMenuItem({
   icon, iconStart, avatar, emoji, image, status, roleColor, subtext, hint, badge, variant, type, checked, defaultChecked = false, hovered, submenu, loading, copies, keepOpen, disabled, className, onClick, children, ...props
 }: ContextMenuItemProps) {
+  const id = useId();
   const closeMenu = use(CloseContext);
   const [isToggled, setIsToggled] = useState(defaultChecked);
   const isChecked = checked ?? isToggled;
   const { role = 'menuitem', Control } = type ? CONTROLS[type] : {};
-  const iconClass = cn('shrink-0', !variant && 'text-dc-interactive-text group-dc-hover/item:text-dc-interactive-text-active');
+  const active = use(ActiveContext);
+  const iconClass = cn('shrink-0', variant !== 'danger' && [
+    variant === 'premium' ? 'text-dc-guild-boosting-pink' : variant === 'success' ? 'text-dc-green-230' : 'text-dc-interactive-text',
+    'group-data-discord-hovered/item:text-dc-interactive-text-active',
+  ]);
 
   function handleClick(event: MouseEvent<HTMLDivElement>) {
     if (type !== 'radio') setIsToggled(!isChecked);
-    if (copies !== undefined) void copyText(copies);
+    if (copies !== undefined) copyText(copies).catch(() => undefined);
     onClick?.(event);
     // An item that only opens a submenu does nothing itself.
     if (!type && !keepOpen && (!submenu || onClick)) closeMenu?.();
@@ -167,15 +228,17 @@ export function ContextMenuItem({
 
   const item = (
     <div
+      id={id}
       role={role}
-      tabIndex={disabled ? -1 : 0}
+      tabIndex={-1}
       aria-disabled={disabled}
       aria-checked={type && isChecked}
       aria-haspopup={submenu ? 'menu' : undefined}
-      data-discord-hovered={hovered || undefined}
+      data-discord-hovered={hovered || active === (props.id ?? id) || undefined}
       className={cn(
         'group/item flex min-h-8 cursor-pointer items-center justify-between rounded-[4px] p-2 text-[14px]/[1.2857142857142858] font-medium',
-        (!variant || variant === 'premium') && 'text-dc-text-strong -outline-offset-2 dc-hover:bg-dc-interactive-background-hover focus-visible:outline-2 focus-visible:outline-dc-border-focus',
+        '-outline-offset-2 focus-visible:outline-2 focus-visible:outline-dc-border-focus',
+        (!variant || variant === 'premium') && 'text-dc-text-strong data-discord-hovered:bg-dc-interactive-background-hover active:bg-dc-background-mod-subtle!',
         variant && VARIANTS[variant],
         type === 'switch' && 'gap-4',
         disabled && 'pointer-events-none opacity-50',
@@ -185,21 +248,21 @@ export function ContextMenuItem({
       {...props}
     >
       {iconStart && <Icon name={iconStart} size={20} className={cn('mr-2', iconClass)} />}
-      {avatar && <img className="mr-2 size-[18px] shrink-0 rounded-full object-cover" src={avatar} alt="" />}
+      {avatar && <img className="mr-2 size-5 shrink-0 rounded-full object-cover" src={avatar} alt="" />}
       {emoji && <Emoji value={emoji} className="mr-2 size-5 shrink-0" />}
-      {image && <img className="mr-2 size-[18px] shrink-0 object-contain" src={image} alt="" />}
+      {image && <img className="mr-2 size-5 shrink-0 object-contain" src={image} alt="" />}
       {status && <span className="mr-2 flex size-5 shrink-0 items-center justify-center"><AvatarStatus status={status} size={10} /></span>}
       <RoleCircle color={roleColor} className="mr-3" />
       <span className="min-w-0 flex-1">
         <span className={cn('block', type !== 'switch' && 'truncate')}>{children}</span>
-        {subtext && <span className="mt-0.5 block text-[12px]/[1.3333333333333333] font-normal text-dc-text-muted group-dc-hover/item:text-dc-text-subtle">{subtext}</span>}
+        {subtext && <span className="mt-0.5 block text-[12px]/[1.3333333333333333] font-normal text-dc-text-muted group-data-discord-hovered/item:text-dc-text-subtle">{subtext}</span>}
       </span>
       {hint && <span className="ml-2 flex max-h-[18px] shrink-0 items-center text-dc-interactive-text">{hint}</span>}
       {badge && <Badge variant="primary" className="ml-2 shrink-0">{badge}</Badge>}
       {loading && <span className="ml-2 flex size-5 shrink-0 items-center justify-center"><Spinner type="pulsing-ellipsis" /></span>}
       {icon && <Icon name={icon} size={20} className={cn('ml-2', iconClass)} />}
       {Control && <span inert className={cn('shrink-0', type !== 'switch' && 'ml-2')}><Control checked={isChecked} readOnly disabled={disabled} className="has-disabled:opacity-100" /></span>}
-      {submenu && <Icon name="chevron-small-right" size={20} className="ml-2 shrink-0 text-dc-text-muted group-dc-hover/item:text-dc-interactive-text-active" />}
+      {submenu && <Icon name="chevron-small-right" size={20} className="ml-2 shrink-0 text-dc-text-muted group-data-discord-hovered/item:text-dc-interactive-text-active" />}
     </div>
   );
   if (!submenu || submenu === true || disabled) return item;
@@ -230,10 +293,27 @@ export interface ContextMenuInputProps extends Omit<TextInputProps, 'aria-label'
 
 export function ContextMenuInput({ label, disabled, ...props }: ContextMenuInputProps) {
   const id = useId();
+  const measure = useRef<HTMLSpanElement>(null);
+  const [minWidth, setMinWidth] = useState<number>();
+
+  useLayoutEffect(() => {
+    const text = measure.current;
+    const input = text?.parentElement?.querySelector('input');
+    if (!text || !input || !props.placeholder) return setMinWidth(undefined);
+    const style = getComputedStyle(input);
+    text.style.font = style.font;
+    text.style.letterSpacing = style.letterSpacing;
+    const padding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+    setMinWidth(Math.ceil(text.getBoundingClientRect().width + padding + 2));
+  }, [props.placeholder, props.size]);
+
   return (
     <div data-discord-menu-row className={cn('flex flex-col gap-2 p-2', disabled && 'opacity-50')}>
       <span id={id} className="text-[14px]/[1.2857142857142858] font-medium text-dc-text-strong">{label}</span>
-      <TextInput aria-labelledby={id} disabled={disabled} {...props} />
+      <div style={{ minWidth }}>
+        <span ref={measure} aria-hidden className="pointer-events-none invisible absolute whitespace-nowrap">{props.placeholder}</span>
+        <TextInput aria-labelledby={id} disabled={disabled} {...props} />
+      </div>
     </div>
   );
 }

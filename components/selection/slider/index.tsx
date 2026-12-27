@@ -13,15 +13,15 @@ export interface SliderProps extends Omit<ComponentProps<'input'>, 'type' | 'siz
   max?: number;
   /** The distance between two values. It is ignored while the handle snaps to `markers`. */
   step?: number;
-  /** Numbers that get a line and a text above the bar. With two or more, the handle snaps to them. */
+  /** Numbers that get a line and a text above the bar. */
   markers?: readonly number[];
-  /** Set it to `false` to let the handle stop between the `markers`. */
+  /** Makes the handle stop only on markers when there are at least two. */
   snap?: boolean;
   /** The marker with the brighter text, for the value Discord starts with. */
   defaultMarker?: number;
   /** Makes the text of a marker. Without it, the number itself is shown. */
   formatMarker?: (value: number) => string;
-  /** Makes the text of the bubble. Without it, the bubble shows how far the handle is, in percent. */
+  /** Makes the text of the bubble. Without it, the bubble shows the number itself. */
   formatValue?: (value: number) => string;
   /** Keeps the bubble open, for screenshots. There is no bubble while the handle snaps to `markers`. */
   open?: boolean;
@@ -34,7 +34,7 @@ const GROWN = '[--bar-size:6px] [--grabber-size:20px]';
 const THUMB =
   '[&::-webkit-slider-thumb]:size-(--grabber-size) [&::-webkit-slider-thumb]:transition-[width,height] [&::-webkit-slider-thumb]:duration-100 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border [&::-webkit-slider-thumb]:border-dc-border-normal [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-dc-low [&::-webkit-slider-thumb]:cursor-ew-resize disabled:[&::-webkit-slider-thumb]:cursor-not-allowed focus-visible:[&::-webkit-slider-thumb]:outline-4 focus-visible:[&::-webkit-slider-thumb]:outline-dc-focus-ring';
 
-export function Slider({ value, defaultValue, min = 0, max = 100, step = 1, markers: unsortedMarkers, snap = true, defaultMarker, formatMarker = String, formatValue, open, onChange, onKeyDown, className, disabled, ...props }: SliderProps) {
+export function Slider({ value, defaultValue, min = 0, max = 100, step = 1, markers: unsortedMarkers, snap = false, defaultMarker, formatMarker = String, formatValue, open, onChange, onKeyDown, className, disabled, ...props }: SliderProps) {
   const [moved, setMoved] = useState(defaultValue ?? min);
   const [isDragged, setIsDragged] = useState(false);
   const [isKeyboardFocused, setIsKeyboardFocused] = useState(false);
@@ -112,7 +112,7 @@ export function Slider({ value, defaultValue, min = 0, max = 100, step = 1, mark
       />
       {!stops && isActive && (
         <div className="pointer-events-none absolute inset-x-[5px] bottom-[30px]">
-          <TooltipBubble className="absolute bottom-0 left-(--slider-value) -translate-x-1/2">{formatValue?.(current) ?? `${percent.toFixed(0)}%`}</TooltipBubble>
+          <TooltipBubble className="absolute bottom-0 left-(--slider-value) -translate-x-1/2">{formatValue?.(current) ?? current.toLocaleString('en-US')}</TooltipBubble>
         </div>
       )}
     </div>
@@ -124,7 +124,7 @@ function onStep(value: number, min: number, max: number, step: SliderProps['step
   const inside = Math.min(Math.max(value, min), max);
   const size = Number(step);
   if (!(size > 0)) return inside;
-  const steps = Math.min(Math.round((inside - min) / size), Math.floor((max - min) / size));
+  const steps = Math.min(Math.round((inside - min) / size), Math.floor(Number(((max - min) / size).toFixed(10))));
   return Number((min + steps * size).toFixed(10));
 }
 

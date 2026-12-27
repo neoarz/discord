@@ -21,9 +21,13 @@ const sections = [
 ```
 
 - Give a section an `icon` or a `server`, not both
-- For a section that needs Nitro, set `locked` on the section and on each of its emoji
+- Set `locked` on a section for a group that needs Nitro. Set it on an individual emoji to draw a lock in a regular section
 - Place locked sections next to each other, because the line with the lock stands above the first one
 - While only locked sections are in view, a bar offers Nitro; follow its button with `onNitroClick`
+
+Set `showAddEmoji={false}` in direct messages. For the trophy row, put a separate section with `top` and `server` before Favorites. Give up to three emoji `tag: 'new'` for the green box. Include the full server section after Frequently Used.
+
+Use arrow keys in search to move through the grid. Enter picks an emoji. Shift keeps the picker open by passing `false` as the third argument to `onSelect`. Alt-click calls `onToggleFavorite` instead.
 
 ## Emoji Picker Skin Tones
 

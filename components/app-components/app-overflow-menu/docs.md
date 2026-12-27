@@ -12,6 +12,8 @@ Its children are the items of a [Context Menu](/components/context-menu). These 
 | An action that waits for the app | `loading`, with `keepOpen` so that the menu stays |
 | A group | A `ContextMenuGroup` with its `label` |
 
+While an action is loading, only links work. The menu closes when the action finishes.
+
 Discord allows up to 8 actions in one menu, counted over all groups.
 
 ## Examples

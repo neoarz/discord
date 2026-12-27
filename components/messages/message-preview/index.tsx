@@ -23,7 +23,7 @@ export function MessagePreview({ userName, content, icon, iconPosition = 'end', 
       {iconPosition === 'start' && iconElement}
       <div className="min-w-0 truncate">
         {userName && `${userName}: `}
-        <Markdown type="preview" className="inline text-[length:inherit]/[inherit] whitespace-nowrap text-inherit [&_.dc-emoji]:size-[1.25em]">{content}</Markdown>
+        <Markdown type="preview" className="inline text-[length:inherit]/[inherit] whitespace-nowrap text-inherit [&_strong]:font-medium">{content}</Markdown>
       </div>
       {iconPosition === 'end' && iconElement}
     </div>

@@ -1,5 +1,18 @@
 Every example on this site can be saved as a PNG. The picture holds only the example, on Discord's background.
 
+## Set Up the Repository
+
+The screenshot command and the examples live in the source repository. To use them, clone the repository and install its dependencies and Chromium.
+
+```sh
+git clone git@github.com:neoarz/discord.git
+cd discord
+bun install
+bunx playwright install chromium
+```
+
+Run the following commands from the repository root.
+
 ## Save an Example
 
 Every example has a name, such as `message/reply`. It stands beside Example Code. The picture is saved in `shots`, here as `shots/message/reply-dark.png`.
@@ -11,12 +24,12 @@ bun run shoot message/reply --theme dark --scale 2
 | Option | Description |
 |---|---|
 | `--theme` | `light`, `ash`, `dark` or `onyx` (defaults to `ash`) |
-| `--scale` | How many pixels each point gets; `2` is as sharp as a Retina display (defaults to `2`) |
+| `--scale` | Pixels per CSS pixel (defaults to `2`) |
 | `--out` | The folder it is saved in (defaults to `shots`) |
 
 ## Make Your Own
 
-Add a file to the `examples` folder of any component. Its name becomes the name of the example.
+Add a file to the `examples` folder of any component. Its name becomes the name of the example. The repository uses Tailwind CSS, so you can set the width with a class such as `w-[560px]`.
 
 ```tsx
 import { Message } from '#components/message';

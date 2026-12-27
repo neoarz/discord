@@ -12,7 +12,7 @@ Emoji in [Markdown](/components/markdown) open one without your help. For anothe
 | `onlineCount` | How many members are online, and that the server is discoverable |
 | Neither | An invite-only server |
 
-A discoverable server you have not joined gets a Join Server link, unless there is a button from `actionLabel`.
+A discoverable server you have not joined gets a Join Server link, unless the main button is Join Server. Use `actionKind="join"` for a join button with different wording. `actionKind="nitro"` adds the Nitro wheel and is the default for Get Nitro. Only discoverable servers you have not joined show more emoji.
 
 ## Emoji Popout Server Badges
 

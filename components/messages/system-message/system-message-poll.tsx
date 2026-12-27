@@ -21,7 +21,7 @@ const NO_VOTES_ICON = 'M12 23C18.0751 23 23 18.0751 23 12C23 5.92487 18.0751 1 1
 export function SystemMessagePollCard({ answer, emoji, percent, onView }: SystemMessagePollCardProps) {
   const picture = pollPicture(emoji, percent);
   return (
-    <div className={cn('mt-2 mb-1 flex max-w-[410px] items-center gap-2 rounded-[8px] border border-dc-border-subtle bg-dc-background-surface-high px-4 py-2 text-dc-text', picture && 'max-w-[402px] pl-2')}>
+    <div className={cn('mt-2.5 flex max-w-[410px] items-center gap-2 rounded-[8px] border border-dc-border-subtle bg-dc-background-surface-high px-4 py-2 text-dc-text', picture && 'max-w-[402px] pl-2')}>
       {picture && <span className="flex size-10 shrink-0 items-center justify-center rounded-[8px] bg-dc-background-mod-subtle">{picture}</span>}
       <div className="mr-auto flex min-w-0 flex-col gap-0.5 text-[12px]/[16px] font-medium text-dc-text-muted">
         <span className="flex items-center gap-1 text-[14px]/[18px] font-semibold text-dc-text">

@@ -19,6 +19,7 @@ export default function MessageActionsShift() {
             <MessageAction label="Bookmark Message" icon="bookmark-outline" />
             <MessageAction label="Pin Message" icon="pin" />
             <MessageAction label="Create Thread" icon="thread" />
+            <MessageAction label="Reply" icon="arrow-angle-left-up" />
             <MessageAction label="Add Reaction" icon="reaction" />
             <MessageAction label="Edit" icon="pencil" hovered />
             <MessageAction label="Forward" icon="arrow-angle-right-up" />

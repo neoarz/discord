@@ -1,4 +1,5 @@
-import type { ComponentProps, ReactNode } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
+import groupDefault from '#assets/group-default.png';
 import { cn, moveFocus } from '#utils';
 import { AppTag } from '#components/app-tag';
 import { DisplayName } from '#components/display-name';
@@ -56,11 +57,11 @@ export interface DirectMessageListLinkProps extends ComponentProps<'button'> {
 }
 
 /** Children go to the right, such as a Badge. */
-export function DirectMessageListLink({ icon, label, selected, count = 0, hovered, children, ...props }: DirectMessageListLinkProps) {
+export function DirectMessageListLink({ icon, label, selected, count = 0, hovered, children, className, ...props }: DirectMessageListLinkProps) {
   return (
     <div className={ROW_CLASS} data-discord-hovered={hovered || undefined}>
       <div className={cn(TILE_CLASS, selected && SELECTED_CLASS)}>
-        <button type="button" data-discord-direct-message="" aria-current={selected && 'page'} className={cn(TARGET_CLASS, 'gap-2 py-2 pr-4')} {...props}>
+        <button type="button" data-discord-direct-message="" aria-current={selected && 'page'} className={cn(TARGET_CLASS, 'gap-2 py-2 pr-4', className)} {...props}>
           <Icon name={icon} size={20} className={cn('mr-1 shrink-0 text-dc-icon-muted group-active/row:text-dc-icon-strong', selected && 'text-dc-icon-strong')} />
           <span className="flex h-[22px] min-w-0 flex-1 items-center font-medium"><span className="truncate">{label}</span></span>
           {children}
@@ -88,7 +89,7 @@ const HEADER_BUTTON_CLASS = 'dc-focus-ring flex size-6 shrink-0 cursor-pointer i
 
 export function DirectMessageListHeader({ children = 'Direct Messages', onCreate, onMore }: DirectMessageListHeaderProps) {
   return (
-    <h2 className="group/header flex h-6 items-center justify-between pr-3 pb-1 pl-4 text-[14px]/[18px] font-medium text-dc-channels hover:text-dc-interactive-text-hover">
+    <h2 className="group/header flex h-7 items-center justify-between pr-3 pb-1 pl-4 text-[14px]/[18px] font-medium text-dc-channels hover:text-dc-interactive-text-hover">
       <span className="truncate">{children}</span>
       <span className="ml-2 flex shrink-0 gap-1">
         <Tooltip label="More">
@@ -151,7 +152,7 @@ export interface DirectMessageListItemProps extends DirectMessageListRowProps {
   /** A ServerTag after the name. */
   serverTag?: ServerTagDetails;
   /** A Nameplate behind the row, shown while the row is selected or you point at it. */
-  nameplate?: Pick<NameplateProps, 'color' | 'image' | 'nameWidth'>;
+  nameplate?: Pick<NameplateProps, 'color' | 'image' | 'movingImage' | 'nameWidth'>;
   /** Called by a Wave button, for a new friend. The button takes the place of the cross and is always shown. */
   onWave?: () => void;
 }
@@ -159,9 +160,9 @@ export interface DirectMessageListItemProps extends DirectMessageListRowProps {
 export function DirectMessageListItem({ user, status = 'offline', mobile, official, showAppTag, subtext = official && 'Official Discord Message', ...props }: DirectMessageListItemProps) {
   return (
     <Row
-      name={user.nameStyle ? <DisplayName {...user.nameStyle} animated={props.hovered}>{user.name}</DisplayName> : user.name}
-      label={user.name}
-      picture={<Avatar src={user.avatar} status={official ? undefined : status} mobile={mobile} typing={props.typing} decoration={user.decoration} showStatusTooltip />}
+      name={user.name}
+      nameStyle={user.nameStyle}
+      picture={(active) => <Avatar aria-label={user.name} src={user.avatar} status={official ? undefined : status} mobile={mobile} typing={props.typing} decoration={user.decoration} movingDecoration={active ? user.movingDecoration : undefined} showStatusTooltip />}
       tag={official ? <AppTag type="official" size="sm" /> : showAppTag && user.app && <AppTag verified={user.app === 'verified'} size="sm" />}
       closeLabel="Close DM"
       subtext={subtext}
@@ -175,7 +176,7 @@ export interface DirectMessageListGroupProps extends DirectMessageListRowProps {
   name: string;
   /** How many people are in the group, with you. It is the subtext if you set none. */
   memberCount: number;
-  /** The URL of the picture of the group. Without one, the first two `users` are drawn. */
+  /** The URL of the picture of the group. Without one, the first two `users` are drawn, or a default group picture if there are fewer than two. */
   image?: string;
   /** The people whose pictures are drawn when there is no `image`. Only the first two are used. */
   users?: readonly User[];
@@ -190,11 +191,10 @@ function memberLabel(count: number): string {
 
 export function DirectMessageListGroup({ name, memberCount, image, users = [], status, subtext = memberLabel(memberCount), ...props }: DirectMessageListGroupProps) {
   const [back, front] = users;
-  const src = image ?? back?.avatar;
   return (
     <Row
       name={name}
-      picture={!image && back && front ? <GroupAvatar back={back.avatar} front={front.avatar} status={props.typing ? 'online' : status} typing={props.typing} /> : src && <Avatar src={src} status={props.typing ? 'online' : status} typing={props.typing} />}
+      picture={!image && back && front ? <GroupAvatar back={back.avatar} front={front.avatar} status={props.typing ? 'online' : status} typing={props.typing} /> : <Avatar src={image ?? groupDefault} status={props.typing ? 'online' : status} typing={props.typing} />}
       closeLabel="Leave Group"
       subtext={subtext}
       {...props}
@@ -219,28 +219,30 @@ function GroupAvatar({ back, front, status, typing }: { back: string; front: str
 }
 
 interface RowProps extends DirectMessageListRowProps, Pick<DirectMessageListItemProps, 'serverTag' | 'nameplate' | 'onWave'> {
-  name: ReactNode;
-  /** The name as plain text, for a tooltip. */
-  label?: string;
-  picture: ReactNode;
+  name: string;
+  nameStyle?: User['nameStyle'];
+  picture: ReactNode | ((active: boolean) => ReactNode);
   tag?: ReactNode;
   closeLabel: string;
 }
 
-function Row({ name, label, picture, tag, serverTag, nameplate, closeLabel, subtext, activityIcon, selected, unread, mentionCount = 0, muted, mark, hovered, onClick, onClose, onWave }: RowProps) {
+function Row({ name, nameStyle, picture, tag, serverTag, nameplate, closeLabel, subtext, activityIcon, selected, unread, mentionCount = 0, muted, mark, hovered, onClick, onClose, onWave }: RowProps) {
+  const [over, setOver] = useState(false);
+  const highlighted = selected || hovered || over;
+  const plate = highlighted && nameplate;
   const isQuiet = muted || mark === 'ignored' || mark === 'blocked';
   const isDimmed = isQuiet && !selected && !hovered;
   return (
-    <div className={ROW_CLASS} data-discord-hovered={hovered || undefined}>
+    <div className={ROW_CLASS} data-discord-hovered={hovered || undefined} onMouseEnter={() => setOver(true)} onMouseLeave={() => setOver(false)}>
       {unread && <span className={cn('absolute top-1/2 -left-2 h-2 w-1 -translate-y-1/2 rounded-r-[4px] bg-dc-interactive-text-active', isDimmed && 'opacity-30 group-hover/row:opacity-100')} />}
       <div className={cn(TILE_CLASS, unread && !isQuiet && 'text-dc-text-strong', selected && SELECTED_CLASS)}>
-        {nameplate && <Nameplate {...nameplate} type="direct-message" selected={selected} hovered={!selected || hovered} className={cn(!selected && 'hidden group-dc-hover/row:block')} />}
+        {plate && <Nameplate {...plate} type="direct-message" selected={selected} hovered={over || hovered} />}
         <button type="button" data-discord-direct-message="" aria-current={selected && 'page'} className={cn(TARGET_CLASS, 'h-[42px] gap-3 overflow-hidden mask-r-from-[calc(100%-16px)] mask-r-to-100%')} onClick={onClick}>
-          <span className={cn(isDimmed && 'opacity-30 group-hover/row:opacity-100')}>{picture}</span>
+          <span className={cn(isDimmed && 'opacity-30 group-hover/row:opacity-100')}>{typeof picture === 'function' ? picture(highlighted) : picture}</span>
           <span className="min-w-0 flex-1">
             <span className="flex items-center">
-              <span className="truncate font-medium">
-                {name}
+              <span className={cn('truncate font-medium', unread && !isQuiet && '[@media(-webkit-max-device-pixel-ratio:1.5)]:dc-light:font-semibold')}>
+                {nameStyle ? <DisplayName font={nameStyle.font} effect={highlighted ? nameStyle.effect : undefined} colors={nameStyle.colors} animated={highlighted} className="text-inherit">{name}</DisplayName> : name}
                 {serverTag && <ServerTag {...serverTag} muted={isDimmed} className={cn('ml-1', isDimmed && 'group-hover/row:opacity-100')} />}
               </span>
               {tag}
@@ -253,14 +255,14 @@ function Row({ name, label, picture, tag, serverTag, nameplate, closeLabel, subt
             )}
           </span>
         </button>
-        <span className={cn('flex shrink-0 items-center justify-end pl-1', nameplate && 'min-w-8')}>
+        <span className={cn('flex shrink-0 items-center justify-end pl-1', plate && 'min-w-8')}>
           {mentionCount > 0 && <NumberBadge count={mentionCount} className="mr-2 group-focus-within/row:hidden group-dc-hover/row:hidden" />}
           {mark && <Icon name={MARKS[mark].icon} size={16} role="img" aria-hidden={undefined} aria-label={MARKS[mark].label} className="mr-2 box-content group-focus-within/row:hidden group-dc-hover/row:hidden" />}
           {onWave ? (
-            <Tooltip label={`Wave to ${label}`}><Button variant={nameplate && (selected || hovered) ? 'overlay-secondary' : 'secondary'} size="sm" className="mr-[5px]" onClick={onWave}>👋 Wave</Button></Tooltip>
+            <Tooltip label={`Wave to ${name}`}><Button variant={plate ? 'overlay-secondary' : 'secondary'} size="sm" className="mr-[5px]" onClick={onWave}>👋 Wave</Button></Tooltip>
           ) : (
-            <button type="button" aria-label={closeLabel} className={cn('group/close dc-focus-ring mr-1 hidden size-6 cursor-pointer items-center justify-center rounded-[4px] group-focus-within/row:flex group-dc-hover/row:flex', !nameplate && 'opacity-70 hover:opacity-100 focus-visible:opacity-100')} onClick={onClose}>
-              <span className={cn('rounded-full p-px', nameplate && 'bg-black/22 opacity-90 backdrop-blur-[4px] group-hover/close:bg-black/33 group-hover/close:backdrop-blur-[10px] dc-light:bg-white/22 dc-light:group-hover/close:bg-white/33')}><Icon name="x-small" size={16} className={cn(nameplate && 'text-white/90 dc-light:text-black/90')} /></span>
+            <button type="button" aria-label={closeLabel} className={cn('group/close dc-focus-ring mr-1 hidden size-6 cursor-pointer items-center justify-center rounded-[4px] group-focus-within/row:flex group-dc-hover/row:flex', !plate && 'opacity-70 hover:opacity-100 focus-visible:opacity-100')} onClick={onClose}>
+              <span className={cn('rounded-full p-px', plate && 'bg-black/22 opacity-90 backdrop-blur-[4px] group-hover/close:bg-black/33 group-hover/close:backdrop-blur-[10px] dc-light:bg-white/22 dc-light:group-hover/close:bg-white/33')}><Icon name="x-small" size={16} className={cn(plate && 'text-white/90 dc-light:text-black/90')} /></span>
             </button>
           )}
         </span>

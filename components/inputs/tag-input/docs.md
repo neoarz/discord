@@ -1,4 +1,4 @@
-A Tag Input collects a list of words. Discord uses it in AutoMod, for the words and patterns a server does not allow.
+A Tag Input collects a list of short texts, each on its own line. Discord uses it in AutoMod, for the regular expressions that a server does not allow. A list of plain words is a [Text Area](/components/text-area) there.
 
 To let people pick from words you already have, use a [Combobox](/components/combobox) with `multiple`.
 
@@ -6,16 +6,20 @@ To let people pick from words you already have, use a [Combobox](/components/com
 
 - Enter, Tab or leaving the box turns the typed text into a word
 - Pasted text with several lines becomes one word for each line
-- Backspace in the empty field removes the last word
+- Backspace in the empty field brings the last word back for editing
+- Click a word to edit it. `onChange` gets every letter. Enter, Tab or a click elsewhere ends the edit, and an empty word is removed
+- Hold Command or Control to select words, or press Command or Control with A to select them all. Backspace removes the selection and Escape clears it
+- Use Command or Control with Z to undo and Y to redo
 
-It does not check the words. Look at them in `onChange` and put the ones you do not allow in `invalidValues`.
+The counter shows `maxValues` without discarding extra words. Use `errors` to highlight a range and explain a problem. Look at them in `onChange` and put the ones you do not allow in `invalidValues`.
 
 ```tsx
 const [words, setWords] = useState<readonly string[]>([]);
 <TagInput
-  aria-label="Blocked words"
+  aria-label="Regex patterns"
+  maxValues={10}
   value={words}
-  invalidValues={words.filter((word) => word.length < 3)}
+  invalidValues={words.filter((word) => !isPattern(word))}
   onChange={setWords}
 />
 ```

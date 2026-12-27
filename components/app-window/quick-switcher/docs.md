@@ -5,20 +5,22 @@ Place it in a [Modal Layer](/components/modal-layer) with `instant` to open it o
 ```tsx
 <QuickSwitcherButton onClick={() => setOpen(true)} />
 <ModalLayer open={open} onClose={() => setOpen(false)} instant>
-  <QuickSwitcher items={items} previous={previous} onSelect={goTo} />
+  <QuickSwitcher items={items} previous={previous} onSelect={goTo} onDismiss={() => setOpen(false)} />
 </ModalLayer>
 ```
 
 ## Searching
 
-The component searches the `name` and the `keywords` of all `items`. Names that start with the text come first. While the field is empty, it shows `previous`.
+The component searches the `name` and the `keywords` of all `items`. Names that start with the text come first. For channels, you can include the server or category name, as in `#staff night` for staff in Game Night. A space also matches a hyphen. Mixed searches show up to five matches of each kind, with up to three games at the end. A search with a symbol or a single matching kind can show up to 100 results. Games still stop at three unless you use `$`.
+
+The empty field shows up to seven `previous` items. If `drafts`, `mentionChannels` or `unread` has more to show, it shows three previous items followed by those groups. Set `showTutorial` until the first switch to show the instructions above the window.
 
 A symbol at the start shows only one kind of result:
 
 | Symbol | Finds |
 |---|---|
 | `@` | People |
-| `#` | Every channel except voice channels and stages |
+| `#` | Text channels and threads. With a search term, also voice channels and stages |
 | `!` | Voice channels and stages |
 | `*` | Servers |
 | `$` | Games, once you type a name after it |
@@ -30,8 +32,9 @@ When a search with a symbol finds nothing, only the line above the results stays
 The component handles these keys while the field has the focus:
 
 - The up and down arrows, or Ctrl+P and Ctrl+N, move through the results
-- Enter calls `onSelect`
-- Escape empties the field. When it is empty already, Escape closes the Modal Layer around it
+- Enter calls `onSelect`. Alt+Enter calls `onAltEnter` instead
+- Ctrl or Cmd with K or T calls `onDismiss`
+- Escape empties the field. When it is empty, Escape calls `onDismiss` or lets the Modal Layer close
 
 ## Quick Switcher Item Types
 

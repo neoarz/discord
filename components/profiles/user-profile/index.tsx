@@ -6,19 +6,19 @@ import type { BadgeListBadge } from '#components/badge-list';
 import type { MutualListServer } from '#components/mutual-list';
 import type { RoleListRole } from '#components/role-list';
 import type { UserProfileNamesAction, UserProfileNamesProps, UserProfileStatusBubbleProps, UserProfileType } from './user-profile-header';
-import type { UserProfileActivityProps, UserProfileMemberSinceProps } from './user-profile-sections';
+import type { UserProfileActivityProps, UserProfileMemberSinceProps, UserProfileFriendRequestProps, UserProfileRequestApplication } from './user-profile-sections';
 import type { USER_PROFILE_FRIEND_BUTTONS } from './user-profile-friend-button';
 import { UserProfileEffect } from './user-profile-header';
 import { userProfileTheme, type UserProfileColors } from './user-profile-theme';
 
 export { UserProfileEffect, UserProfileStatusBubble, UserProfileActionButton, UserProfileHeader, UserProfileNames } from './user-profile-header';
 export type { UserProfileNamesAction, UserProfileType, UserProfileStatusBubbleProps, UserProfileActionButtonProps, UserProfileHeaderProps, UserProfileNamesProps } from './user-profile-header';
-export { UserProfileFriendRequest, UserProfileSection, UserProfileCard, UserProfileProvisional, UserProfileAbout, UserProfileActivity, UserProfileVoiceActivity, UserProfileStreamActivity, UserProfileCommands, UserProfileCommand, UserProfilePermission, UserProfileHidden, UserProfileGameCollection, UserProfileWishlist, UserProfileMemberSince, UserProfileConnections, UserProfileNote, UserProfileMessageField } from './user-profile-sections';
-export type { UserProfileActivityAction, UserProfileMessageFieldProps, UserProfileProvisionalProps, UserProfileFriendRequestProps, UserProfileSectionProps, UserProfileAboutProps, UserProfileActivityProps, UserProfileVoiceActivityProps, UserProfileStreamActivityProps, UserProfileCommandDetails, UserProfileCommandsProps, UserProfileCommandProps, UserProfilePermissionProps, UserProfileHiddenProps, UserProfileGameCollectionProps, UserProfileWishlistProps, UserProfileMemberSinceProps, UserProfileConnection, UserProfileConnectionDetail, UserProfileConnectionsProps } from './user-profile-sections';
+export { UserProfileFriendRequest, UserProfileSection, UserProfileCard, UserProfileProvisional, UserProfileAbout, UserProfileActivity, UserProfileVoiceActivity, UserProfileStreamActivity, UserProfileCommands, UserProfileCommand, UserProfilePermission, UserProfileHidden, UserProfileHiddenNotice, UserProfileGameCollection, UserProfileWishlist, UserProfileMemberSince, UserProfileConnections, UserProfileNote, UserProfileMessageField } from './user-profile-sections';
+export type { UserProfileRequestApplication, UserProfileActivityAction, UserProfileMessageFieldProps, UserProfileProvisionalProps, UserProfileFriendRequestProps, UserProfileSectionProps, UserProfileAboutProps, UserProfileActivityProps, UserProfileVoiceActivityProps, UserProfileStreamActivityProps, UserProfileCommandDetails, UserProfileCommandsProps, UserProfileCommandProps, UserProfilePermissionProps, UserProfileHiddenProps, UserProfileGameCollectionProps, UserProfileWishlistProps, UserProfileMemberSinceProps, UserProfileConnection, UserProfileConnectionDetail, UserProfileConnectionsProps } from './user-profile-sections';
 export { USER_PROFILE_FRIEND_BUTTONS } from './user-profile-friend-button';
 export type { UserProfileColors } from './user-profile-theme';
 
-export type UserProfileDetailsAction = UserProfileNamesAction | 'friend' | 'more' | 'mutual-friends' | 'mutual-servers';
+export type UserProfileDetailsAction = UserProfileNamesAction | 'friend' | 'more' | 'unignore' | 'mutual-friends' | 'mutual-servers';
 
 export interface UserProfileDetails extends Pick<UserProfileNamesProps, 'pronouns' | 'serverTag'> {
   /** The person. Their picture is on the banner, and their name is the large line. */
@@ -39,6 +39,8 @@ export interface UserProfileDetails extends Pick<UserProfileNamesProps, 'pronoun
   customStatus?: Pick<UserProfileStatusBubbleProps, 'text' | 'emoji' | 'onReact' | 'onReply' | 'onEdit' | 'onClear'>;
   /** The About Me text, in Discord Markdown. It is cut after three lines. */
   about?: string;
+  /** Cards above the activity, such as a User Profile Game Collection. */
+  widgets?: ReactNode;
   /** What the person is doing right now, as a card. */
   activity?: UserProfileActivityProps;
   /** The roles in the server, on up to two lines. */
@@ -57,7 +59,13 @@ export interface UserProfileDetails extends Pick<UserProfileNamesProps, 'pronoun
   effect?: string;
   /** Adds the friend button on the banner that fits. `received` also adds a box to accept the request. */
   friendship?: keyof typeof USER_PROFILE_FRIEND_BUTTONS;
-  /** The message with a friend request, hidden until you click View Request. Needs `friendship` to be `received`. */
+  /** The app where the request started. */
+  requestApplication?: UserProfileRequestApplication;
+  /** Incoming requests from games, each with its own Accept and Ignore actions. */
+  gameRequests?: readonly Omit<UserProfileFriendRequestProps, 'type' | 'name' | 'game' | 'className'>[];
+  /** Show the warning above the name if only part of the profile loaded. */
+  fetchError?: boolean;
+  /** The message with an incoming request, hidden until you click View Request. */
   requestNote?: string;
   /** A ContextMenu that the friend button on the banner opens. */
   friendMenu?: ReactNode;
@@ -109,6 +117,7 @@ export function UserProfile({ type, colors, privateProfile, effect, className, s
   const look = colors && userProfileTheme(colors);
   return (
     <article
+      data-profile-type={type}
       data-discord-theme={look?.theme}
       data-themed={look && ''}
       className={cn('group/profile relative flex flex-col font-dc text-dc-text', outer, look && [themed, type !== 'modal' && GRADIENTS[type]], className)}
@@ -120,8 +129,9 @@ export function UserProfile({ type, colors, privateProfile, effect, className, s
           <div className={cn(
             'relative z-3 flex shrink-0 items-center justify-center gap-1 bg-dc-background-surface-higher p-2',
             type === 'popout' && '-mb-2',
-            type === 'modal' && 'h-12',
+            type === 'modal' && 'h-12 rounded-t-[inherit]',
             look && type === 'popout' && 'bg-[linear-gradient(var(--dc-profile-primary),var(--dc-profile-secondary))] bg-size-[100%_600px]',
+            look && type === 'modal' && 'bg-[linear-gradient(color-mix(in_oklab,var(--dc-profile-overlay)_65%,var(--dc-profile-primary)),color-mix(in_oklab,var(--dc-profile-overlay)_60%,var(--dc-profile-primary)))]',
           )}>
             <Icon name="lock" size={16} /><span className="text-[14px]/[2px] font-semibold">Private Profile</span>
           </div>

@@ -22,11 +22,13 @@ The box keeps what you type itself. It starts with `defaultValue`, and you get t
 />
 ```
 
+Set `hasNonTextContent` when attachments, stickers or components will remain. Saving an empty caption then calls `onSubmit` with an empty string.
+
 ## Keys
 
 | Key | Effect |
 |---|---|
-| Enter | Calls `onSubmit`, or `onDelete` when there is no text |
+| Enter | Calls `onSubmit`, or `onDelete` when there is no content left |
 | Shift and Enter | Starts a new line |
 | Escape | Calls `onCancel` |
 

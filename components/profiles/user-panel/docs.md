@@ -23,6 +23,8 @@ Put the buttons inside it. A `menuLabel` adds the narrow arrow beside a button, 
 
 When you are deafened you are muted as well, so set both buttons.
 
+The `label` is only the tooltip of these two. Screen readers always hear Mute or Deafen, with on or off after it.
+
 ## Green Tooltips
 
 `notice` and `switchedDevice` open a green tooltip that stays until you remove the value. For `switchedDevice`, the text starts with "Output switched to" if the `icon` is one of the headphones, and with "Input switched to" for all others.

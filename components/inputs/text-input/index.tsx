@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentProps, type MouseEvent, type ReactNode, type RefObject } from 'react';
+import { useEffect, useId, useRef, useState, type ComponentProps, type MouseEvent, type ReactNode, type RefObject } from 'react';
 import { cn } from '#utils';
 import { Icon, type IconName } from '#components/icon';
 import { Tooltip } from '#components/tooltip';
@@ -52,10 +52,13 @@ export function TextInput({ size = 'md', icon, prefix, onPrefixClick, leading, t
   const [typed, setTyped] = useState(String(defaultValue ?? ''));
   const boxRef = useRef<HTMLDivElement>(null);
   useFormReset(boxRef, () => setTyped(String(defaultValue ?? '')));
-  const [isRevealed, setIsRevealed] = useState(false);
+  const [revealed, setRevealed] = useState<boolean>();
+  const countId = useId();
   const { box, slot, input } = SIZES[size];
   const text = String(value ?? typed);
   const isRevealShown = revealable && type === 'password';
+  const isRevealed = Boolean(isRevealShown && !props.disabled && revealed);
+  if ((!isRevealShown || props.disabled) && revealed !== undefined) setRevealed(undefined);
   const hasStart = Boolean(icon ?? prefix ?? leading);
   const isClearShown = clearable && text !== '' && !props.readOnly;
   const hasEnd = Boolean(isRevealShown || isClearShown || trailing);
@@ -76,8 +79,14 @@ export function TextInput({ size = 'md', icon, prefix, onPrefixClick, leading, t
           onChange?.(event);
         }}
         {...props}
+        aria-required={props['aria-required'] ?? props.required}
+        aria-describedby={[props['aria-describedby'], showCharacterCount && countId].filter(Boolean).join(' ') || undefined}
+        spellCheck={type === 'password' ? false : props.spellCheck}
+        autoCorrect={props.autoCorrect ?? (type === 'password' ? 'off' : undefined)}
+        autoCapitalize={props.autoCapitalize ?? (type === 'password' ? 'off' : undefined)}
       />
-      {isRevealShown && <TextInputButton aria-label={isRevealed ? 'Hide Password' : 'View Password'} icon={isRevealed ? 'eye-slash' : 'eye'} size={size} disabled={props.disabled} onClick={() => setIsRevealed(!isRevealed)} />}
+      {isRevealShown && <span aria-live="polite" className="sr-only">{revealed !== undefined && (isRevealed ? 'Password is visible.' : 'Password is hidden.')}</span>}
+      {isRevealShown && <TextInputButton aria-label={isRevealed ? 'Hide Password' : 'View Password'} icon={isRevealed ? 'eye-slash' : 'eye'} size={size} disabled={props.disabled} onClick={() => setRevealed(!isRevealed)} />}
       {!isRevealShown && isClearShown && (
         <button type="button" aria-label="Clear" disabled={props.disabled} className={cn('dc-focus-ring flex shrink-0 cursor-pointer items-center justify-center rounded-[4px] text-dc-icon-subtle enabled:hover:text-dc-icon-strong disabled:cursor-not-allowed', slot)} onClick={clearInput}>
           <Icon name="circle-x" size={16} />
@@ -90,20 +99,33 @@ export function TextInput({ size = 'md', icon, prefix, onPrefixClick, leading, t
   return (
     <div className={cn('w-full', className)}>
       {field}
-      <TextInputCount text={text} maxLength={props.maxLength} />
+      <TextInputCount id={countId} text={text} maxLength={props.maxLength} />
     </div>
   );
 }
 
 export interface TextInputCountProps {
+  /** The id used to describe the input with its count. */
+  id?: string;
   /** The text whose characters are counted. */
   text: string;
   /** The limit after the number, as in `20 / 128`. */
   maxLength?: number;
 }
 
-export function TextInputCount({ text, maxLength }: TextInputCountProps) {
-  return <p className="mt-1 text-right text-[12px]/[16px] text-dc-text-subtle tabular-nums">{text.length}{maxLength !== undefined && ` / ${maxLength}`}</p>;
+export function TextInputCount({ text, maxLength, id }: TextInputCountProps) {
+  const remaining = maxLength === undefined ? undefined : maxLength - text.length;
+  return (
+    <>
+      <p id={maxLength === undefined ? id : undefined} aria-hidden={maxLength !== undefined} className="mt-1 text-right text-[12px]/[16px] text-dc-text-subtle tabular-nums">{text.length}{maxLength !== undefined && ` / ${maxLength}`}</p>
+      {remaining !== undefined && (
+        <>
+          <span id={id} className="sr-only">Character count, {remaining} {remaining === 1 ? 'character' : 'characters'} remaining</span>
+          <span aria-live="assertive" className="sr-only">{remaining <= 0 && 'Character limit reached'}</span>
+        </>
+      )}
+    </>
+  );
 }
 
 /** React only notices a new value when it comes from the browser's own setter. */

@@ -2,6 +2,13 @@ import { createElement, lazy, type ComponentType, type ReactElement } from 'reac
 
 const components = import.meta.glob<{ default: ComponentType }>(['../components/*/*/examples/*.tsx', './guides/examples/*.tsx']);
 
+const MESSAGE_PAGES: ReadonlySet<string> = new Set(['chat', 'guides', 'message', 'message-actions', 'quest-bar', 'system-message']);
+
+export function messageBackgroundClass(name: string) {
+  const [component = ''] = name.split('/');
+  return MESSAGE_PAGES.has(component) ? undefined : '[--dc-message-background-hover:transparent]';
+}
+
 type Example = Awaited<ReturnType<(typeof components)[string]>>;
 
 /** Loads once. A loaded one is given at once, because React shows what it has to wait for 300 ms late. */

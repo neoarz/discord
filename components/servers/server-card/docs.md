@@ -1,6 +1,6 @@
 Discord uses this card on the Discover page, and beside an app for its support server.
 
-The whole card is one button. Its width is the width of its place, except in `sm`, which is always 200 pixels wide.
+Click the card to open the server. The top corner of an `lg` card calls `onPreview` separately. Its width is the width of its place, except in `sm`, which is always 200 pixels wide.
 
 Give every server an `iconUrl`. Discord draws a thin empty frame in an `lg` card without one.
 

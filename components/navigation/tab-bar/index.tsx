@@ -19,6 +19,8 @@ export interface TabBarTab {
   readonly variant?: 'primary' | 'danger';
   /** Dims the tab. It cannot be selected. */
   readonly disabled?: boolean;
+  /** Makes this item a button that runs a command without changing the selected tab. */
+  readonly onClick?: () => void;
 }
 
 export interface TabBarHeader {
@@ -42,7 +44,7 @@ export interface TabBarProps extends Omit<ComponentProps<'div'>, 'color' | 'onSe
   variant?: 'underline' | 'pill' | 'rail';
   /** The color of the selected tab with `variant="underline"`: gray, or the blue of Discord. */
   color?: 'grey' | 'brand';
-  /** `sm` makes `pill` tabs at least 40 pixels wide and centers their text. It changes nothing else. */
+  /** `sm` makes `pill` tabs at least 40 pixels wide and centers the label horizontally. */
   size?: 'sm' | 'md';
   /** The `value` of the selected tab. Change it yourself in `onSelect`. */
   value?: string;
@@ -52,7 +54,9 @@ export interface TabBarProps extends Omit<ComponentProps<'div'>, 'color' | 'onSe
   onSelect?: (value: string) => void;
 }
 
-const BARS = { vertical: 'flex-col', underline: 'border-b border-dc-border-subtle', pill: '', 'pill-sm': '', rail: 'relative gap-8 before:absolute before:inset-x-0 before:bottom-0 before:h-0.5 before:rounded-full before:bg-dc-border-subtle' } as const;
+const BARS = { vertical: 'flex-col', underline: 'border-b border-dc-border-subtle', pill: '', 'pill-sm': '', rail: 'relative z-1 -mx-2 -mt-2 flex-1 items-center gap-8 overflow-x-auto px-2 pt-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden' } as const;
+
+const RAIL_MOTION = 'duration-[598ms] ease-[linear(0,0.00508_1%,0.02111_2.1%,0.04883_3.3%,0.08833_4.6%,0.13142_5.8%,0.18324_7.1%,0.48034_13.9%,0.55807_15.8%,0.62269_17.5%,0.6919_19.5%,0.75326_21.5%,0.80671_23.5%,0.85247_25.5%,0.89618_27.8%,0.93123_30.1%,0.96072_32.6%,0.9833_35.2%,1.0001_38%,1.01135_41%,1.01793_44.4%,1.02007_48.4%,1.00268_74.6%,1)] motion-reduce:transition-none';
 
 const UNDERLINE = 'after:absolute after:inset-x-0 after:top-full after:z-1 after:-mt-0.5 after:h-0.5 after:rounded-t-[2px]';
 
@@ -60,7 +64,7 @@ const TABS = {
   vertical: 'mb-1 overflow-hidden rounded-[8px] p-2 text-[16px]/[20px] font-medium',
   underline: 'not-first:ml-6 -mb-px pb-4 text-[14px]/[14px] font-semibold aria-disabled:cursor-not-allowed',
   rail: 'pb-4 text-[16px]/[20px] font-medium hover:text-dc-text-subtle active:text-dc-text-subtle aria-selected:cursor-pointer aria-selected:hover:text-dc-text-strong aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
-  pill: 'mx-2 h-8 rounded-[8px] px-3 text-[16px]/[20px] font-medium aria-disabled:cursor-not-allowed',
+  pill: 'mx-2 min-h-8 rounded-[8px] px-3 py-1 text-[16px]/[20px] font-medium aria-disabled:cursor-not-allowed',
   'pill-sm': 'mx-2 h-8 min-w-10 justify-center rounded-[8px] px-3 text-[16px]/[20px] font-medium aria-disabled:cursor-not-allowed',
 } as const;
 
@@ -70,9 +74,11 @@ const KEYS = {
 } as const;
 
 export function TabBar({ tabs, orientation = 'horizontal', variant = 'underline', color = 'grey', size = 'md', value, defaultValue, onSelect, className, ...props }: TabBarProps) {
-  const [picked, setPicked] = useState(defaultValue ?? tabs.find(isEnabledTab)?.value);
+  const first = tabs.find(isEnabledTab);
+  const [picked, setPicked] = useState(defaultValue ?? first?.value);
   const look = orientation === 'vertical' ? 'vertical' : variant === 'pill' && size === 'sm' ? 'pill-sm' : variant;
-  const selected = value ?? picked;
+  const selected = value ?? (look === 'rail' && !tabs.some((tab) => isEnabledTab(tab) && tab.value === picked) ? first?.value : picked);
+  if (value === undefined && selected !== picked) setPicked(selected);
   const railRef = useRef<HTMLSpanElement>(null);
 
   useLayoutEffect(() => {
@@ -91,14 +97,18 @@ export function TabBar({ tabs, orientation = 'horizontal', variant = 'underline'
   }, [selected, tabs, look]);
 
   // Without this, the Tab key would skip a bar where no tab is selected.
-  const tabStop = tabs.filter(isTab).find((tab) => tab.value === selected) ?? tabs.find(isEnabledTab);
+  const tabStop = tabs.filter(isTab).find((tab) => tab.value === selected) ?? first;
 
+  // Only the rail skips disabled tabs and wraps at the ends.
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
-    const tabElements = [...event.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]')];
+    const rail = look === 'rail';
+    const selector = rail ? '[role="tab"]:not([aria-disabled="true"])' : '[role="tab"]';
+    const tabElements = [...event.currentTarget.querySelectorAll<HTMLElement>(selector)];
     const focused = tabElements.findIndex((element) => element === document.activeElement);
+    if (focused < 0) return;
     const targets: Readonly<Record<string, HTMLElement | undefined>> = {
-      [KEYS[orientation].previous]: tabElements[focused - 1],
-      [KEYS[orientation].next]: tabElements[focused + 1],
+      [KEYS[orientation].previous]: tabElements[focused - 1] ?? (rail ? tabElements.at(-1) : undefined),
+      [KEYS[orientation].next]: tabElements[focused + 1] ?? (rail ? tabElements[0] : undefined),
       Home: tabElements[0],
       End: tabElements.at(-1),
     };
@@ -108,8 +118,8 @@ export function TabBar({ tabs, orientation = 'horizontal', variant = 'underline'
     target.focus();
   }
 
-  return (
-    <div role="tablist" aria-orientation={orientation} className={cn('flex min-w-0', BARS[look], className)} onKeyDown={handleKeyDown} {...props}>
+  const list = (
+    <div role="tablist" aria-orientation={orientation} className={cn('flex min-w-0', BARS[look], look !== 'rail' && className)} onKeyDown={handleKeyDown} {...props}>
       {tabs.map((tab, index) => {
         if (tab.type === 'separator') return <div key={index} className="mx-2 my-2 h-px shrink-0 bg-dc-border-subtle" />;
         if (tab.type === 'header') return <div key={index} className="shrink-0 truncate p-2 text-[14px]/[18px] font-medium text-dc-text-muted">{tab.label}</div>;
@@ -119,23 +129,30 @@ export function TabBar({ tabs, orientation = 'horizontal', variant = 'underline'
             tab={tab}
             look={look}
             color={color}
-            isSelected={tab.value === selected}
-            isTabStop={tab === tabStop}
+            isSelected={!tab.onClick && tab.value === selected}
+            isTabStop={tab.onClick ? !tab.disabled : tab === tabStop}
             onClick={() => {
               if (tab.disabled) return;
+              if (tab.onClick) return tab.onClick();
               setPicked(tab.value);
               onSelect?.(tab.value);
             }}
           />
         );
       })}
-      {look === 'rail' && <span ref={railRef} aria-hidden className="absolute bottom-0 left-0 h-0.5 rounded-full bg-dc-tabs-indicator-default transition-[translate,width] duration-200 ease-out motion-reduce:transition-none" />}
+      {look === 'rail' && <span ref={railRef} aria-hidden className={cn('absolute bottom-0 left-0 h-0.5 rounded-full bg-dc-tabs-indicator-default transition-[translate,width]', RAIL_MOTION)} />}
+    </div>
+  );
+  if (look !== 'rail') return list;
+  return (
+    <div className={cn('relative flex min-w-0 items-center before:absolute before:inset-x-0 before:bottom-0 before:h-0.5 before:rounded-full before:bg-dc-border-subtle', className)}>
+      {list}
     </div>
   );
 }
 
 function isTab(tab: TabBarProps['tabs'][number]): tab is TabBarTab {
-  return tab.type !== 'header' && tab.type !== 'separator';
+  return tab.type !== 'header' && tab.type !== 'separator' && !tab.onClick;
 }
 
 function isEnabledTab(tab: TabBarProps['tabs'][number]): tab is TabBarTab {
@@ -151,16 +168,25 @@ interface TabBarButtonProps {
   onClick: () => void;
 }
 
-function TabBarButton({ tab: { label, icon, count, trailing, variant, disabled }, look, color, isSelected, isTabStop, onClick }: TabBarButtonProps) {
+function TabBarButton({ tab: { label, icon, count, trailing, variant, disabled, onClick: action }, look, color, isSelected, isTabStop, onClick }: TabBarButtonProps) {
+  const content = (
+    <>
+      {icon && <Icon name={icon} size={20} className="shrink-0" />}
+      <span className={cn(icon || (look === 'vertical' && !trailing) ? 'min-w-0 truncate' : 'shrink-0', look !== 'pill-sm' && 'grow')}>{label}</span>
+      {look === 'rail' && count !== undefined && <span className="text-[14px]/[18px]">({count.toLocaleString('en-US')})</span>}
+      {trailing && <span className={cn('flex items-center font-normal text-dc-text-muted', look !== 'vertical' && 'shrink-0')}>{trailing}</span>}
+    </>
+  );
   return (
     <button
       type="button"
-      role="tab"
-      aria-selected={isSelected}
+      role={action ? undefined : 'tab'}
+      aria-selected={action ? undefined : isSelected}
       tabIndex={isTabStop ? 0 : -1}
       aria-disabled={disabled}
       className={cn(
-        'dc-focus-ring relative flex min-w-0 shrink-0 cursor-pointer items-center gap-2 text-left whitespace-nowrap text-dc-text-subtle transition-[background-color] duration-300 hover:text-dc-text-strong active:text-dc-text-strong aria-disabled:cursor-default',
+        'relative flex min-w-0 shrink-0 cursor-pointer items-center gap-2 text-left whitespace-nowrap text-dc-text-subtle hover:text-dc-text-strong active:text-dc-text-strong aria-disabled:cursor-default',
+        look === 'rail' ? ['group/rail outline-none transition-colors', RAIL_MOTION] : 'dc-focus-ring transition-[background-color] duration-300',
         TABS[look],
         look === 'vertical' && 'gap-0 justify-between',
         look === 'vertical' && icon && 'gap-2',
@@ -177,10 +203,9 @@ function TabBarButton({ tab: { label, icon, count, trailing, variant, disabled }
       )}
       onClick={onClick}
     >
-      {icon && <Icon name={icon} size={20} className="shrink-0" />}
-      <span className={cn(icon || (look === 'vertical' && !trailing) ? 'min-w-0 truncate' : 'shrink-0', look !== 'pill-sm' && 'grow')}>{label}</span>
-      {look === 'rail' && count !== undefined && <span className="text-[14px]/[18px]">({count.toLocaleString('en-US')})</span>}
-      {trailing && <span className={cn('flex items-center font-normal text-dc-text-muted', look !== 'vertical' && 'shrink-0')}>{trailing}</span>}
+      {look === 'rail' ? (
+        <span className="flex items-center justify-center gap-2 rounded-[4px] group-focus-visible/rail:outline-2 group-focus-visible/rail:outline-offset-2 group-focus-visible/rail:outline-dc-border-focus">{content}</span>
+      ) : content}
     </button>
   );
 }

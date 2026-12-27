@@ -10,7 +10,7 @@ export interface SystemMessageThanksCardProps {
 export function SystemMessageThanksCard({ userName, avatar }: SystemMessageThanksCardProps) {
   const id = useId();
   return (
-    <div role="img" aria-label={`Thank you, ${userName}`} className="relative my-3 ml-[72px] flex h-[200px] w-[440px] max-w-full justify-center overflow-hidden rounded-[4px]">
+    <div role="img" aria-label={`A special access badge containing ${userName}'s avatar. Next to it reads, "Welcome, ${userName}!"`} className="relative my-3 flex h-[200px] w-[440px] max-w-full justify-center overflow-hidden rounded-[4px]">
       <svg className="shrink-0" aria-hidden width={440} height={200} viewBox="0 0 440 200" fill="none">
         <rect y="12" width="440" height="176" rx="4" fill={`url(#${id})`} />
         <path d="M4 12C1.79086 12 0 13.7909 0 16V87.7111C0 89.0292 0.644578 90.2711 1.75757 90.9773C19.6029 102.3 40.6908 102.01 54.593 95.3775C74.7698 85.8079 78.9758 61.6391 58.8478 45.7384C50.2069 38.7483 44.7223 29.0027 45.9176 20.7172C46.434 17.1376 44.0823 12 40.4657 12H4Z" fill="#3442D9" />
@@ -34,7 +34,7 @@ export function SystemMessageThanksCard({ userName, avatar }: SystemMessageThank
           <img src={avatar} className="w-full rounded-full" alt="" />
         </foreignObject>
       </svg>
-      <p className="absolute min-w-0 self-center text-[24px]/[30px] font-medium whitespace-pre-line text-dc-status-positive-text select-none">Thank you,{'\n'}<span className="line-clamp-3 text-[32px]/[40px] font-semibold">{userName}</span></p>
+      <p className="absolute min-w-0 self-center text-[24px]/[32px] font-medium whitespace-pre-line text-dc-status-positive-text select-none">Thank you,{'\n'}<span className="line-clamp-3 text-[32px]/[40px] font-semibold">{userName}</span></p>
     </div>
   );
 }

@@ -28,7 +28,7 @@ export interface BadgeListProps extends Omit<ComponentProps<'div'>, 'children' |
   framed?: boolean;
   /** For your own badges: a pencil appears while you point at them, and an empty list becomes a button. */
   editable?: boolean;
-  /** Draws a dot on the corner, for a new badge of your own. Not drawn on an empty list. */
+  /** Draws a dot on the corner, for a new badge of your own. */
   unread?: boolean;
   /** Draws it as if the pointer is over it. */
   hovered?: boolean;
@@ -51,10 +51,12 @@ export function BadgeList({ badges, count = badges.length, framed = true, editab
   const hiddenCount = count - badges.length;
   const moreLabel = `${hiddenCount} more ${hiddenCount === 1 ? 'badge' : 'badges'}`;
   if (badges.length === 0 && !editable) return null;
+  const dot = unread && <span className={cn('pointer-events-none absolute -top-px -right-px size-1.5 rounded-full bg-dc-badge-primary-background transition-[right] duration-150 ease-in-out', editable && badges.length > 0 && hiddenCount === 0 && 'group-dc-hover/badges:-right-4')} />;
   if (badges.length === 0) {
     return (
-      <div className={cn(ROW, BOX, className)} {...props}>
-        <button type="button" className="dc-focus-ring flex h-5 cursor-pointer items-center gap-0.5 rounded-[4px] px-0.5" onClick={onEdit}>
+      <div className={cn(ROW, BOX, unread && UNREAD_CUTOUT, className)} {...props}>
+        {dot}
+        <button type="button" aria-label={unread ? 'Badges, new' : undefined} className="dc-focus-ring flex h-5 cursor-pointer items-center gap-0.5 rounded-[4px] px-0.5" onClick={onEdit}>
           <Icon name="plus-small" size={16} />
           Badges
         </button>
@@ -62,7 +64,7 @@ export function BadgeList({ badges, count = badges.length, framed = true, editab
     );
   }
   return (
-    <div role="group" aria-label="User Badges" data-discord-hovered={hovered || undefined} className={cn('group/badges', ROW, framed && BOX, editable && 'relative cursor-pointer', editable && hiddenCount === 0 && 'dc-hover:before:-right-4', unread && UNREAD_CUTOUT, className)} {...props}>
+    <div role="group" aria-label={unread ? 'User Badges, new' : 'User Badges'} data-discord-hovered={hovered || undefined} className={cn('group/badges', ROW, framed && BOX, editable && 'relative cursor-pointer', editable && hiddenCount === 0 && 'dc-hover:before:-right-4', unread && UNREAD_CUTOUT, className)} {...props}>
       {badges.map((badge) => (
         <Tooltip key={badge.label} label={<NitroTooltipContent title={badge.label} {...badge} />} delay={300} className="max-w-none p-0">
           <button type="button" aria-label={badge.label} onClick={() => (editable ? onEdit?.() : onSelect?.(badge))} className="dc-focus-ring size-5 cursor-pointer rounded-[4px] active:opacity-80">
@@ -79,7 +81,7 @@ export function BadgeList({ badges, count = badges.length, framed = true, editab
           </button>
         </Tooltip>
       )}
-      {unread && <span className={cn('pointer-events-none absolute -top-px -right-px size-1.5 rounded-full bg-dc-badge-primary-background transition-[right] duration-150 ease-in-out', editable && hiddenCount === 0 && 'group-dc-hover/badges:-right-4')} />}
+      {dot}
     </div>
   );
 }

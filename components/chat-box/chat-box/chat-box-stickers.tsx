@@ -19,14 +19,14 @@ export interface ChatBoxSticker {
 export function ChatBoxStickers({ stickers, onRemove }: ChatBoxStickersProps) {
   return (
     <>
-      <div className="flex gap-1 py-2.5 pl-4">
+      <div className="flex gap-1 pt-2.5 pb-[13px] pl-4">
         {stickers.map((sticker) => (
           <div key={sticker.name} className="relative">
             <Sticker {...sticker} size={48} />
             <button
               type="button"
               aria-label={`Remove attached ${sticker.name} sticker from message`}
-              className="dc-focus-ring absolute top-0 -right-1 z-1 cursor-pointer rounded-full bg-dc-chat-background text-dc-interactive-text hover:text-dc-interactive-text-hover"
+              className="dc-focus-ring absolute top-0 -right-1 z-1 cursor-pointer rounded-full bg-dc-channel-text-area-background text-dc-interactive-text hover:text-dc-interactive-text-hover"
               onClick={() => onRemove?.(sticker.name)}
             >
               <Icon name="circle-x" size={16} />

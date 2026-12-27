@@ -10,16 +10,18 @@ import foxHat from 'discord/assets/decorations/fox-hat';
 </ProductCard>
 ```
 
-For a picture that fills the card, set `bundle` and give the picture `className="absolute inset-0 size-full object-cover"`.
+Draw a ProductCardSkeleton for each card while the products load.
+
+For a bundle, set `itemCount` to show the piece count. For a picture that fills the card, set `bundle` and give the picture `className="absolute inset-0 size-full object-cover"`.
 
 ## Price and Button
 
-The text of the main button follows from the price. Set `buttonLabel` to write your own.
+Pass `onAction` to handle the main button separately from a card click. Its text follows from the price. Set `buttonLabel` to write your own.
 
 | Fields | Price | Button |
 |---|---|---|
 | `price` | The price | Buy for $4.99 |
-| `orbPrice` | The price in Orbs | Redeem, with the price |
+| `orbPrice` | The price in Orbs | Redeem, with the price. The gift button needs a `price` too |
 | `orbPrice` with `insufficientOrbs` | The price in gray | View Details, or Payment Options if `price` is set too |
 | `state="owned"` | Acquired | Use Now |
 | `state="free"` | Free | Add to your collection |
@@ -28,11 +30,11 @@ The text of the main button follows from the price. Set `buttonLabel` to write y
 | `state="bundle-owned"` | Bundle unavailable | View Details |
 | None of them | Nothing | View Details |
 
-An `owned` product has no heart.
+An `owned` product has no heart. Set `canUseNow={false}` to show Edit User Profile.
 
 ## Colors
 
-A click on a circle moves the ring to it. The preview is your own, so change it in `onSelectVariant`. To show a color already while the pointer is over its circle, use `onPreviewVariant` too.
+The first unowned color starts selected. Use the arrow keys, Home and End to move between colors, then Space to choose one. Each color can have its own `offer`, `owned` and `wishlisted` values. The preview is your own, so change it in `onSelectVariant`. To show a color already while the pointer is over its circle, use `onPreviewVariant` too.
 
 ```tsx
 const [color, setColor] = useState('Red');
@@ -46,7 +48,7 @@ The plus opens the product, so it calls `onClick`.
 
 ## Discounts
 
-Set `fullPrice` to cross out the old price, or `discount` to write the percent in green, with the Nitro wheel before the price. When both are set, only `fullPrice` is drawn.
+Set `fullPrice` to cross out the old price, or `discount` to write the percent in green, with the Nitro wheel before the price. When both are set, only `fullPrice` is drawn. Set `discountSource="xbox"` to show the Xbox Game Pass tag.
 
 ## Parts of the Shop
 

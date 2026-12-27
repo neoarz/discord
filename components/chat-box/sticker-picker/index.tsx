@@ -1,7 +1,7 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { cn } from '#utils';
-import { EXPRESSION_PICKER_LOCKED_CLASS, ExpressionPickerHeading, ExpressionPickerInspector, ExpressionPickerLockedDivider, ExpressionPickerNitroBar, ExpressionPickerRail, ExpressionPickerRailItem, ExpressionPickerRailSeparator, type ExpressionPickerServer } from '#components/expression-picker';
+import { EXPRESSION_PICKER_LOCKED_CLASS, PICKER_PULSE, pickerCellId, pickerGridTarget, pickerSectionInView, ExpressionPickerHeading, ExpressionPickerInspector, ExpressionPickerLockedDivider, ExpressionPickerNitroBar, ExpressionPickerRail, ExpressionPickerRailItem, ExpressionPickerRailSeparator, type ExpressionPickerServer } from '#components/expression-picker';
 import { Button } from '#components/button';
 import { Icon, type IconName } from '#components/icon';
 import { SearchBar } from '#components/search-bar';
@@ -18,6 +18,16 @@ export interface StickerPickerSticker {
   readonly name: string;
   /** The URL of the picture. */
   readonly src: string;
+  /** The original server or pack when this sticker is in Favorites or Frequently Used. */
+  readonly source?: ExpressionPickerServer;
+  /** The picture of the pack, in place of a server icon. */
+  readonly packImage?: string;
+  /** A sticker that needs Nitro in an ordinary section. */
+  readonly locked?: boolean;
+  /** You have already marked it as a favorite. */
+  readonly favorite?: boolean;
+  /** How often and how recently you use it. A score of 100 leaves its search rank unchanged. */
+  readonly usageScore?: number;
 }
 
 export interface StickerPickerSection {
@@ -29,7 +39,7 @@ export interface StickerPickerSection {
   readonly server?: ExpressionPickerServer;
   /** The URL of the sticker that stands for a pack, when there is no `icon` or `server`. Without it, the first sticker. */
   readonly image?: string;
-  /** Darkens the stickers and puts a lock on them, because they need Nitro. Clicking one still calls `onSelect`. */
+  /** Gives the section a Nitro background and a lock on its rail icon. */
   readonly locked?: boolean;
   /** The stickers of the section, in order. */
   readonly stickers: readonly StickerPickerSticker[];
@@ -48,8 +58,10 @@ export interface StickerPickerProps {
   defaultCollapsed?: readonly string[];
   /** The name of the sticker in the bar at the bottom, until you point at another one. Without it, the first sticker. */
   defaultInspected?: string;
-  /** Called with the sticker you click. */
+  /** Called with the chosen sticker. */
   onSelect?: (sticker: StickerPickerSticker) => void;
+  /** Called instead of `onSelect` when you Alt-click a sticker you can send. */
+  onToggleFavorite?: (sticker: StickerPickerSticker) => void;
   /** Called by the Add Sticker and Manage Stickers buttons of a section with `canAdd`. */
   onAddSticker?: () => void;
   /** Called by the Purchase Boosts button of a section with `needsBoosts`. */
@@ -61,27 +73,49 @@ export interface StickerPickerProps {
 }
 
 const SUGGESTIONS = ['laugh', 'wave', 'yes', 'dance', 'sad', 'no', 'hi', 'bye', 'cry', 'ok'] as const;
+const ADD_LABEL = 'Upload a sticker to this server';
 const CELL_CLASS = 'relative size-[98px] cursor-pointer rounded-[4px] outline-none focus-visible:ring-2 focus-visible:ring-dc-interactive-text-hover focus-visible:ring-inset';
 
 /** Fills an ExpressionPicker. */
-export function StickerPicker({ sections, defaultQuery = '', defaultCollapsed = [], defaultInspected, onSelect, onAddSticker, onBoost, onNitroClick, className }: StickerPickerProps) {
+export function StickerPicker({ sections, defaultQuery = '', defaultCollapsed = [], defaultInspected, onSelect, onToggleFavorite, onAddSticker, onBoost, onNitroClick, className }: StickerPickerProps) {
   const [query, setQuery] = useState(defaultQuery);
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
   const [selectedSection, setSelectedSection] = useState(sections[0]?.name);
+  const [heading, setHeading] = useState(sections[0]?.name);
   const [pointed, setPointed] = useState(() => findSticker(sections, defaultInspected));
+  const listId = useId();
   const listRef = useRef<HTMLDivElement>(null);
   const search = query.trim().toLowerCase();
-  const found = sections.flatMap((section) => section.stickers.filter(({ name }) => name.toLowerCase().includes(search)).map((sticker) => ({ sticker, section })));
-  const results = [...found.filter(({ section }) => !section.locked), ...found.filter(({ section }) => section.locked)];
-  const unlockedCount = found.filter(({ section }) => !section.locked).length;
-  const inspected = results.find(({ sticker, section }) => sticker === pointed?.sticker && section === pointed.section) ?? results[0];
+  const [adding, setAdding] = useState<StickerPickerSection>();
+  const [pulse, setPulse] = useState<StickerPickerSticker>();
+  const firstPack = sections.findIndex((item) => !item.icon && !item.server);
+  const showShortcut = sections.filter((item) => item.server && item.stickers.length > 0).length >= 7 && firstPack >= 0;
+  const sources = useMemo(() => {
+    const byImage = new Map<string, StickerPickerSection>();
+    for (const section of sections) {
+      if (!section.icon) for (const sticker of section.stickers) byImage.set(sticker.src, section);
+    }
+    return byImage;
+  }, [sections]);
+  const results = useMemo(() => searchStickers(sections, search, sources), [sections, search, sources]);
+  const unlockedCount = results.filter(({ section, sticker }) => !section.locked && !sticker.locked).length;
+  const visible = search ? results.filter(({ section, sticker }) => !collapsed.includes(LOCKED_RESULTS) || !(section.locked || sticker.locked)) : results.filter(({ section }) => !collapsed.includes(section.name));
+  const inspected = visible.find(({ sticker, section }) => sticker === pointed?.sticker && section === pointed.section) ?? visible[0];
+  const activeId = adding ? pickerCellId(listId, adding.name) : inspected && pickerCellId(listId, inspected.section.name, inspected.sticker.name);
+  const source = inspected?.section.icon ? sources.get(inspected.sticker.src) : inspected?.section;
+  const server = inspected?.sticker.packImage ? undefined : inspected?.sticker.source ?? source?.server;
 
   function find(text: string) {
     setQuery(text);
     setPointed(undefined);
+    setAdding(undefined);
+    if (listRef.current) listRef.current.scrollTop = 0;
+    setSelectedSection(sections[0]?.name);
+    setHeading(sections[0]?.name);
   }
 
   function toggle(name: string) {
+    setAdding(undefined);
     setCollapsed(collapsed.includes(name) ? collapsed.filter((candidate) => candidate !== name) : [...collapsed, name]);
   }
 
@@ -96,25 +130,65 @@ export function StickerPicker({ sections, defaultQuery = '', defaultCollapsed = 
     if (list && section) list.scrollTop += section.getBoundingClientRect().top - list.getBoundingClientRect().top;
   }
 
+  function inspect(section: StickerPickerSection, sticker?: StickerPickerSticker) {
+    if (!search) setSelectedSection(section.name);
+    setAdding(sticker ? undefined : section);
+    setPointed(sticker ? { sticker, section } : undefined);
+  }
+
+  function activate(section: StickerPickerSection, sticker: StickerPickerSticker, event: { altKey: boolean }) {
+    if (event.altKey && !sticker.locked && !section.locked) {
+      if (!sticker.favorite) setPulse(sticker);
+      onToggleFavorite?.(sticker);
+    } else onSelect?.(sticker);
+  }
+
+  function navigate(event: KeyboardEvent<HTMLElement>) {
+    const target = pickerGridTarget(event, listRef.current);
+    if (!target) return;
+    const section = sections.find((item) => item.name === target.dataset.section);
+    if (!section) return;
+    const sticker = section.stickers.find((item) => item.name === target.dataset.discordCell);
+    if (event.key !== 'Enter') inspect(section, sticker);
+    else if (sticker) activate(section, sticker, event);
+    else onAddSticker?.();
+  }
+
   function cell(sticker: StickerPickerSticker, section: StickerPickerSection) {
-    const isInspected = inspected?.sticker === sticker && inspected.section === section;
-    const inspect = () => setPointed({ sticker, section });
+    const isInspected = !adding && inspected?.sticker === sticker && inspected.section === section;
+    const locked = !search && !section.locked && sticker.locked;
     return (
-      <button key={`${section.name} ${sticker.name}`} type="button" aria-label={sticker.name} className={cn(CELL_CLASS, 'isolate p-px')} onMouseMove={inspect} onFocus={inspect} onClick={() => onSelect?.(sticker)}>
+      <button
+        key={`${section.name} ${sticker.name}`}
+        type="button"
+        id={pickerCellId(listId, section.name, sticker.name)}
+        role="gridcell"
+        tabIndex={isInspected ? 0 : -1}
+        aria-label={sticker.name}
+        data-discord-cell={sticker.name}
+        data-section={section.name}
+        data-discord-inspected={isInspected || undefined}
+        className={cn(CELL_CLASS, 'isolate p-px', pulse === sticker && PICKER_PULSE)}
+        onMouseMove={() => inspect(section, sticker)}
+        onFocus={() => inspect(section, sticker)}
+        onClick={(event) => activate(section, sticker, event)}
+        onAnimationEnd={() => pulse === sticker && setPulse(undefined)}
+      >
         {isInspected && <span className="absolute inset-0 -z-1 bg-dc-interactive-background-selected mask-(image:--dc-image-sticker-mask) mask-size-[100%_100%]" />}
-        <img loading="lazy" className={cn('size-24 object-contain', section.locked && 'brightness-40 dc-light:opacity-40 dc-light:brightness-100')} src={sticker.src} alt="" />
-        {section.locked && <span className="absolute inset-0 flex items-center justify-center text-dc-icon-strong"><Icon name="lock" size={16} /></span>}
+        <img loading="lazy" className={cn('size-24 object-contain', locked && 'brightness-40 dc-light:opacity-40 dc-light:brightness-100')} src={sticker.src} alt="" />
+        {locked && <span className="absolute inset-0 flex items-center justify-center text-dc-icon-strong"><Icon name="lock" size={16} /></span>}
       </button>
     );
   }
 
+  const empty = sections.every(({ stickers }) => stickers.length === 0);
   const searchBar = (
     <div className="col-span-2 border-b border-dc-border-subtle px-4 pb-3">
-      <SearchBar placeholder="Find the perfect sticker" value={query} onChange={(event) => find(event.currentTarget.value)} />
+      <SearchBar aria-label="Find the perfect sticker" role="combobox" aria-haspopup="grid" aria-autocomplete="list" aria-controls={empty ? undefined : listId} aria-expanded={!empty} aria-activedescendant={activeId} onKeyDown={navigate} placeholder={pointed?.sticker.name ?? 'Find the perfect sticker'} value={query} onChange={(event) => find(event.currentTarget.value)} />
     </div>
   );
 
-  if (sections.every(({ stickers }) => stickers.length === 0)) {
+  if (empty) {
     return (
       <div className={cn('grid h-full grid-rows-[auto_minmax(0,1fr)] font-dc text-dc-text', className)}>
         {searchBar}
@@ -126,16 +200,20 @@ export function StickerPicker({ sections, defaultQuery = '', defaultCollapsed = 
   return (
     <div className={cn('grid h-full grid-cols-[48px_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] font-dc text-dc-text', className)}>
       {searchBar}
-      <ExpressionPickerRail className="row-span-2">
+      <ExpressionPickerRail className="row-span-2" shortcut={showShortcut ? { index: firstPack, label: 'Scroll to sticker packs', icon: 'sticker', onClick: () => open(sections[firstPack]!.name) } : undefined}>
         {sections.map((section, index) => (
           <div key={section.name}>
             {!section.server && sections[index - 1]?.server && <ExpressionPickerRailSeparator />}
-            <ExpressionPickerRailItem label={section.name} icon={section.icon} server={section.server} locked={section.locked} image={packImage(section)} selected={!search && section.name === selectedSection} onClick={() => open(section.name)} />
+            <ExpressionPickerRailItem className={cn(section.icon && 'hover:bg-dc-background-base-low hover:text-dc-interactive-text', section.icon && sections[index + 1]?.icon && 'mb-0.5')} label={section.name} icon={section.icon} server={section.server} locked={section.locked} image={packImage(section)} selected={!search && section.name === selectedSection} onClick={() => open(section.name)} />
           </div>
         ))}
       </ExpressionPickerRail>
       <div className="relative min-h-0 overflow-hidden">
-        <div ref={listRef} className="dc-scrollbar-thin h-full overflow-y-auto pl-2">
+        <div id={listId} role="grid" ref={listRef} onKeyDown={navigate} onScroll={({ currentTarget }) => {
+          if (search) return;
+          setSelectedSection(pickerSectionInView(currentTarget, 20) ?? sections[0]?.name);
+          setHeading(pickerSectionInView(currentTarget, 0) ?? sections[0]?.name);
+        }} className="dc-scrollbar-thin h-full overflow-y-auto pl-2">
           {search && unlockedCount > 0 && <StickerPickerGrid className="pt-2">{results.slice(0, unlockedCount).map(({ sticker, section }) => cell(sticker, section))}</StickerPickerGrid>}
           {search && results.length > unlockedCount && (
             <>
@@ -159,7 +237,7 @@ export function StickerPicker({ sections, defaultQuery = '', defaultCollapsed = 
             const isNextLocked = sections[index + 1]?.locked;
             return (
               <section key={section.name} aria-label={section.name} className={cn(section.locked && ['-ml-2 flow-root pl-2', EXPRESSION_PICKER_LOCKED_CLASS], section.locked && !isNextLocked && 'mb-4')}>
-                <ExpressionPickerHeading className={cn('-ml-2', section.locked && ['mb-4', section.name !== selectedSection && 'bg-transparent'])} icon={section.icon} server={section.server} image={packImage(section)} collapsed={isCollapsed} onClick={() => toggle(section.name)}>
+                <ExpressionPickerHeading className={cn('-ml-2', section.locked && ['mb-4', section.name !== heading && 'bg-transparent'])} icon={section.icon} server={section.server} image={packImage(section)} collapsed={isCollapsed} onClick={() => toggle(section.name)}>
                   {section.name}
                 </ExpressionPickerHeading>
                 {!isCollapsed && isEmpty(section) && (
@@ -173,7 +251,20 @@ export function StickerPicker({ sections, defaultQuery = '', defaultCollapsed = 
                   <StickerPickerGrid>
                     {section.stickers.map((sticker) => cell(sticker, section))}
                     {section.canAdd && (
-                      <button type="button" className={cn(CELL_CLASS, 'flex flex-col items-center justify-evenly rounded-[8px] bg-dc-background-base-low hover:bg-dc-background-mod-normal')} onClick={onAddSticker}>
+                      <button
+                        type="button"
+                        id={pickerCellId(listId, section.name)}
+                        role="gridcell"
+                        tabIndex={adding === section ? 0 : -1}
+                        aria-label={ADD_LABEL}
+                        data-discord-cell=""
+                        data-section={section.name}
+                        data-discord-inspected={adding === section || undefined}
+                        className={cn(CELL_CLASS, 'flex flex-col items-center justify-evenly rounded-[8px] bg-dc-background-base-low hover:bg-dc-background-mod-normal', adding === section && 'bg-dc-background-mod-normal')}
+                        onClick={onAddSticker}
+                        onMouseMove={() => inspect(section)}
+                        onFocus={() => inspect(section)}
+                      >
                         <span className="flex size-9 items-center justify-center rounded-full bg-[linear-gradient(90deg,var(--dc-guild-boosting-blue),var(--dc-guild-boosting-purple))] text-white"><Icon name="plus-small" size={18} /></span>
                         <span className="text-[12px]/[16px] text-dc-interactive-text-active">Add Sticker</span>
                       </button>
@@ -188,12 +279,16 @@ export function StickerPicker({ sections, defaultQuery = '', defaultCollapsed = 
         </div>
         <ExpressionPickerNitroBar listRef={listRef} locked={search ? [] : sections.map(({ locked }) => locked)} onClick={onNitroClick}>Unlock every sticker with <button type="button" className="dc-focus-ring cursor-pointer rounded-[4px] text-dc-text-link hover:underline" onClick={onNitroClick}>Nitro</button></ExpressionPickerNitroBar>
       </div>
-      {inspected && (
+      {adding ? (
+        <ExpressionPickerInspector title={ADD_LABEL} server={adding.server}>
+          <span className="flex size-7 items-center justify-center rounded-full bg-[linear-gradient(90deg,var(--dc-guild-boosting-blue),var(--dc-guild-boosting-purple))] text-white"><Icon name="plus-small" size={18} /></span>
+        </ExpressionPickerInspector>
+      ) : inspected && (
         <ExpressionPickerInspector
           title={inspected.sticker.name}
-          source={inspected.section.server?.name ?? inspected.section.name}
-          server={inspected.section.server}
-          image={packImage(inspected.section)}
+          source={inspected.sticker.source?.name ?? source?.server?.name ?? source?.name}
+          server={server}
+          image={inspected.sticker.packImage ?? (source && packImage(source))}
         >
           <img className="size-7 object-contain" src={inspected.sticker.src} alt="" />
         </ExpressionPickerInspector>
@@ -223,11 +318,37 @@ function StickerPickerOffer({ onClick }: { onClick?: () => void }) {
 }
 
 function StickerPickerGrid({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cn('grid grid-cols-[repeat(auto-fill,98px)] justify-between gap-y-3 pr-2 pb-3', className)}>{children}</div>;
+  return <div role="row" className={cn('grid grid-cols-[repeat(auto-fill,98px)] justify-between gap-y-3 pr-2 pb-3', className)}>{children}</div>;
 }
 
 function packImage({ icon, server, image, stickers }: StickerPickerSection): string | undefined {
   return icon || server ? undefined : (image ?? stickers[0]?.src);
+}
+
+function searchStickers(sections: readonly StickerPickerSection[], query: string, sources: ReadonlyMap<string, StickerPickerSection>) {
+  const score = (text: string) => {
+    const name = text.toLowerCase();
+    return name === query ? 10 : name.startsWith(query) ? 7 : name.includes(query) ? 5 : 0;
+  };
+  const seen = new Set<string>();
+  const matches = [];
+  for (const section of sections) {
+    for (const sticker of section.stickers) {
+      if (!query) {
+        matches.push({ sticker, section, score: 0 });
+        continue;
+      }
+      if (seen.has(sticker.src)) continue;
+      const source = section.icon ? sources.get(sticker.src) : section;
+      const sourceName = sticker.source?.name ?? source?.server?.name ?? source?.name;
+      const rank = Math.max(11 * score(sticker.name), sourceName ? 8 * score(sourceName) : 0);
+      if (!rank) continue;
+      seen.add(sticker.src);
+      matches.push({ sticker, section, score: rank * (sticker.usageScore ?? 100) / 100 });
+    }
+  }
+  if (!query) return matches;
+  return matches.sort((a, b) => Number(Boolean(a.section.locked || a.sticker.locked)) - Number(Boolean(b.section.locked || b.sticker.locked)) || b.score - a.score);
 }
 
 function findSticker(sections: readonly StickerPickerSection[], name?: string) {

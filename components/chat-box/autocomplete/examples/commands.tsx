@@ -5,6 +5,7 @@ const BORED = { name: 'bored', avatar: '/avatars/bored.webp', app: 'verified' } 
 const DEALER = { name: 'Card Dealer', avatar: '/avatars/5.png', app: true } as const;
 const REMIND = { name: 'remind', description: 'Reminds someone about something later', options: [{ name: 'user', required: true }, { name: 'message', required: true }, { name: 'when' }] } as const;
 const GROUPS = [
+  { frequent: true, commands: [{ ...REMIND, user: BORED }, { user: DEALER, name: 'deal', description: 'Gives everyone seven cards' }] },
   { user: BORED, commands: [REMIND, { name: 'roles', description: 'Shows who has which role' }] },
   { user: DEALER, commands: [{ name: 'deal', description: 'Gives everyone seven cards' }, { name: 'shuffle', description: 'Mixes the cards' }] },
   { commands: [{ name: 'shrug', description: 'Appends ¯\\_(ツ)_/¯ to your message.' }, { name: 'spoiler', description: 'Marks your message as spoiler.' }] },

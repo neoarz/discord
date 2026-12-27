@@ -8,7 +8,7 @@ const alex = { name: 'alex', avatar: '/avatars/2.png' };
 export default function MessageStates() {
   return (
     <div className="w-[560px] pb-4">
-      <Message user={sam} userTag={<ServerTag name="GAME" badge="leaf" />} time="11:31 AM" content="see the [rules](https://example.com/rules)" edited="Friday, December 25, 2026 at 11:32 AM" />
+      <Message user={sam} userTag={<ServerTag name="GAME" badge="leaf" onClick={() => {}} />} time="11:31 AM" content="see the [rules](https://example.com/rules)" edited="Friday, December 25, 2026 at 11:32 AM" />
       <Message time="11:32 AM" content="on my way" hovered />
       <Message content="almost there" state="sending" />
       <Message content="is anyone else offline?" state="failed" />

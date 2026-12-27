@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { cn, copyText } from '#utils';
 import { Icon } from '#components/icon';
 import { CodeBlockAnsi } from './code-block-ansi';
-import { highlight, isColored } from './code-block-highlight';
+import { highlight, isColored, languageName } from './code-block-highlight';
 
 export interface HighlightedCode {
   /** Undefined until it is colored, for a language Discord does not know, and when the highlighter could not load. */
@@ -14,18 +14,19 @@ export interface HighlightedCode {
 
 /** Discord's coloring, for code that is not in a CodeBlock. */
 export function useHighlight(code: string, language?: string): HighlightedCode {
-  const [result, setResult] = useState<{ code: string; html: string | null; isFailed?: boolean }>();
+  const [result, setResult] = useState<{ code: string; language: string; html: string | null; isFailed?: boolean }>();
   const isHighlighted = language !== undefined && isColored(code);
-  const isPending = isHighlighted && result?.code !== code;
+  const current = isHighlighted && result?.code === code && result.language === language ? result : undefined;
+  const isPending = isHighlighted && !current;
 
   useEffect(() => {
     if (language === undefined || !isHighlighted) return;
     let isCurrent = true;
     highlight(code, language).then(
-      (html) => isCurrent && setResult({ code, html }),
+      (html) => isCurrent && setResult({ code, language, html }),
       (error: unknown) => {
         console.error('Could not load the highlighter for code blocks.', error);
-        if (isCurrent) setResult({ code, html: null, isFailed: true });
+        if (isCurrent) setResult({ code, language, html: null, isFailed: true });
       },
     );
     return () => {
@@ -33,7 +34,7 @@ export function useHighlight(code: string, language?: string): HighlightedCode {
     };
   }, [code, language, isHighlighted]);
 
-  return { html: (isHighlighted && !isPending && result?.html) || undefined, isPending, isFailed: !isPending && result?.isFailed === true };
+  return { html: current?.html ?? undefined, isPending, isFailed: current?.isFailed === true };
 }
 
 export interface CodeBlockProps {
@@ -53,7 +54,8 @@ export function CodeBlock({ children, language, hovered, className }: CodeBlockP
 
   const codeClass = cn(
     'dc-scrollbar block overflow-x-auto font-dc-mono rounded-[4px] border border-dc-border-normal bg-dc-background-code p-[0.5em] text-[14px]/[18px] whitespace-pre-wrap text-dc-text-code',
-    language && `language-${language.toLowerCase()}`,
+    language && `language-${languageName(language)}`,
+    html && 'animate-[dc-code-saturate_0.4s_ease-out]',
   );
   return (
     <pre className={cn('mt-1.5 max-w-[90%] font-dc-mono text-[12px]/[16px] whitespace-pre-wrap', className)}>

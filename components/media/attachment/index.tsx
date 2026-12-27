@@ -1,9 +1,10 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { cn } from '#utils';
 import { FileIcon } from '#components/file-icon';
 import { Icon, type IconName } from '#components/icon';
 import { Popout, POPOUT_CLASS } from '#components/popout';
 import { ProgressBar } from '#components/progress-bar';
+import { Spinner } from '#components/spinner';
 import { Tooltip } from '#components/tooltip';
 import imageErrorImage from '#assets/image-error.svg';
 
@@ -48,7 +49,7 @@ export function AttachmentActions({ actions = ['download'], className, onAction,
         <Tooltip key={action} label={ACTIONS[action].label}>
           <button
             type="button"
-            aria-label={ACTIONS[action].label}
+            aria-label={action === 'delete' ? 'Remove Message Attachment' : ACTIONS[action].label}
             className={cn('dc-focus-ring cursor-pointer p-1.5 text-dc-interactive-text dc-hover:bg-dc-interactive-background-hover dc-hover:text-dc-interactive-text-hover active:bg-dc-interactive-background-active active:text-dc-interactive-text-active', ACTIONS[action].className)}
             onClick={() => onAction?.(action)}
           >
@@ -95,8 +96,8 @@ export interface AttachmentProps {
 export function Attachment({ name, fileSize, progress, preparing, failed, actions, onAction, onOpen, onCancel, hovered, flush, className }: AttachmentProps) {
   const isUpload = progress !== undefined || preparing !== undefined || failed;
   return (
-    <div data-discord-hovered={hovered || undefined} className={cn('group/attachment relative flex w-[432px] max-w-full items-center gap-2 rounded-[8px] border border-dc-border-subtle bg-dc-background-surface-high p-4 shadow-dc-low', !flush && 'mt-2', className)}>
-      <FileIcon name={name} />
+    <div data-discord-nonvisual data-discord-hovered={hovered || undefined} className={cn('group/attachment relative flex w-[432px] max-w-full items-center gap-2 rounded-[8px] border border-dc-border-subtle bg-dc-background-surface-high p-4 shadow-dc-low', !flush && 'mt-2 [[data-discord-app-components]>[data-discord-nonvisual]+&]:mt-1', className)}>
+      <FileIcon name={name} showType />
       {isUpload ? <Upload name={name} fileSize={fileSize} progress={progress} preparing={preparing} failed={failed} onCancel={onCancel} /> : <File name={name} fileSize={fileSize} onOpen={onOpen} />}
       {!isUpload && <AttachmentActions actions={actions} className="group-dc-hover/attachment:opacity-100" onAction={onAction} />}
     </div>
@@ -155,12 +156,25 @@ export function AttachmentImageError({ width = 400, height = width * 9 / 16, alt
   );
 }
 
+export function AttachmentLoading() {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setVisible(true), 2000);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <span aria-hidden={!visible} className={cn('pointer-events-none absolute end-1 top-1 flex size-6 overflow-hidden rounded-full bg-black/48 p-[3px] motion-safe:transition-opacity motion-safe:duration-800', !visible && 'opacity-0')}>
+      <Spinner type="spinning-circle-simple" className="size-full opacity-75 *:size-full [&_circle]:stroke-white" />
+    </span>
+  );
+}
+
 export interface AttachmentImageProps {
   /** The URL of the picture. */
   src: string;
   /** The most it is wide, in pixels. It never gets wider than 550, or higher than 350. */
   width?: number;
-  /** The height of the picture in pixels. It is only used to size the box that replaces a picture that does not load. */
+  /** The height of the picture in pixels. Reserves its space while loading and if it fails. */
   height?: number;
   /** What the picture shows, for screen readers and for `showAlt`. */
   alt?: string;
@@ -176,29 +190,31 @@ export interface AttachmentImageProps {
   hovered?: boolean;
 }
 
-export function AttachmentImage({ src, width = 400, height, alt = '', showAlt, actions = [], onAction, onOpen, hovered }: AttachmentImageProps) {
+export function AttachmentImage({ src, width = 400, height, alt, showAlt, actions = [], onAction, onOpen, hovered }: AttachmentImageProps) {
   const [failedSrc, setFailedSrc] = useState<string>();
-  const [natural, setNatural] = useState<{ width: number; height: number }>();
+  const [loaded, setLoaded] = useState<{ src: string; width: number; height: number }>();
+  const natural = loaded?.src === src ? loaded : undefined;
   if (failedSrc === src) return <AttachmentImageError width={width} height={height} alt={alt} />;
   const limit = Math.min(550, width);
   // Without a width of its own, a box around a large picture gets as wide as the file.
-  const fitted = natural && Math.min(limit, natural.width, 350 * natural.width / natural.height);
+  const fitted = natural ? Math.min(limit, natural.width, 350 * natural.width / natural.height) : height ? Math.min(limit, 350 * width / height) : undefined;
 
   function measure({ naturalWidth, naturalHeight }: HTMLImageElement) {
-    if (naturalWidth > 0 && (natural?.width !== naturalWidth || natural.height !== naturalHeight)) setNatural({ width: naturalWidth, height: naturalHeight });
+    if (naturalWidth > 0 && (natural?.width !== naturalWidth || natural.height !== naturalHeight)) setLoaded({ src, width: naturalWidth, height: naturalHeight });
   }
 
   return (
-    <div data-discord-hovered={hovered || undefined} className="group/image relative w-fit" style={{ width: fitted, maxWidth: `min(100%, ${limit}px)` }}>
+    <div data-discord-hovered={hovered || undefined} className={cn('group/image relative w-fit rounded-[8px]', !natural && 'bg-black/4')} style={{ width: fitted, aspectRatio: !natural && height ? width / height : undefined, maxWidth: `min(100%, ${limit}px)` }}>
       <img
         ref={(image) => { if (image?.complete) measure(image); }}
         onLoad={({ currentTarget }) => measure(currentTarget)}
         className="block max-h-[350px] max-w-full cursor-zoom-in rounded-[8px]"
         src={src}
-        alt={alt}
-        onClick={onOpen}
+        alt={alt ?? 'Image'}
         onError={() => setFailedSrc(src)}
       />
+      {onOpen && <button type="button" aria-label={alt || 'Image'} className="dc-focus-ring absolute inset-0 cursor-zoom-in rounded-[8px]" onClick={onOpen} />}
+      {!natural && <AttachmentLoading key={src} />}
       {actions.length > 0 && <AttachmentActions visual actions={actions} className="group-dc-hover/image:opacity-100" onAction={onAction} />}
       {showAlt && alt && <AttachmentAltButton>{alt}</AttachmentAltButton>}
     </div>
@@ -206,13 +222,15 @@ export function AttachmentImage({ src, width = 400, height, alt = '', showAlt, a
 }
 
 export interface AttachmentAltButtonProps {
+  /** Classes for the button, such as its position over a video. */
+  className?: string;
   /** The description that opens beside the button. */
   children: string;
   /** `sm` is for small pictures. */
   size?: 'sm' | 'md';
 }
 
-export function AttachmentAltButton({ children, size = 'md' }: AttachmentAltButtonProps) {
+export function AttachmentAltButton({ children, size = 'md', className }: AttachmentAltButtonProps) {
   return (
     <Popout content={<AltText>{children}</AltText>}>
       <button
@@ -221,6 +239,7 @@ export function AttachmentAltButton({ children, size = 'md' }: AttachmentAltButt
         className={cn(
           'dc-focus-ring absolute start-[4.5px] bottom-1 z-1 cursor-pointer rounded-[4px] bg-black/60 font-semibold text-white transition-[background-color] duration-200 ease-in-out hover:bg-black/80 focus:bg-black active:bg-dc-background-mod-normal in-inert:hidden',
           size === 'sm' ? 'px-1 text-[12px]/[18px]' : 'px-2 py-[7px] text-[14px]/[18px]',
+          className,
         )}
       >
         ALT

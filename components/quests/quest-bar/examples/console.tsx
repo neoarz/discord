@@ -4,8 +4,8 @@ const quest = {
   name: 'Fortnite',
   logo: 'FORTNITE',
   image: '/images/games/fortnite-art.webp',
-  description: 'Play Fortnite for 15 minutes to unlock 700 Orbs.',
-  availableUntil: '1/8/2027',
+  description: 'Play Fortnite for 15 minutes and win 700 Orbs.',
+  availableUntil: '1/8/27',
   state: 'accepted',
   defaultExpanded: true,
 } as const;
@@ -19,8 +19,8 @@ const STEPS = [
 export default function QuestBarConsole() {
   return (
     <div className="grid w-[359px] gap-4">
-      <QuestBar {...quest}><QuestBarPlatforms /></QuestBar>
-      <QuestBar {...quest} buttonLabel="Get the Game" onBack={() => {}}>
+      <QuestBar {...quest} step="select-platform"><QuestBarPlatforms /></QuestBar>
+      <QuestBar {...quest} step="console" buttonLabel="Get the Game" onBack={() => {}}>
         <QuestBarSteps steps={STEPS}><QuestBarLaunchCheck gameName="Fortnite" /></QuestBarSteps>
       </QuestBar>
       <QuestBar {...quest} buttonLabel="Get the Game">

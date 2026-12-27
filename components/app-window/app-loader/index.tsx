@@ -4,6 +4,8 @@ import { Button } from '#components/button';
 import { Icon } from '#components/icon';
 import appLoaderLightImage from '#assets/app-loader-light.png';
 import appLoaderImage from '#assets/app-loader.png';
+import appLoaderMoving from '#assets/app-loader-moving.webp';
+import appLoaderMovingLight from '#assets/app-loader-moving-light.webp';
 import crashedImage from '#assets/crashed.svg';
 
 const STATUS_ICON = 'M6.99471698,9.67522659 C8.47108874,9.67522659 9.66792453,8.47748685 9.66792453,7 C9.66792453,5.52251315 8.47108874,4.32477341 6.99471698,4.32477341 C5.51834522,4.32477341 4.32150943,5.52251315 4.32150943,7 C4.32150943,8.47748685 5.51834522,9.67522659 6.99471698,9.67522659 Z M6.99471698,2.67522659 C8.18867925,2.67522659 9.26641509,3.16163142 10.0483019,3.94410876 L11.9396226,2.05135952 C10.6822642,0.782477341 8.92830189,0 6.99471698,0 C3.12754717,0 0,3.14048338 0,7 L2.67320755,7 C2.67320755,4.6102719 4.60679245,2.67522659 6.99471698,2.67522659 Z M11.3267925,7 C11.3267925,9.3897281 9.39320755,11.3247734 7.00528302,11.3247734 C5.81132075,11.3247734 4.73358491,10.8383686 3.94113208,10.0558912 L2.04981132,11.9486405 C3.31773585,13.2175227 5.06113208,14 6.99471698,14 C10.8618868,14 14,10.8595166 14,7 L11.3267925,7 Z';
@@ -22,8 +24,14 @@ export function AppLoader({ title, showProblems, className, children, ...props }
   return (
     <div className={cn('relative flex h-full items-center justify-center overflow-hidden bg-dc-background-base-lowest font-dc text-dc-text', className)} {...props}>
       <div className="text-center">
-        <img className="mx-auto size-50 dc-light:hidden" src={appLoaderImage} alt="" />
-        <img className="mx-auto hidden size-50 dc-light:block" src={appLoaderLightImage} alt="" />
+        <picture className="dc-light:hidden">
+          <source media="(prefers-reduced-motion: reduce)" srcSet={appLoaderImage} />
+          <img className="mx-auto size-50" src={appLoaderMoving} alt="" />
+        </picture>
+        <picture className="hidden dc-light:block">
+          <source media="(prefers-reduced-motion: reduce)" srcSet={appLoaderLightImage} />
+          <img className="mx-auto size-50" src={appLoaderMovingLight} alt="" />
+        </picture>
         <div className="relative -top-5 mt-[3px]">
           {title ? (
             <>
@@ -62,7 +70,9 @@ export interface AppLoaderCrashProps extends ComponentProps<'div'> {
 export function AppLoaderCrash({ onReload, className, ...props }: AppLoaderCrashProps) {
   return (
     <div className={cn('flex h-full flex-col items-center justify-center bg-dc-background-base-lower font-dc text-dc-text', className)} {...props}>
-      <img className="mb-10 h-48 w-72" src={crashedImage} alt="" />
+      <div className="mb-10 text-[16px]/[16px]">
+        <img className="inline h-48 w-72 object-contain align-baseline" src={crashedImage} alt="" />
+      </div>
       <div className="mb-5 w-110 text-center">
         <h1 className="mb-6 text-[24px]/[8px] font-semibold text-dc-text-strong">Well, this is awkward</h1>
         <p className="text-[16px]/[16px] text-dc-text-muted">Looks like Discord has crashed unexpectedly....</p>

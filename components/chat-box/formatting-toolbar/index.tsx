@@ -34,6 +34,10 @@ export function FormattingToolbar({ selected = [], excluded = [], type = 'floati
   return (
     <div
       role="toolbar"
+      onMouseDown={isInline ? undefined : (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+      }}
       aria-label="Formatting"
       className={cn(
         'flex items-center',

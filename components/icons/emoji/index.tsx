@@ -1,4 +1,4 @@
-import type { KeyboardEvent, ReactNode } from 'react';
+import { useState, type KeyboardEvent, type ReactNode } from 'react';
 import { cn, isImageUrl } from '#utils';
 import { Icon, isIconName } from '#components/icon';
 import { Popout } from '#components/popout';
@@ -31,12 +31,15 @@ export interface EmojiProps {
 const TOOLTIP_DELAY_MS = 300;
 
 export function Emoji({ value, name, popout, lazy, className }: EmojiProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  if (/^[\u2122\u00a9\u00ae]\ufe0f?$/.test(value)) return <span className={className}>{value}</span>;
   if (!name) return <EmojiImage value={value} lazy={lazy} className={className} />;
   const tooltip = (
     <Tooltip
+      ariaHidden
       delay={TOOLTIP_DELAY_MS}
       className="max-w-[272px] text-left"
-      label={
+      label={isOpen ? null : (
         <span className="flex items-center gap-2">
           <EmojiImage value={value} className="size-12! shrink-0" />
           <span className="min-w-0 flex-1">
@@ -44,7 +47,7 @@ export function Emoji({ value, name, popout, lazy, className }: EmojiProps) {
             {popout && <span className="block font-normal text-dc-text-subtle">Click to learn more</span>}
           </span>
         </span>
-      }
+      )}
     >
       <span role={popout ? 'button' : undefined} tabIndex={0} aria-label={`:${name}:`} className={cn('inline-block dc-focus-ring', popout && 'cursor-pointer')} onKeyDown={popout ? clickOnKey : undefined}>
         <EmojiImage value={value} lazy={lazy} className={className} />
@@ -52,7 +55,7 @@ export function Emoji({ value, name, popout, lazy, className }: EmojiProps) {
     </Tooltip>
   );
   if (!popout) return tooltip;
-  return <Popout content={popout} align="center"><span className="inline-block">{tooltip}</span></Popout>;
+  return <Popout content={popout} align="center" animation={isImageUrl(value) ? 'fade' : 'slide'} onOpenChange={setIsOpen}><span className="inline-block">{tooltip}</span></Popout>;
 }
 
 function clickOnKey(event: KeyboardEvent<HTMLElement>) {
@@ -61,9 +64,10 @@ function clickOnKey(event: KeyboardEvent<HTMLElement>) {
   event.currentTarget.click();
 }
 
-function EmojiImage({ value, lazy, className }: Omit<EmojiProps, 'name' | 'popout'>) {
+/** The picker draws a picture even for signs shown as text in messages. */
+export function EmojiImage({ value, lazy, className }: Omit<EmojiProps, 'name' | 'popout'>) {
   const classes = cn('dc-emoji inline size-[1.375em] object-contain align-bottom', className);
   if (isIconName(value)) return <Icon name={value} className={classes} />;
   const isUrl = isImageUrl(value);
-  return <img loading={lazy ? 'lazy' : undefined} className={classes} src={isUrl ? value : twemojiUrl(value)} alt={isUrl ? '' : value} />;
+  return <img draggable={false} loading={lazy ? 'lazy' : undefined} className={classes} src={isUrl ? value : twemojiUrl(value)} alt={isUrl ? '' : value} />;
 }

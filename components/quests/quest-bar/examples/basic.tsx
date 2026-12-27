@@ -4,9 +4,9 @@ const quest = {
   name: 'Fortnite',
   logo: 'FORTNITE',
   image: '/images/games/fortnite-art.webp',
-  description: 'Play Fortnite for 15 minutes with your Discord client open to unlock 700 Orbs.',
-  availableUntil: '1/8/2027',
-  claimBy: '2/8/2027',
+  description: 'Play Fortnite for 15 minutes with your Discord client open and win 700 Orbs.',
+  availableUntil: '1/8/27',
+  claimBy: '2/8/27',
 };
 
 export default function QuestBarBasic() {

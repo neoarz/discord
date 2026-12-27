@@ -17,7 +17,7 @@ export interface RolePillProps extends Omit<ComponentProps<'div'>, 'color'>, Pic
   children: string;
 }
 
-const NO_COLOR = '#99aab5';
+const NO_COLOR = '#c4c9ce';
 
 /** The cross over the dot of a tinted role: `#2c2d32` on a light color, else white. The browser reads the color, so it can be any CSS color. */
 function crossColor(color: string): string {
@@ -31,7 +31,7 @@ export function RolePill({ color, iconUrl, icon, tinted, onRemove, className, st
   const picture = iconUrl && <img className={cn('dc-picture shrink-0 object-contain before:rounded-full', tinted ? 'mr-1 size-4' : 'ml-1 size-3')} src={iconUrl} alt=" " />;
   return (
     <div
-      className={cn('group/role flex min-h-6 max-w-full items-center rounded-[8px] border border-dc-border-subtle pr-2 pl-0.5 font-dc text-[12px]/[16px] text-dc-text', tinted && 'min-h-[22px] rounded-[4px] border-0 pl-1 font-medium', onRemove && !tinted && 'pr-0', className)}
+      className={cn('group/role flex max-w-full items-center rounded-[8px] border border-dc-border-subtle pr-2 pl-0.5 font-dc text-[12px]/[16px] text-dc-text', tinted ? 'h-[22px] rounded-[4px] border-0 pl-1 font-medium' : 'min-h-6', onRemove && !tinted && 'pr-0', className)}
       style={{ background: tinted ? `color-mix(in srgb, ${firstColor} 15.3%, transparent)` : undefined, ...style }}
       {...props}
     >
@@ -49,7 +49,11 @@ export function RolePill({ color, iconUrl, icon, tinted, onRemove, className, st
       {!tinted && picture}
       {onRemove && !tinted && (
         <Tooltip label="Remove Role">
-          <button type="button" aria-label={`Remove role ${children}`} className="dc-focus-ring -my-px -mr-px flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[4px] text-dc-icon-subtle transition-colors duration-50 ease-in hover:text-dc-icon-strong hover:duration-150 hover:ease-out" onClick={onRemove}>
+          <button type="button" aria-label={`Remove role ${children}`} className="dc-focus-ring -my-px -mr-px flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[4px] text-dc-icon-subtle transition-colors duration-50 ease-in hover:text-dc-icon-strong hover:duration-150 hover:ease-out" onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            onRemove();
+          }}>
             <Icon name="x-small" size={12} />
           </button>
         </Tooltip>

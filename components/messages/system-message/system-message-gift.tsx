@@ -27,7 +27,7 @@ export function SystemMessageGiftCard({ user, avatar, years, onAction }: SystemM
             <div className="ml-3 flex min-w-0 flex-col pt-1.5">
               <span className="line-clamp-3 font-medium text-dc-text-strong">Celebrate your friendship anniversary!</span>
               <span className="flex items-center gap-1 font-(--dc-weight-body) text-dc-text-subtle">
-                <Icon name="friends" size={16} className="shrink-0" />
+                <Icon name="friends" size={16} className="shrink-0 text-dc-interactive-icon" />
                 <span className="truncate opacity-80">{years}-year anniversary</span>
               </span>
             </div>

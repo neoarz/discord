@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { cn } from '#utils';
+import { useAnimatedImage } from '#components/avatar';
 
 export const NAMEPLATE_COLORS = {
   crimson: ['#900007', '#e7040f'],
@@ -24,22 +25,25 @@ export interface NameplateProps {
   color?: keyof typeof NAMEPLATE_COLORS;
   /** The URL of the artwork, which is as tall as the row and stands at its right end. */
   image?: string;
+  /** The moving version of `image`. It plays while hovered or selected, unless motion is reduced. */
+  movingImage?: string;
   /** Where it is: in the member list, the direct messages, a profile, the user panel, or a small square that previews it. The first two leave the left side clear for the name, the others are colored all over. */
   type?: 'list' | 'direct-message' | 'profile' | 'account' | 'preview';
   /** The width of the name in pixels. The artwork fades under it. Only for `list` and `direct-message`. */
   nameWidth?: number;
   /** Draws stronger colors, for the open row. Only for `list` and `direct-message`. */
   selected?: boolean;
-  /** Draws it as if the pointer is over the row. It does not follow the pointer itself. No effect on `account` and `preview`. */
+  /** Draws it as if the pointer is over the row. Set it from the row that handles the pointer. */
   hovered?: boolean;
   /** Classes for the nameplate, such as `hidden` until you point at the row. */
   className?: string;
 }
 
 /** Fills the row it is in, which must be `relative` and `isolate`. */
-export function Nameplate({ color = 'cobalt', image, type = 'list', nameWidth, selected, hovered, className }: NameplateProps) {
+export function Nameplate({ color = 'cobalt', image, movingImage, type = 'list', nameWidth, selected, hovered, className }: NameplateProps) {
   const [dark, light] = NAMEPLATE_COLORS[color];
   const colors: CSSProperties & Record<`--${string}`, string> = { '--dc-nameplate-dark': dark, '--dc-nameplate-light': light };
+  const artwork = useAnimatedImage(image, hovered || selected ? movingImage : undefined);
   const isList = type === 'list' || type === 'direct-message';
   const fadeEnd = nameWidth !== undefined && isList ? nameWidth + (type === 'list' ? 10 : -5) : undefined;
   return (
@@ -57,7 +61,7 @@ export function Nameplate({ color = 'cobalt', image, type = 'list', nameWidth, s
       style={colors}
     >
       <span className="absolute inset-0" style={{ background: isList ? LIST_BACKGROUND : PROFILE_BACKGROUND }} />
-      {image && (
+      {artwork && (
         <span className="absolute inset-0" style={{ maskImage: fadeEnd === undefined ? undefined : `linear-gradient(to right, rgb(0 0 0 / 0.3) ${fadeEnd}px, #000 ${fadeEnd + 50}px)` }}>
           <img
             className={cn(
@@ -68,7 +72,7 @@ export function Nameplate({ color = 'cobalt', image, type = 'list', nameWidth, s
               type === 'account' && 'opacity-40',
               type === 'preview' && 'opacity-100',
             )}
-            src={image}
+            src={artwork}
             alt=""
           />
         </span>

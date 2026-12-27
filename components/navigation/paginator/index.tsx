@@ -14,21 +14,25 @@ export interface PaginatorProps extends Omit<ComponentProps<'nav'>, 'onSelect' |
   maxVisible?: number;
   /** Leaves out the last page number after the gap at the end. */
   openEnded?: boolean;
+  /** Draws the gaps as dots without a button to jump to another page. */
+  disableJump?: boolean;
   /** Called with the new page, counted from 1. */
   onSelect?: (page: number) => void;
 }
 
 const FEWEST_VISIBLE = 5;
 
-const END_BUTTON = 'dc-focus-ring m-1 flex h-10 shrink-0 cursor-pointer items-center rounded-[8px] px-2 leading-[18px] text-dc-text-strong enabled:hover:bg-dc-background-mod-normal enabled:hover:text-dc-interactive-text-hover disabled:cursor-not-allowed disabled:opacity-50';
+const END_BUTTON = 'dc-focus-ring m-1 flex h-10 shrink-0 cursor-pointer items-center rounded-[8px] px-2 leading-[18px] text-dc-text-strong transition-all duration-200 hover:bg-dc-background-mod-normal hover:text-dc-interactive-text-hover disabled:cursor-not-allowed disabled:opacity-50';
 
 const ROUND_BUTTON = 'dc-focus-ring m-1 flex h-7 min-w-7 shrink-0 cursor-pointer items-center justify-center rounded-[14px] p-1.5 hover:bg-dc-background-mod-normal hover:text-dc-interactive-text-hover';
 
-export function Paginator({ pageCount, page, defaultPage = 1, maxVisible = 9, openEnded = false, onSelect, className, ...props }: PaginatorProps) {
+export function Paginator({ pageCount, page, defaultPage = 1, maxVisible = 9, openEnded = false, disableJump, onSelect, className, ...props }: PaginatorProps) {
   const [picked, setPicked] = useState(defaultPage);
-  const current = page ?? picked;
+  const current = Math.max(1, Math.min(page ?? picked, pageCount));
+  if (page === undefined && picked !== current) setPicked(current);
 
   function select(next: number) {
+    if (next === current) return;
     setPicked(next);
     onSelect?.(next);
   }
@@ -42,7 +46,11 @@ export function Paginator({ pageCount, page, defaultPage = 1, maxVisible = 9, op
       </button>
       {visiblePages(current, pageCount, Math.max(maxVisible, FEWEST_VISIBLE), openEnded).map((number, index) =>
         number === null ? (
-          <PaginatorGap key={`gap-${index}`} pageCount={pageCount} onSelect={select} />
+          disableJump ? (
+            <span key={`gap-${index}`} aria-hidden className="mx-1 my-2 w-7 shrink-0 text-center text-[14px]/[18px] text-dc-text">…</span>
+          ) : (
+            <PaginatorGap key={`gap-${index}`} pageCount={pageCount} onSelect={select} />
+          )
         ) : (
           <button
             key={number}
@@ -50,7 +58,7 @@ export function Paginator({ pageCount, page, defaultPage = 1, maxVisible = 9, op
             aria-label={`Page ${number}`}
             aria-current={number === current ? 'page' : undefined}
             className={cn(ROUND_BUTTON, 'text-dc-text-strong', number === current && 'bg-dc-background-brand text-white hover:bg-dc-background-brand hover:text-white')}
-            onClick={() => select(number)}
+            onClick={number === current ? undefined : () => select(number)}
           >
             {number}
           </button>
@@ -103,7 +111,8 @@ function PaginatorGap({ pageCount, onSelect }: PaginatorGapProps) {
       aria-label="Go to page"
       aria-valuemin={1}
       aria-valuemax={pageCount}
-      className="w-[50px] shrink-0 font-normal"
+      aria-valuenow={text && Number.isInteger(Number(text)) ? Number(text) : undefined}
+      className="w-[50px] shrink-0 font-normal [[aria-current=page]+&]:ms-1.5 [&:has(+[aria-current=page])]:me-1.5"
       value={text}
       onChange={({ currentTarget }) => INTEGER.test(currentTarget.value) && setText(currentTarget.value)}
       onBlur={stop}

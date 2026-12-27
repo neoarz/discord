@@ -1,7 +1,7 @@
 import { Button } from '#components/button';
 import { UserProfilePopout } from '#components/user-profile-popout';
 import nitroImage from '#assets/badges/nitro.png';
-import catEarsImage from '#assets/decorations/cat-ears.png';
+import catEarsImage from '#assets/decorations/cat-ears-moving.webp';
 import springBloomImage from '#assets/profile-effects/spring-bloom.png';
 
 const sam = { name: 'sam', avatar: '/avatars/1.png', decoration: catEarsImage, nameStyle: { effect: 'gradient', colors: ['#ff9ed8', '#a8b3ff'] } } as const;

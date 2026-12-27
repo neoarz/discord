@@ -16,7 +16,7 @@ export interface UserPanelProps {
   /** Takes the place of `subtext` while you point at the panel, usually the username. Not drawn without a `subtext`. */
   hoverSubtext?: string;
   /** The [Nameplate](/components/nameplate) behind the panel. Its color also tints the buttons you point at. */
-  nameplate?: Pick<NameplateProps, 'color' | 'image'>;
+  nameplate?: Pick<NameplateProps, 'color' | 'image' | 'movingImage'>;
   /** Content on top of the panel in the same box, such as a [Quest Bar](/components/quest-bar). */
   above?: ReactNode;
   /** Draws the panel as if the pointer is over the name, with the `hoverSubtext`. */
@@ -48,14 +48,15 @@ export function UserPanel({ user, status = 'online', subtext, hoverSubtext, name
         onMouseEnter={() => setHasPointer(true)}
         onMouseLeave={() => setHasPointer(false)}
       >
-        {nameplate && <Nameplate type="account" {...nameplate} />}
+        {nameplate && <Nameplate type="account" hovered={isHovered} {...nameplate} />}
         <button
           type="button"
           data-discord-hovered={hovered || undefined}
+          aria-label="Manage profile and status"
           onClick={onOpenProfile}
           className="dc-focus-ring flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-[4px] px-1 py-[5px] text-left transition-[background-color] duration-200 dc-hover:bg-dc-background-mod-normal group-data-discord-nameplate/panel:dc-hover:bg-(--dc-panel-dark)/20 dc-light:group-data-discord-nameplate/panel:dc-hover:bg-(--dc-panel-light)/20"
         >
-          <Avatar src={user.avatar} decoration={user.decoration} status={status} speaking={speaking} />
+          <Avatar src={user.avatar} decoration={user.decoration} movingDecoration={isHovered ? user.movingDecoration : undefined} status={status} speaking={speaking} />
           <span className="min-w-0 flex-1 @max-[100px]:hidden">
             <span className={cn('-mt-px mb-0.5 block truncate text-[16px]/[18px] font-medium text-dc-text-strong', user.nameStyle && 'overflow-visible text-[16px]/[22px]')}>
               {user.nameStyle ? <DisplayName {...user.nameStyle} animated={isHovered}>{user.name}</DisplayName> : user.name}
@@ -77,7 +78,7 @@ export function UserPanel({ user, status = 'online', subtext, hoverSubtext, name
 export interface UserPanelButtonProps extends ComponentProps<'button'> {
   /** The picture in the button. Use `microphone-deny` or `headphones-deny` when a moderator muted or deafened you. */
   icon: IconName;
-  /** The tooltip, also read by screen readers. Say what a click does, such as "Unmute". */
+  /** The tooltip. Say what a click does, such as "Unmute". Screen readers read it too, but a microphone is always "Mute" and headphones are "Deafen", with on or off after it. */
   label: string;
   /** Adds a narrow button with an arrow at the right, with this tooltip. */
   menuLabel?: string;
@@ -106,13 +107,14 @@ const MUTED_CLASS = 'bg-dc-opacity-red-12 text-dc-icon-voice-muted dc-hover:bg-d
 const NOTICE = 'max-w-[280px] border border-dc-border-subtle bg-dc-green-360 text-white shadow-dc-high [&>span]:truncate [&>svg>path]:fill-dc-green-360';
 
 export function UserPanelButton({ icon, label, menuLabel, pushToTalk, notice, switchedDevice, muted, open, hovered, onOptions, disabled, className, ...props }: UserPanelButtonProps) {
+  const audio = icon.startsWith('microphone') ? 'Mute' : icon.startsWith('headphones') ? 'Deafen' : undefined;
   const showDevice = !!switchedDevice && !open;
   const deviceLabel = icon.startsWith('headphones') ? 'Output switched to' : 'Input switched to';
   const look = muted ? MUTED_CLASS : [NAMEPLATE_HOVER_CLASS, menuLabel ? PAIR_CLASS : 'dc-hover:bg-dc-control-secondary-background-hover'];
   return (
     <span className="group/pair flex gap-px">
       <Tooltip label={notice || label} open={!!notice} compact={!!notice} className={notice ? NOTICE : undefined}>
-        <button type="button" aria-label={label} aria-pressed={muted} data-discord-hovered={hovered || undefined} disabled={disabled} className={cn(BUTTON_CLASS, NAMEPLATE_ICON_CLASS, 'relative w-8 rounded-[8px]', menuLabel && 'rounded-r-none', look, open && 'bg-dc-background-mod-muted dc-hover:bg-dc-interactive-background-selected', className)} {...props}>
+        <button type="button" aria-label={audio ?? label} role={audio ? 'switch' : undefined} aria-checked={audio ? !!muted : undefined} aria-pressed={audio ? undefined : muted} data-discord-hovered={hovered || undefined} disabled={disabled} className={cn(BUTTON_CLASS, NAMEPLATE_ICON_CLASS, 'relative w-8 rounded-[8px]', menuLabel && 'rounded-r-none', look, open && 'bg-dc-background-mod-muted dc-hover:bg-dc-interactive-background-selected', className)} {...props}>
           <Icon name={icon} size={20} className={pushToTalk && 'mask-[radial-gradient(circle_at_75%_75%,transparent_4.5px,#000_5px)]'} />
           {pushToTalk && <span className={cn('absolute right-[7px] bottom-[7px] size-2 rounded-full border-2', pushToTalk === 'speaking' ? 'border-dc-status-positive' : 'border-dc-status-danger')} />}
         </button>

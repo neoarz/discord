@@ -34,7 +34,8 @@ export function TitleBar({ platform = 'macos', title, icon, iconUrl, size = 'md'
   const isMac = platform === 'macos';
 
   function maximize(event: MouseEvent) {
-    if (event.target instanceof Element && !event.target.closest('button')) onWindowAction?.('maximize');
+    if (!(event.target instanceof Element) || event.target.closest('button')) return;
+    if (event.target === event.currentTarget || event.target.closest('[data-window-title], [data-channel-tabs]')) onWindowAction?.('maximize');
   }
 
   return (
@@ -44,7 +45,7 @@ export function TitleBar({ platform = 'macos', title, icon, iconUrl, size = 'md'
       {...props}
     >
       {title && !tabs && (
-        <div className="absolute inset-0 flex items-center justify-center">
+        <div data-window-title="" className="absolute inset-0 flex items-center justify-center">
           <div className="inline-flex max-w-1/2 items-center justify-center gap-2 text-[14px]/[18px] font-medium">
             {icon ? <Icon name={icon} size={18} className="shrink-0" /> : <ServerIcon name={title} src={iconUrl} size={16} className="shrink rounded-[4px] font-normal" />}
             <span className="truncate">{title}</span>
@@ -81,13 +82,13 @@ function WindowButtons({ size, hasDivider, onAction }: { size: keyof typeof SIZE
   const { button, divider } = WINDOW_BUTTON_SIZES[size];
   return (
     <div className={cn('flex items-center justify-end gap-1 text-dc-interactive-text', hasDivider && ['before:mx-1 before:block before:border-l before:border-dc-border-subtle', divider])}>
-      <button type="button" aria-label="Minimize" className={cn(WINDOW_BUTTON_CLASS, button, PLAIN_WINDOW_BUTTON_CLASS)} onClick={() => onAction?.('minimize')}>
+      <button type="button" tabIndex={-1} aria-label="Minimize" className={cn(WINDOW_BUTTON_CLASS, button, PLAIN_WINDOW_BUTTON_CLASS)} onClick={() => onAction?.('minimize')}>
         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden><rect fill="currentColor" width="10" height="1" x="1" y="6" /></svg>
       </button>
-      <button type="button" aria-label="Maximize" className={cn(WINDOW_BUTTON_CLASS, button, PLAIN_WINDOW_BUTTON_CLASS)} onClick={() => onAction?.('maximize')}>
+      <button type="button" tabIndex={-1} aria-label="Maximize" className={cn(WINDOW_BUTTON_CLASS, button, PLAIN_WINDOW_BUTTON_CLASS)} onClick={() => onAction?.('maximize')}>
         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden><rect width="9" height="9" x="1.5" y="1.5" fill="none" stroke="currentColor" /></svg>
       </button>
-      <button type="button" aria-label="Close" className={cn(WINDOW_BUTTON_CLASS, button, 'hover:bg-dc-control-critical-primary-background hover:text-dc-control-critical-primary-text')} onClick={() => onAction?.('close')}>
+      <button type="button" tabIndex={-1} aria-label="Close" className={cn(WINDOW_BUTTON_CLASS, button, 'hover:bg-dc-control-critical-primary-background hover:text-dc-control-critical-primary-text')} onClick={() => onAction?.('close')}>
         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden>
           <polygon fill="currentColor" fillRule="evenodd" points="11 1.576 6.583 6 11 10.424 10.424 11 6 6.583 1.576 11 1 10.424 5.417 6 1 1.576 1.576 1 6 5.417 10.424 1" />
         </svg>
@@ -114,32 +115,37 @@ export interface TitleBarHistoryProps {
 }
 
 export function TitleBarHistory({ platform = 'macos', canGoBack = true, canGoForward, onBack, onForward, onSearch }: TitleBarHistoryProps) {
-  const keys = platform === 'windows' ? 'windows' : 'mac';
+  const windows = platform === 'windows';
+  const keys = windows ? 'windows' : 'mac';
   const directions = [
-    { icon: 'arrow-large-left', label: 'Go back', shortcut: platform === 'windows' ? 'alt+left' : 'mod+[', enabled: canGoBack, onClick: onBack },
-    { icon: 'arrow-large-right', label: 'Go forward', shortcut: platform === 'windows' ? 'alt+right' : 'mod+]', enabled: canGoForward, onClick: onForward },
+    { icon: 'arrow-large-left', label: 'Go back', shortcut: windows ? 'alt+left' : 'mod+[', enabled: canGoBack, onClick: onBack },
+    { icon: 'arrow-large-right', label: 'Go forward', shortcut: windows ? 'alt+right' : 'mod+]', enabled: canGoForward, onClick: onForward },
   ] as const;
   return (
-    <div className={cn('flex items-center gap-2', onSearch && 'pr-2')}>
-      {directions.map(({ icon, label, shortcut, enabled, onClick }) => (
-        <Tooltip key={icon} label={enabled ? <>{label}<KeyCombo shortcut={shortcut} platform={keys} className="mt-1 justify-center" /></> : null} side="bottom">
-          <button
-            type="button"
-            aria-label={label}
-            disabled={!enabled}
-            className={cn(BUTTON_CLASS, 'text-dc-interactive-icon enabled:hover:bg-dc-interactive-background-hover enabled:hover:text-dc-interactive-icon-hover enabled:active:bg-dc-interactive-background-active enabled:active:text-dc-interactive-icon-active disabled:cursor-default disabled:opacity-30')}
-            onClick={onClick}
-          >
-            <Icon name={icon} size={16} />
-          </button>
-        </Tooltip>
-      ))}
+    <div className={cn('flex items-center', !windows && 'gap-2', !windows && onSearch && 'pr-2')}>
+      <div className={windows ? 'flex w-[72px] shrink-0 items-center justify-center gap-2' : 'contents'}>
+        {directions.map(({ icon, label, shortcut, enabled, onClick }) => (
+          <Tooltip key={icon} label={enabled ? <>{label}<KeyCombo shortcut={shortcut} platform={keys} className="mt-1 justify-center" /></> : null} side="bottom">
+            <button
+              type="button"
+              aria-label={label}
+              disabled={!enabled}
+              className={cn(BUTTON_CLASS, 'text-dc-interactive-icon enabled:hover:bg-dc-interactive-background-hover enabled:hover:text-dc-interactive-icon-hover enabled:active:bg-dc-interactive-background-active enabled:active:text-dc-interactive-icon-active disabled:cursor-default disabled:opacity-30')}
+              onClick={onClick}
+            >
+              <Icon name={icon} size={16} />
+            </button>
+          </Tooltip>
+        ))}
+      </div>
       {onSearch && (
-        <Tooltip label={<>Search<KeyCombo shortcut="mod+k" platform={keys} className="mt-1 justify-center" /></>} side="bottom">
-          <button type="button" aria-label="Search" className={cn(BUTTON_CLASS, 'text-dc-icon-muted hover:bg-dc-interactive-background-hover hover:text-dc-interactive-icon-hover active:bg-dc-interactive-background-active active:text-dc-interactive-icon-active')} onClick={onSearch}>
-            <Icon name="magnifying-glass" size={16} />
-          </button>
-        </Tooltip>
+        <div className={windows ? 'ml-1.5 flex shrink-0 px-2' : 'contents'}>
+          <Tooltip label={<>Search<KeyCombo shortcut="mod+k" platform={keys} className="mt-1 justify-center" /></>} side="bottom">
+            <button type="button" aria-label="Search" className={cn(BUTTON_CLASS, 'text-dc-icon-muted hover:bg-dc-interactive-background-hover hover:text-dc-interactive-icon-hover active:bg-dc-interactive-background-active active:text-dc-interactive-icon-active')} onClick={onSearch}>
+              <Icon name="magnifying-glass" size={16} />
+            </button>
+          </Tooltip>
+        </div>
       )}
     </div>
   );
@@ -172,7 +178,7 @@ export function TitleBarButton({ icon, label, variant, selected, unread, hovered
         className={cn(
           BUTTON_CLASS,
           'text-dc-icon-muted enabled:dc-hover:bg-dc-interactive-background-hover enabled:dc-hover:text-dc-interactive-icon-hover enabled:active:bg-dc-interactive-background-active enabled:active:text-dc-interactive-icon-active disabled:cursor-default disabled:opacity-50',
-          selected && 'text-dc-interactive-icon-active',
+          !props.disabled && (selected || props['aria-expanded'] === true || props['aria-expanded'] === 'true') && 'text-dc-interactive-icon-active',
           variant === 'success' && 'text-dc-green-360 enabled:dc-hover:text-dc-green-360',
           className,
         )}

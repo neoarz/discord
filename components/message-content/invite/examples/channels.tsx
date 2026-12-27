@@ -8,7 +8,8 @@ export default function InviteChannels() {
     <div className="w-[560px] pb-4">
       <Message user={{ name: 'neo', avatar: '/avatars/neo.webp' }} time="8:14 PM">
         <InviteChannel channelName="Lounge" badge="verified" {...server} />
-        <InviteChannel type="stage" channelName="Friday quiz" {...server} />
+        <InviteChannel channelName="Lounge" voice={{ participants: [{ name: 'neo', avatar: '/avatars/neo.webp' }, { name: 'sam', avatar: '/avatars/1.png' }], authorInVoice: true }} {...server} />
+        <InviteChannel invite type="stage" channelName="Friday quiz" {...server} />
       </Message>
       <Message user={{ name: 'sam', avatar: '/avatars/1.png' }} time="8:16 PM">
         <InviteStream userName="sam" {...server} />

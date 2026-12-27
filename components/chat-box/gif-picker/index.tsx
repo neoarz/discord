@@ -1,5 +1,7 @@
 import { Fragment, useState } from 'react';
 import { cn } from '#utils';
+import { Button } from '#components/button';
+import { ButtonGroup } from '#components/button-group';
 import { GifFavoriteButton } from '#components/gif';
 import { Icon } from '#components/icon';
 import { SearchBar } from '#components/search-bar';
@@ -29,7 +31,7 @@ export interface GifPickerProps {
   categories?: readonly GifPickerCategory[];
   /** GIFs in two columns, in place of the categories. An empty list says that nothing matches. */
   results?: readonly GifPickerResult[];
-  /** The name of the open category. It takes the place of the search bar. */
+  /** Heading for Trending GIFs or Favorites. Use `query` for any other category. */
   title?: string;
   /** The open category is your favorites: the search bar stands beside the `title`. With empty `results` it explains how to add a favorite. */
   favorites?: boolean;
@@ -37,6 +39,10 @@ export interface GifPickerProps {
   loading?: boolean;
   /** The text in the search bar at first. The search does not filter the `results`. */
   defaultQuery?: string;
+  /** Search text you control, such as the name of a category. */
+  query?: string;
+  /** Up to five alternative searches to offer below the results. */
+  suggestions?: readonly string[];
   /** Called with the text in the search bar when it changes. Load new `results` then. */
   onQueryChange?: (query: string) => void;
   /** Called by the back arrow, which is there with a `title` or `results`. The arrow also empties the search bar. */
@@ -62,13 +68,25 @@ const FAVORITE_HINTS = [
   { text: 'Why uh are you still here?', spacers: 0 },
 ] as const;
 
+function resultColumns(results: readonly GifPickerResult[]) {
+  const columns: [GifPickerResult[], GifPickerResult[]] = [[], []];
+  const heights: [number, number] = [0, 0];
+  for (const result of results) {
+    const index = heights[0] <= heights[1] ? 0 : 1;
+    columns[index].push(result);
+    heights[index] += result.ratio;
+  }
+  return columns;
+}
+
 /** Fills an ExpressionPicker. */
-export function GifPicker({ categories = [], results, title, favorites, loading, defaultQuery = '', onQueryChange, onBack, onSelectCategory, onSelect, onFavoriteChange, className }: GifPickerProps) {
-  const [query, setQuery] = useState(defaultQuery);
+export function GifPicker({ categories = [], results, title, favorites, loading, defaultQuery = '', query: controlledQuery, suggestions = [], onQueryChange, onBack, onSelectCategory, onSelect, onFavoriteChange, className }: GifPickerProps) {
+  const [text, setQuery] = useState(defaultQuery);
+  const query = controlledQuery ?? text;
   const isWithoutFavorites = favorites && !loading && results?.length === 0 && query === '';
 
   function find(text: string) {
-    setQuery(text);
+    if (controlledQuery === undefined) setQuery(text);
     onQueryChange?.(text);
   }
 
@@ -89,11 +107,11 @@ export function GifPicker({ categories = [], results, title, favorites, loading,
         {title ? (
           <div className="flex min-w-0 grow items-center gap-6">
             <h2 className="ml-2 min-w-0 truncate text-[16px]/[20px] font-semibold text-dc-text-strong">{title}</h2>
-            {favorites && !isWithoutFavorites && <div className="ml-auto w-[240px] shrink-0">{search}</div>}
+            {favorites && !isWithoutFavorites && <div className="min-w-0 flex-1">{search}</div>}
           </div>
         ) : search}
       </div>
-      <div className={cn('dc-scrollbar min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]', !isWithoutFavorites && 'pt-4 pl-4')}>
+      <div className={cn('dc-scrollbar-thin dc-scrollbar-fade min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]', !isWithoutFavorites && 'pt-3 pr-1 pb-3 pl-3')}>
         {loading && !title && !results && <div aria-busy="true" className="grid grid-cols-2 gap-3 opacity-10">{Array.from({ length: 8 }, (_, index) => <div key={index} className="h-[110px] rounded-[5px] bg-black" />)}</div>}
         {loading && (title || results) && (
           <div aria-busy="true" className="flex items-start gap-3">
@@ -118,17 +136,25 @@ export function GifPicker({ categories = [], results, title, favorites, loading,
           </div>
         )}
         {!loading && !results && (
-          <div className="grid grid-cols-2 gap-3 pb-4">
+          <div className="grid grid-cols-2 gap-3">
             {categories.map((category) => <GifPickerCategoryButton key={category.name} category={category} onClick={() => onSelectCategory?.(category.name)} />)}
           </div>
         )}
         {!loading && results && results.length > 0 && (
-          <div className="flex items-start gap-3 pb-4">
-            {COLUMNS.map((column) => (
-              <div key={column} className="grid min-w-0 flex-1 gap-3">
-                {results.filter((_, index) => index % COLUMNS.length === column).map((result) => <GifPickerItem key={result.description} result={result} onClick={() => onSelect?.(result)} onFavoriteChange={(favorite) => onFavoriteChange?.(result, favorite)} />)}
+          <div className="flex items-start gap-3">
+            {resultColumns(results).map((column, index) => (
+              <div key={index} className="grid min-w-0 flex-1 gap-3">
+                {column.map((result) => <GifPickerItem key={result.description} result={result} onClick={() => onSelect?.(result)} onFavoriteChange={(favorite) => onFavoriteChange?.(result, favorite)} />)}
               </div>
             ))}
+          </div>
+        )}
+        {!loading && results && results.length > 0 && !favorites && suggestions.length > 0 && (
+          <div className="py-8 text-center">
+            <p className="mb-2 text-[16px]/[20px] font-medium text-dc-text-feedback-warning">Your perfect GIF is in another castle. Try the suggested keywords below!</p>
+            <ButtonGroup>
+              {suggestions.slice(0, 5).map((word) => <Button key={word} variant="secondary" size="sm" onClick={() => find(word)}>{word}</Button>)}
+            </ButtonGroup>
           </div>
         )}
         {!loading && results?.length === 0 && !isWithoutFavorites && (

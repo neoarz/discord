@@ -31,7 +31,7 @@ export function InviteTemplate({ name, usageCount, state = 'open', onView, class
         <svg width={40} height={40} viewBox="0 0 40 40" className="shrink-0 fill-current text-dc-interactive-text" aria-hidden>
           {TEMPLATE_PATHS.map((path) => <path key={path} fillRule="evenodd" clipRule="evenodd" d={path} />)}
         </svg>
-        <InviteText title={name}>{usageCount === 0 ? 'Be the first to use this!' : <><b>{usageCount.toLocaleString('en-US')}</b> {usageCount === 1 ? 'person' : 'people'} used this template</>}</InviteText>
+        <InviteText title={name}>{usageCount === 0 ? 'Be the first to use this!' : <><strong className="font-semibold">{usageCount.toLocaleString('en-US')}</strong> {usageCount === 1 ? 'person' : 'people'} used this template</>}</InviteText>
       </div>
       <Button variant="success" size="md" onClick={onView}>View Template</Button>
     </InviteBox>

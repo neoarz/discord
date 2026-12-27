@@ -14,7 +14,7 @@
     "lint": "oxlint --deny-warnings",
     "reference": "bun scripts/build-reference.ts",
     "assets": "bun scripts/fetch-assets.ts",
-    "shoot": "bun scripts/shoot.ts"
+    "shoot": "bun run reference && bun scripts/shoot.ts"
   },
   "dependencies": {
     "@react-router/node": "^7.9.2",

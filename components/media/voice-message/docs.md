@@ -10,6 +10,8 @@ Each number in `waveform` is the loudness of one moment, from 0 for silence to 1
 
 The bars fill the width that belongs to `durationSeconds`. `VoiceMessageWaveform` draws only the bars. Without `durationSeconds`, it fills its container. Add `onSeek` to let people skip to a place.
 
+At the end the player stops, then resets the waveform and time after half a second. Play starts again at zero.
+
 ## Examples
 
 ### basic: New, Playing and Paused

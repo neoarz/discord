@@ -8,6 +8,8 @@ export interface ToastProps {
   variant?: 'success' | 'danger';
   /** An icon before the text. It is not drawn when there is a `variant` or a picture. */
   icon?: IconName;
+  /** Any CSS color for `icon`. A variant uses its own color. */
+  iconColor?: string;
   /** The URL of a round picture of a person, as after switching accounts. Not drawn with a `variant`. */
   avatar?: string;
   /** The server the toast is about. Not drawn with a `variant` or an `avatar`. */
@@ -32,15 +34,15 @@ const VARIANTS = {
   danger: { icon: 'circle-error', iconClass: 'text-dc-icon-feedback-critical', boxClass: 'border-dc-toast-critical-border bg-dc-toast-critical-background' },
 } as const satisfies Record<string, { icon: IconName; iconClass: string; boxClass: string }>;
 
-export function Toast({ variant, icon, avatar, server, image, emoji, children, className }: ToastProps) {
+export function Toast({ variant, icon, iconColor, avatar, server, image, emoji, children, className }: ToastProps) {
   const look = variant && VARIANTS[variant];
   const picture = !look && toastPicture({ avatar, server, image, emoji });
   const shownIcon = look?.icon ?? icon;
   return (
-    <div role="status" className={cn('relative inline-flex w-fit max-w-[280px] rounded-[12px] p-3 font-dc shadow-dc-high', look ? 'bg-dc-background-base-low' : 'bg-dc-background-surface-highest', className)}>
+    <div role={variant === 'danger' ? 'alert' : 'status'} className={cn('relative inline-flex w-fit max-w-[280px] rounded-[12px] p-3 font-dc shadow-dc-high', look ? 'bg-dc-background-base-low' : 'bg-dc-background-surface-highest', className)}>
       <span className={cn('absolute inset-0 rounded-[12px] border border-dc-border-normal', look?.boxClass)} />
       <span className="z-1 inline-flex items-center justify-center gap-2">
-        {picture || (shownIcon && <Icon name={shownIcon} size={18} className={cn('shrink-0 text-dc-icon', look?.iconClass)} />)}
+        {picture || (shownIcon && <Icon name={shownIcon} size={18} style={look ? undefined : { color: iconColor }} className={cn('shrink-0 text-dc-icon', look?.iconClass)} />)}
         {children !== '' && <span className="line-clamp-2 text-[16px]/[20px] text-dc-text-strong">{children}</span>}
       </span>
     </div>

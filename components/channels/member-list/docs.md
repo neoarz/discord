@@ -14,7 +14,7 @@ Place a MemberListGroup for each role inside it, and a MemberListItem for each m
 
 ## Name Colors
 
-The `color` of `user` is the color of a role. Give it two or three colors for a gradient. For a Nitro style, set the `nameStyle` of `user`, which replaces `color`. See [Display Name](/components/display-name).
+The `color` of `user` is the color of a role. Give it two or three colors for a gradient. In a server, only the font of `user.nameStyle` is used. Set `group` on a MemberListItem in a group conversation to show the full name effect and label its crown Group Owner. See [Display Name](/components/display-name).
 
 ```tsx
 <MemberListItem user={{ ...alex, color: ['#ff9966', '#c65bcf'] }} />

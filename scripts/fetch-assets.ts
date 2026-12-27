@@ -1,4 +1,5 @@
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { globSync } from 'node:fs';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { stickerFile } from '../components/chat-box/sticker-picker/sticker-picker-names';
@@ -196,7 +197,6 @@ const EMOJI = {
 };
 
 const GIFS = {
-  kitten: 'https://media.giphy.com/media/1TOSaJsWtnhe0/giphy_s.gif',
   asleep: `${CONTENT}/121d6de08fc140dee3a26ce9a84071f8a91cf69ee192b9c8e63e166cd3dbe2d5.png`,
   frog: `${CONTENT}/83819a7dc58e1fdda7cfc9250fe3f96857a0f9e4c23fc4d309b62cc3112fcfd0.png`,
   'join-us': `${CONTENT}/0e71940937f01e13ed03a2c250823785f702f82b119e8288df00f3d9435c521c.png`,
@@ -291,7 +291,7 @@ const DOCS = {
 
 const GIFT_BOX = `${CONTENT}/c1363a4c21c7694c37c11fd80a6b2a78caa1632059dbbadb88c08e1fc5501fbc.lottiejson`;
 
-/** Discord plays the orb as a video. `format=webp` is the still picture it shows first. */
+// Not here, as neither has a public address: `assets/discord-macos.png`, the icon of the Mac app, and `public/images/emoji/owl.webp`, a server emoji.
 const FILES: Readonly<Record<string, string>> = {
   ...Object.fromEntries(Object.entries(FONTS).map(([name, hash]) => [`assets/fonts/${name}.woff2`, `https://discord.com/assets/${hash}.woff2`])),
   ...Object.fromEntries(Object.entries(BADGES).map(([name, hash]) => [`assets/badges/${name}.png`, `https://cdn.discordapp.com/badge-icons/${hash}.png`])),
@@ -302,7 +302,6 @@ const FILES: Readonly<Record<string, string>> = {
   'assets/fonts/selawik-400.woff2': 'https://cdn.jsdelivr.net/npm/@fontsource/selawik@6.0.0/files/selawik-latin-400-normal.woff2',
   'assets/fonts/selawik-600.woff2': 'https://cdn.jsdelivr.net/npm/@fontsource/selawik@6.0.0/files/selawik-latin-600-normal.woff2',
   'public/fonts/paper-mono.woff2': 'https://docs.discord.com/_mintlify/assets/fonts/PaperMono-Variable.woff2',
-  'assets/orbs.webp': `${CONTENT}/fb761d9c206f93cd8c4e7301798abe3f623039a4054f2e7accd019e1bb059fc8.webm?format=webp`,
   ...Object.fromEntries(Object.entries(APP_ICONS).map(([name, hash]) => [`assets/app-icons/${name}.webp`, `https://discord.com/assets/${hash}.webp`])),
   ...Object.fromEntries(Object.entries(CONNECTIONS).map(([name, hash]) => [`assets/connections/${name}.png`, `https://discord.com/assets/${hash}.png`])),
   ...Object.fromEntries(Object.entries(PAYMENT_METHODS).map(([name, hash]) => [`assets/payment-methods/${name}.svg`, `https://discord.com/assets/${hash}.svg`])),
@@ -311,7 +310,7 @@ const FILES: Readonly<Record<string, string>> = {
   'assets/student-hub.svg': 'https://discord.com/assets/c47298d5d6eac3b2.svg',
   ...Object.fromEntries(Object.entries(SERVERS).map(([name, url]) => [`public/images/servers/${name}.webp`, url])),
   ...Object.fromEntries(Object.entries(EMOJI).map(([name, hash]) => [`public/images/emoji/${name}.png`, `${CONTENT}/${hash}.png`])),
-  ...Object.fromEntries(Object.entries(GIFS).map(([name, url]) => [`public/images/gifs/${name}.${url.endsWith('.gif') ? 'gif' : 'webp'}`, url])),
+  ...Object.fromEntries(Object.entries(GIFS).map(([name, url]) => [`public/images/gifs/${name}.webp`, url])),
   ...Object.fromEntries(Object.entries(MEDIA).map(([name, url]) => [`public/images/media/${name}.webp`, url])),
   ...Object.fromEntries(Object.entries(GAME_ART).map(([name, url]) => [`public/images/games/${name}.webp`, url])),
   ...Object.fromEntries(Object.entries(DECORATIONS).map(([name, hash]) => [`assets/decorations/${name}.png`, `https://cdn.discordapp.com/avatar-decoration-presets/${hash}.png?size=240&passthrough=false`])),
@@ -349,11 +348,17 @@ const FILES: Readonly<Record<string, string>> = {
   'assets/stream-ended.svg': 'https://discord.com/assets/422703837071ae97.svg',
   'assets/stream-hidden.svg': 'https://discord.com/assets/4e2cd55089053b35.svg',
   'assets/camera-failed.svg': 'https://discord.com/assets/411e01be602621ba.svg',
+  'assets/quest-confetti.svg': 'https://discord.com/assets/b909790cf1d80597.svg',
   'assets/missing-quest.svg': `${CONTENT}/004bd47bdc12e7d4a4743686daaf76f4c4e39fc2778f61d52ffdaf12ad86e4e6.svg`,
   'assets/safety-shield.svg': `${CONTENT}/8bebc44873d2e7c35f88dbb91386484816332e49b46e9379ef31b1fd9d01e85c.svg`,
   'assets/crashed.svg': `${CONTENT}/25ad255d2f59df1823aa4ce609aafdb973421d70df2a3755c2a81d27bd608938.svg`,
+  'assets/voice-avatar-mask.svg': 'https://discord.com/assets/1f9b76e0279b91a4.svg',
+  'assets/group-default.png': 'https://discord.com/assets/b8c21efe7946ee22.png',
   'assets/app-loader.png': 'https://discord.com/assets/209a4acf5023c4c3.png',
   'assets/app-loader-light.png': 'https://discord.com/assets/6f7ec9558f0b4ff5.png',
+  'assets/quick-switcher-arrow.svg': 'https://discord.com/assets/a8546d03debd645f.svg',
+  'assets/quick-switcher-arrow-1.svg': 'https://discord.com/assets/43a0c71f5cc76261.svg',
+  'assets/quick-switcher-arrow-2.svg': 'https://discord.com/assets/6c67a101e81dc0ad.svg',
   'assets/no-bans.svg': 'https://discord.com/assets/626d8d0fc1024e29.svg',
   'assets/no-bans-light.svg': 'https://discord.com/assets/b0363003f5348212.svg',
 };
@@ -391,9 +396,11 @@ async function saveStickers(): Promise<number> {
   const { sticker_packs: packs }: { sticker_packs: readonly StickerPack[] } = await (await download('https://discord.com/api/v10/sticker-packs')).json();
   const stickers = packs.flatMap((pack) => pack.stickers.map((sticker) => ({ ...sticker, file: `assets/stickers/${stickerFile(pack.name, sticker.name)}.png` })));
   await inParallel(stickers, async ({ id, file, format_type: format }) => {
+    const name = file.replace(/^assets\/stickers\/|\.png$/g, '');
+    if (MOVING_STICKERS.has(name)) await save(`public/images/stickers/${name}.webp`, format === LOTTIE_FORMAT ? await drawMoving(await (await download(`https://discord.com/stickers/${id}.json`)).json(), STICKER_SIZE, STICKER_FPS) : await downloadMoving({ url: `https://media.discordapp.net/stickers/${id}.png?size=${STICKER_SIZE}&passthrough=true`, width: STICKER_SIZE, fps: STICKER_FPS }));
     if (format !== LOTTIE_FORMAT) return save(file, await downloadBytes(`https://media.discordapp.net/stickers/${id}.png?size=${STICKER_SIZE}&passthrough=false`));
     const animation = await (await download(`https://discord.com/stickers/${id}.json`)).json();
-    const time = STICKER_TIMES[file.replace(/^assets\/stickers\/|\.png$/g, '')] ?? STICKER_TIME;
+    const time = STICKER_TIMES[name] ?? STICKER_TIME;
     return save(file, await lottie.toPng(animation, time, STICKER_SIZE));
   });
   await writeFile(STICKER_LIST, listStickers(stickers.map(({ file }) => file.replace(/^assets\/stickers\/|\.png$/g, '')).toSorted()));
@@ -404,19 +411,78 @@ async function downloadBytes(url: string): Promise<Buffer> {
   return Buffer.from(await (await download(url)).arrayBuffer());
 }
 
-const PHOTO_WIDTH = 1200;
+interface Moving {
+  readonly url: string;
+  readonly width: number;
+  readonly fps: number;
+}
 
-/** The pictures of the examples are far larger than they are shown. Needs `cwebp`, from `brew install webp`. */
-async function downloadPhoto(url: string): Promise<Buffer> {
-  const folder = await mkdtemp(path.join(tmpdir(), 'discord-photo-'));
+/** What moves in Discord. Browsers differ in which see-through video they can play, but all of them play a moving WebP. */
+const MOVING: Readonly<Record<string, Moving>> = {
+  'assets/app-loader-moving.webp': { url: 'https://discord.com/assets/7ba7fcf2c4710bb7.webm', width: 400, fps: 60 },
+  'assets/app-loader-moving-light.webp': { url: 'https://discord.com/assets/46b40a1f870acc70.webm', width: 400, fps: 60 },
+  'assets/orbs.webp': { url: `${CONTENT}/fb761d9c206f93cd8c4e7301798abe3f623039a4054f2e7accd019e1bb059fc8.webm`, width: 240, fps: 24 },
+  'public/images/gifs/kitten.webp': { url: 'https://media.giphy.com/media/1TOSaJsWtnhe0/giphy.gif', width: 400, fps: 20 },
+  ...Object.fromEntries(Object.entries(DECORATIONS).map(([name, hash]) => [`assets/decorations/${name}-moving.webp`, { url: `https://cdn.discordapp.com/avatar-decoration-presets/${hash}.png?size=240&passthrough=true`, width: 160, fps: 15 }])),
+  ...Object.fromEntries(NAMEPLATES.map((name) => [`assets/nameplates/${name.replace('_', '-')}-moving.webp`, { url: `https://cdn.discordapp.com/assets/collectibles/nameplates/nameplates/${name}/asset.webm`, width: 448, fps: 12 }])),
+};
+
+/** The stickers of the examples. All of them would be too large for the package. */
+const MOVING_STICKERS: ReadonlySet<string> = new Set(['melty-chihuahua/hello', 'robo-nelly/wave', 'wumpus-beyond/curious', 'wumpus-beyond/love', 'wumpus-beyond/smile', 'wumpus-beyond/wave']);
+const STICKER_FPS = 20;
+
+/** Discord ships this one as data in its code. It plays once. */
+const QUEST_COMPLETION = 'https://discord.com/assets/b1477970fa8aad68.js';
+
+async function inTemporaryFolder<Result>(run: (folder: string) => Promise<Result>): Promise<Result> {
+  const folder = await mkdtemp(path.join(tmpdir(), 'discord-assets-'));
   try {
-    const file = path.join(folder, 'photo');
-    await writeFile(file, await downloadBytes(url));
-    return Buffer.from(await Bun.$`cwebp -quiet -q 86 -m 6 -resize ${PHOTO_WIDTH} 0 -resize_mode down_only ${file} -o -`.arrayBuffer());
+    return await run(folder);
   } finally {
     await rm(folder, { recursive: true });
   }
 }
+
+/** Joins the PNG files of a folder. A `loop` of 0 never ends. */
+async function toMovingWebp(folder: string, fps: number, loop = 0): Promise<Buffer> {
+  const file = path.join(folder, 'moving.webp');
+  // A WebP counts in whole milliseconds, so the rest goes to the next picture.
+  const at = (index: number) => Math.round((index * 1000) / fps);
+  const frames = globSync(`${folder}/*.png`).toSorted().flatMap((frame, index) => ['-d', String(at(index + 1) - at(index)), frame]);
+  await Bun.$`img2webp -loop ${loop} -lossy -q 75 -m 4 ${frames} -o ${file}`.quiet();
+  return await readFile(file);
+}
+
+/** Needs `ffmpeg` and `img2webp`, from `brew install ffmpeg webp`. */
+const downloadMoving = ({ url, width, fps }: Moving) => inTemporaryFolder(async (folder) => {
+  const source = path.join(folder, 'source');
+  await writeFile(source, await downloadBytes(url));
+  // Only this decoder knows see-through videos.
+  const decoder = url.endsWith('.webm') ? ['-c:v', 'libvpx-vp9'] : [];
+  await Bun.$`ffmpeg -v error ${decoder} -i ${source} -vf ${`fps=${fps},scale=${width}:-2:flags=lanczos`} ${folder}/%03d.png`;
+  return toMovingWebp(folder, fps);
+});
+
+const drawMoving = (animation: unknown, size: number, fps: number, loop?: number) => inTemporaryFolder(async (folder) => {
+  const frames = await lottie.toFrames(animation, size, fps);
+  await Promise.all(frames.map((frame, index) => writeFile(path.join(folder, `${String(index).padStart(3, '0')}.png`), frame)));
+  return toMovingWebp(folder, fps, loop);
+});
+
+async function drawQuestCompletion(): Promise<Buffer> {
+  const [, json] = /JSON\.parse\('(.+?)'\)/s.exec(await (await download(QUEST_COMPLETION)).text()) ?? [];
+  if (!json) throw new Error('The quest animation is not in its file any more');
+  return drawMoving(JSON.parse(json), 400, 60, 1);
+}
+
+const PHOTO_WIDTH = 1200;
+
+/** The pictures of the examples are far larger than they are shown. Needs `cwebp`, from `brew install webp`. */
+const downloadPhoto = (url: string) => inTemporaryFolder(async (folder) => {
+  const file = path.join(folder, 'photo');
+  await writeFile(file, await downloadBytes(url));
+  return Buffer.from(await Bun.$`cwebp -quiet -q 86 -m 6 -resize ${PHOTO_WIDTH} 0 -resize_mode down_only ${file} -o -`.arrayBuffer());
+});
 
 async function inParallel<Item>(items: readonly Item[], run: (item: Item) => Promise<void>): Promise<void> {
   const waiting = [...items];
@@ -430,6 +496,8 @@ await save('assets/gift-box.svg', await lottie.toSvg(await (await download(GIFT_
 const [stickerCount] = await Promise.all([
   saveStickers(),
   inParallel(Object.entries(FILES), async ([file, url]) => save(file, await (file.startsWith('public/images/') && file.endsWith('.webp') ? downloadPhoto(url) : downloadBytes(url)))),
+  inParallel(Object.entries(MOVING), async ([file, moving]) => save(file, await downloadMoving(moving))),
+  drawQuestCompletion().then((picture) => save('assets/quest-completion.webp', picture)),
 ]);
 await lottie.close();
-console.log(`Saved ${Object.keys(FILES).length + stickerCount + 1} files`);
+console.log(`Saved ${Object.keys(FILES).length + Object.keys(MOVING).length + MOVING_STICKERS.size + stickerCount + 2} files`);

@@ -33,7 +33,7 @@ const [page, setPage] = useState('Appearance');
 
 ## Categories in the Sidebar
 
-Set `subItems` to list the categories of the open page under its entry. A click scrolls to the [Settings Category](/components/settings-category) whose `title` is exactly the same, or whose `shortTitle` is, if it has one. The mark in the sidebar follows clicks, not scrolling.
+Set `subItems` to list two or more named categories under the open page. A click scrolls to the [Settings Category](/components/settings-category) whose `title` is exactly the same, or whose `shortTitle` is, if it has one. The mark follows the page as you scroll. A jump leaves room for a sticky preview.
 
 `defaultSubItem` marks one of them at first and scrolls to it. On a page that does not have that category, the first one is marked.
 

@@ -33,15 +33,13 @@ export function QuestProgress({ value, size = 42, strokeWidth = 4, glow, text, c
       <svg className="pointer-events-none absolute inset-0 -rotate-90 overflow-visible" viewBox={`0 0 ${size} ${size}`} aria-hidden>
         {!glow && track}
         {track}
-        {value > 0 && (
-          <circle
-            {...circle}
-            className={cn('stroke-dc-status-positive transition-[stroke-dashoffset] duration-350', glow && 'stroke-[#7bc270] filter-[drop-shadow(0_0_8.3px_#22ff8454)_drop-shadow(0_0_2.7px_#5dffa46b)]')}
-            strokeLinecap={glow ? 'round' : undefined}
-            strokeDasharray="100 100"
-            strokeDashoffset={100 - Math.min(value, 100)}
-          />
-        )}
+        <circle
+          {...circle}
+          className={cn('stroke-dc-status-positive motion-safe:transition-[stroke-dashoffset] duration-350', glow && 'stroke-[#7bc270] filter-[drop-shadow(0_0_8.3px_#22ff8454)_drop-shadow(0_0_2.7px_#5dffa46b)]')}
+          strokeLinecap={glow ? 'round' : undefined}
+          strokeDasharray="100 100"
+          strokeDashoffset={100 - Math.min(Math.max(value, 0), 100)}
+        />
       </svg>
     </div>
   );

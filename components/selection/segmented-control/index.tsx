@@ -32,12 +32,12 @@ export function SegmentedControl({ options, value, defaultValue = options[0]?.va
   const name = useId();
   const current = value ?? picked;
   return (
-    <div role="radiogroup" className={cn('flex h-10 w-full items-center gap-1 rounded-[8px] border border-dc-border-subtle bg-dc-background-base-lowest p-1 font-dc text-[14px]/none font-medium', disabled && 'opacity-30', className)} {...props}>
+    <div role="radiogroup" className={cn('flex h-10 w-full items-center gap-1 rounded-[12px] border border-dc-border-subtle bg-dc-background-base-lowest p-1 font-dc text-[14px]/none font-medium', disabled && 'opacity-30', className)} {...props}>
       {options.map((option) => (
         <Tooltip key={option.value} label={option.icon && !disabled ? option.label : ''}>
           <label
             className={cn(
-              'dc-focus-ring flex h-8 flex-1 cursor-pointer items-center justify-center rounded-[4px] border border-transparent px-2 text-dc-icon-muted not-has-checked:hover:bg-dc-background-mod-subtle has-checked:border-dc-border-subtle has-checked:bg-dc-background-surface-highest has-checked:text-dc-icon has-disabled:cursor-not-allowed ',
+              'dc-focus-ring flex h-8 flex-1 cursor-pointer items-center justify-center rounded-[8px] border border-transparent px-2 text-dc-text-subtle not-has-checked:hover:bg-dc-background-mod-subtle has-checked:border-dc-border-subtle has-checked:bg-dc-background-surface-high has-checked:text-dc-interactive-text-active has-disabled:cursor-not-allowed',
               !disabled && 'has-disabled:opacity-50',
             )}
           >
@@ -54,7 +54,7 @@ export function SegmentedControl({ options, value, defaultValue = options[0]?.va
                 onChange?.(option.value);
               }}
             />
-            {option.icon ? <Icon name={option.icon} size={16} /> : option.label}
+            {option.icon ? <Icon name={option.icon} size={16} className="text-dc-interactive-icon" /> : option.label}
           </label>
         </Tooltip>
       ))}

@@ -51,6 +51,7 @@ export function KeybindRecorder({ shortcut, defaultShortcut = '', platform = 'ma
   const [recorded, setRecorded] = useState(defaultShortcut);
   const current = shortcut ?? recorded;
   const [isStarted, setIsStarted] = useState(false);
+  const [usesKeyboard, setUsesKeyboard] = useState(false);
   const isRecording = recording || isStarted;
 
   function change(next: string) {
@@ -67,18 +68,21 @@ export function KeybindRecorder({ shortcut, defaultShortcut = '', platform = 'ma
     if (!MODIFIERS.has(event.key)) setIsStarted(false);
   }
 
-  /** A click anywhere starts and stops it. The button inside takes the focus, so that the keys arrive here. */
-  function toggle({ currentTarget }: MouseEvent<HTMLElement>) {
+  /** A click anywhere starts and stops it. The box takes the focus, so that the keys arrive here. A click with the keyboard has no `detail`. */
+  function toggle({ currentTarget, detail }: MouseEvent<HTMLElement>) {
     if (disabled) return;
-    currentTarget.querySelector('button')?.focus();
+    currentTarget.focus();
+    setUsesKeyboard(detail === 0);
     setIsStarted(!isStarted);
   }
 
   return (
     <div
       role="group"
+      tabIndex={-1}
       className={cn(
         'flex h-11 min-w-60 items-center rounded-[8px] border border-dc-input-border bg-dc-input-background font-dc text-[14px]/[22px] font-semibold text-dc-text-strong transition-[border,color] duration-150',
+        usesKeyboard && isStarted ? 'outline-offset-0 focus:outline-4 focus:outline-dc-focus-ring' : 'outline-none',
         disabled ? 'cursor-not-allowed opacity-30' : !isRecording && 'cursor-pointer focus-within:border-dc-border-strong hover:border-dc-border-strong',
         isRecording && 'animate-[dc-keybind-recording_1s_ease-in_infinite] border-dc-red-400/60 text-dc-text-feedback-critical shadow-[0_0_6px_color-mix(in_srgb,var(--dc-red-400)_30%,transparent)]',
         className,
@@ -96,7 +100,7 @@ export function KeybindRecorder({ shortcut, defaultShortcut = '', platform = 'ma
       {keycaps ? (
         <span className="flex shrink-0 items-center gap-1 pr-1.5">
           <Button variant="secondary" size="sm" icon="keyboard" label="Edit keybind" disabled={disabled} />
-          <Button variant="secondary" size="sm" icon="retry" label="Reset to default" disabled={disabled} onClick={(event) => {
+          <Button variant="secondary" size="sm" icon="retry" label="Reset to default" disabled={disabled || current === defaultShortcut} onClick={(event) => {
             event.stopPropagation();
             change(defaultShortcut);
           }} />

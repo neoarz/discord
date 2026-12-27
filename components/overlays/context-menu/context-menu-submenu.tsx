@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { cloneElement, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode } from 'react';
 import { ContextMenu } from '#components/context-menu';
 
 const GAP = 12;
@@ -9,7 +9,7 @@ const CLOSE_DELAY_MS = 100;
 
 interface ContextMenuSubmenuProps {
   /** The item that opens it. */
-  trigger: ReactNode;
+  trigger: ReactElement<{ 'aria-expanded'?: boolean; 'data-discord-hovered'?: boolean }>;
   /** Keeps it open. */
   open?: boolean;
   /** The items. */
@@ -58,6 +58,7 @@ export function ContextMenuSubmenu({ trigger, open, children }: ContextMenuSubme
   function openWithKey(event: KeyboardEvent) {
     if (event.key !== 'ArrowRight') return;
     event.preventDefault();
+    event.stopPropagation();
     show('keyboard');
   }
 
@@ -71,13 +72,18 @@ export function ContextMenuSubmenu({ trigger, open, children }: ContextMenuSubme
 
   return (
     <div
+      onBlur={({ currentTarget, relatedTarget }) => {
+        if (!currentTarget.contains(relatedTarget)) setOpenedBy(undefined);
+      }}
       onMouseEnter={() => show('pointer')}
       onMouseLeave={() => {
         timer.current = setTimeout(() => setOpenedBy(undefined), CLOSE_DELAY_MS);
       }}
     >
       {/* A keyboard click has no pointer position. */}
-      <div ref={triggerRef} onKeyDown={openWithKey} onClick={({ detail }) => show(detail === 0 ? 'keyboard' : 'pointer')}>{trigger}</div>
+      <div ref={triggerRef} onKeyDown={openWithKey} onClick={({ detail }) => show(detail === 0 ? 'keyboard' : 'pointer')}>
+        {cloneElement(trigger, { 'aria-expanded': isOpen, 'data-discord-hovered': isOpen || trigger.props['data-discord-hovered'] })}
+      </div>
       {isOpen && (
         <div ref={layerRef} popover="manual" onKeyDown={returnWithKey} className="fixed inset-auto m-0 overflow-visible border-0 bg-transparent p-0" style={{ paddingInline: GAP }}>
           <ContextMenu className="max-h-[360px]">{children}</ContextMenu>

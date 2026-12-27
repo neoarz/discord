@@ -1,6 +1,6 @@
 An Icon draws one of the icons Discord uses in its interface. Many components take the name of an icon in a field such as `icon`, so you often do not need this component itself.
 
-It has the color of the text around it. Set a text color in `className` to change it.
+It has the color of the text around it. Set a text color in `className` to change it. For the usual standalone icon color in Discord, use `className="text-dc-interactive-icon"`.
 
 ```tsx
 <Icon name="bell-slash" size={16} className="text-dc-text-muted" />

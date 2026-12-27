@@ -27,7 +27,7 @@ On Tailwind 4.1 or newer, add this to your CSS file instead. Don't use both.
 
 ## Use a Component
 
-Put components inside an element with a [theme](/themes).
+Set a [theme](/themes) on a parent element. The theme sets the text color and leaves the background transparent. Give the chat inside it a background with `bg-dc-background-base-lower`. Replace `/avatars/neo.webp` with the URL of your own picture.
 
 ```tsx
 import { Message } from 'discord/message';
@@ -35,11 +35,13 @@ import { Message } from 'discord/message';
 export function Example() {
   return (
     <div data-discord-theme="dark">
-      <Message
-        user={{ name: 'neo', avatar: '/avatars/neo.webp' }}
-        time="11:31 AM"
-        content="hey, how do i get the event pings?"
-      />
+      <div className="bg-dc-background-base-lower">
+        <Message
+          user={{ name: 'neo', avatar: '/avatars/neo.webp' }}
+          time="11:31 AM"
+          content="hey, how do i get the event pings?"
+        />
+      </div>
     </div>
   );
 }

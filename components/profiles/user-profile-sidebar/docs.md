@@ -4,12 +4,11 @@ Only `user` and `username` are needed. Everything else appears when you set it.
 
 ## Add More Cards
 
-Children stand below the activity. Use the parts of [User Profile](/components/user-profile) at size `md`:
+`widgets` stand above the activity and children below it. Use the parts of [User Profile](/components/user-profile) at size `md`:
 
 ```tsx
-<UserProfileSidebar user={sam} username="sam.plays">
+<UserProfileSidebar user={sam} username="sam.plays" widgets={<UserProfileGameCollection size="md" games={games} />}>
   <UserProfileVoiceActivity size="md" channel="Lounge" serverName="Game Night" users={[sam, neo]} />
-  <UserProfileGameCollection size="md" games={games} />
 </UserProfileSidebar>
 ```
 
@@ -22,6 +21,8 @@ A `nameStyle` on the `user` takes the effects of a [Display Name](/components/di
 ## Blocked and Ignored People
 
 With `hidden`, a question stands in the place of the profile. A click on Yes, show profile draws the profile and calls `onShow`. For someone you ignored there is also Don't show this again, which calls `onDontShowAgain` too.
+
+The profile then says that you blocked or ignored them.
 
 ## More Menu
 
@@ -39,6 +40,7 @@ moreMenu={<ContextMenu><ContextMenuItem>Block</ContextMenuItem></ContextMenu>}
 |---|---|
 | `friend` | The friend button |
 | `more` | The three dots, which also open `moreMenu` |
+| `unignore` | Unignore, on the profile of someone you ignored |
 | `note` | The note beside the name |
 | `badge` | A badge |
 | `all-badges` | The number of badges that do not fit |

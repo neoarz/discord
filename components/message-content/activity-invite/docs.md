@@ -8,7 +8,7 @@ The button calls `onAction`. Turn it off with `disabledReason`, or with `disable
 
 ## Apps
 
-The card of an app has no people in it. Write its lines yourself in `info`.
+The card of an app has no people in it. Write its lines yourself in `info`. Use `bannerType="bot"` for its wide banner. The banner can also open the app with `onOpen`.
 
 ## Examples
 

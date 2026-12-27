@@ -24,13 +24,14 @@ export default function TableBasic() {
             <TableRow key={name} selected={index === 0} hovered={index === 1} open={index === 2}>
               <TableCell><Checkbox aria-label={name} defaultChecked={index === 0} /></TableCell>
               <TableCell>
-                <span className="flex items-center gap-2">
-                  <Avatar src={avatar} />
-                  <span>{name}<span className="block text-[12px]/[16px] font-normal">{username}</span></span>
+                <span className="grid grid-cols-[auto_1fr] gap-x-2">
+                  <Avatar src={avatar} className="row-span-2 self-center" />
+                  <span>{name}</span>
+                  <span className="text-[16px]/[16px]"><span className="text-[12px]/[16px] font-normal">{username}</span></span>
                 </span>
               </TableCell>
               <TableCell className="text-dc-text-brand">{since}</TableCell>
-              <TableCell><RolePill color={color} className="w-fit">{role}</RolePill></TableCell>
+              <TableCell><RolePill tinted color={color} className="h-6 w-fit">{role}</RolePill></TableCell>
             </TableRow>
           ))}
         </tbody>

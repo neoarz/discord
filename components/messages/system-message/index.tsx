@@ -16,6 +16,8 @@ export { SystemMessageVoiceInviteCard, type SystemMessageVoiceInviteCardProps } 
 export interface SystemMessageProps extends ComponentProps<'div'> {
   /** The icon at the left, chosen by what happened. It does not write the sentence. */
   type?: SystemMessageType;
+  /** Uses the narrow gutter of compact messages. */
+  compact?: boolean;
   /** The time after the sentence, such as `11:20 AM`. For `boost` it has its own line. */
   time?: string;
   /** The ThreadPreview of a thread that was started, with a line from the icon to it. */
@@ -26,22 +28,29 @@ export interface SystemMessageProps extends ComponentProps<'div'> {
 
 const STAGE_TYPES: ReadonlySet<SystemMessageType> = new Set(['stage', 'stage-start', 'hand', 'speaker']);
 
-export function SystemMessage({ type = 'join', time, thread, card, className, children, ...props }: SystemMessageProps) {
+export function SystemMessage({ type = 'join', compact, time, thread, card, className, children, ...props }: SystemMessageProps) {
   return (
     <div
       data-discord-system-message=""
       data-discord-group=""
       className={cn(
-        'relative mt-[17px] min-h-[22px] rounded-r-[4px] py-1 pr-6 pl-[72px] font-(--dc-weight-body) text-dc-channels hover:bg-dc-message-background-hover [[data-discord-system-message]+&]:mt-0',
+        'relative mt-[17px] min-h-[22px] rounded-r-[4px] py-1 pr-6 pl-[72px] font-(--dc-weight-body) text-dc-channels hover:bg-dc-message-background-hover',
+        !thread && '[[data-discord-system-message]+&]:mt-0',
+        compact && 'mt-px pl-20',
         STAGE_TYPES.has(type) && 'text-dc-text-strong',
-        thread && 'after:absolute after:top-7 after:bottom-[29px] after:left-[35px] after:w-8 after:rounded-bl-[8px] after:border-b-2 after:border-l-2 after:border-dc-spine *:data-discord-thread:mt-0',
+        thread && 'after:absolute after:top-7 after:bottom-[29px] after:left-[35px] after:box-content after:w-8 after:rounded-bl-[8px] after:border-b-2 after:border-l-2 after:border-dc-spine *:data-discord-thread:mt-1',
+        compact && thread && 'after:bottom-8 after:left-12 after:w-7 after:border-dc-border-subtle',
         className,
       )}
       {...props}
     >
-      <span className="absolute left-0 flex h-[1lh] w-[72px] items-center justify-center"><SystemMessageIcon type={type} /></span>
-      {children}
-      {time && <time className={cn('ml-1 text-[12px]/[22px] font-medium text-dc-chat-text-muted', type === 'boost' ? 'block' : 'inline-block h-5')}>{time}</time>}
+      <div className="flex">
+        <span className={cn('flex h-[1lh] shrink-0 items-center justify-center', compact ? '-ms-[4ch] me-4' : 'absolute left-0 w-[72px]')}><SystemMessageIcon type={type} /></span>
+        <div className="min-w-0">
+          {children}
+          {time && <time className={cn('ml-1 font-medium', compact ? 'text-[11px]/[22px] text-dc-text-muted' : 'text-[12px]/[22px] text-dc-chat-text-muted', type === 'boost' ? 'block' : 'inline-block h-5')}>{time}</time>}
+        </div>
+      </div>
       {thread}
       {card}
     </div>
@@ -66,8 +75,8 @@ export function SystemMessageWave({ sticker, onClick, children = 'Wave to say hi
   children?: string;
 }) {
   return (
-    <div className="mb-0.5">
-      <Button variant="secondary" onClick={onClick}><img className="mr-1 inline-block size-6 object-contain align-top" src={sticker} alt="" />{children}</Button>
+    <div className="mt-0.5">
+      <Button variant="secondary" onClick={onClick}><span className="flex items-center gap-1"><img className="size-6 object-contain" src={sticker} alt="" />{children}</span></Button>
     </div>
   );
 }

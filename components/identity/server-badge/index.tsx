@@ -34,6 +34,8 @@ const GLOBE = [
 export interface ServerBadgeProps {
   /** What Discord says about the server. It sets the sign, the color and the tooltip. */
   type: keyof typeof TYPES;
+  /** The size in pixels. By default it is 16, 18 in a channel header and 20 in a server list tooltip. */
+  size?: number;
   /** Who can join. It makes the tooltip say what kind of server it is, and adds this in words. */
   access?: keyof typeof ACCESS;
   /** The boosts of the server, for a line at the end of the tooltip. It also colors the star of `community`. */
@@ -47,13 +49,16 @@ export interface ServerBadgeProps {
   className?: string;
 }
 
-export function ServerBadge({ type, access, boosts, className }: ServerBadgeProps) {
+export function ServerBadge({ type, access, boosts, size, className }: ServerBadgeProps) {
   const { label: name, className: starClass } = TYPES[type];
-  const label = access || boosts ? <ServerBadgeTooltip type={type} access={access} boosts={boosts} /> : name;
+  const detailed = access || boosts;
+  const tooltipClass = detailed ? 'p-0' : undefined;
+  const badgeStyle = { width: size, height: size };
+  const label = detailed ? <ServerBadgeTooltip type={type} access={access} boosts={boosts} /> : name;
   if (type === 'discoverable') {
     return (
-      <Tooltip label={label}>
-        <svg role="img" aria-label={name} viewBox="0 0 24 24" className={cn('inline size-4 shrink-0 fill-dc-badge-inverted-text align-middle', className)}>
+      <Tooltip label={label} className={tooltipClass}>
+        <svg role="img" aria-label={name} viewBox="0 0 24 24" style={badgeStyle} className={cn('inline size-[var(--dc-server-badge-size,16px)] shrink-0 fill-dc-badge-inverted-text align-middle', className)}>
           <path className="fill-dc-badge-inverted-background" d="M24 12c0 1.2-1.95 2.1-2.25 3.15-.3 1.05.6 3 0 3.9-.6.9-2.85.45-3.75 1.2-.9.75-1.2 2.7-2.25 3.15-1.05.45-2.55-1.2-3.75-1.2-1.2 0-2.7 1.5-3.75 1.2C7.2 23.1 6.9 20.85 6 20.25c-.9-.6-3-.3-3.75-1.2-.75-.9.3-2.7 0-3.9C1.95 13.95 0 13.2 0 12s1.95-2.1 2.25-3.15c.3-1.05-.6-3 0-3.9.6-.9 2.85-.45 3.75-1.2C6.9 3 7.2 1.05 8.25.6 9.3.15 10.8 1.8 12 1.8c1.2 0 2.7-1.5 3.75-1.2C16.8.9 17.1 3 18 3.75c.9.75 3 .3 3.75 1.2.75.9-.3 2.7 0 3.9.3 1.2 2.25 1.95 2.25 3.15Z" />
           {GLOBE.map((path) => <path key={path} d={path} />)}
         </svg>
@@ -61,16 +66,20 @@ export function ServerBadge({ type, access, boosts, className }: ServerBadgeProp
     );
   }
   if (type === 'hub' || type === 'verified-hub') {
-    return <Tooltip label={label}><span role="img" aria-label={name} className={cn('inline-grid shrink-0 align-middle', starClass, className)}><Icon name="hub" size={16} /></span></Tooltip>;
+    return <Tooltip label={label} className={tooltipClass}><span role="img" aria-label={name} style={badgeStyle} className={cn('inline-grid size-[var(--dc-server-badge-size,16px)] shrink-0 align-middle', starClass, className)}><Icon name="hub" className="size-full" /></span></Tooltip>;
   }
+  const sign = size === undefined
+    ? type === 'community' ? 'calc(var(--dc-server-badge-sign,12px) - 2px)' : 'var(--dc-server-badge-sign,10px)'
+    : Math.floor(size * 0.75) - (type === 'community' ? 2 : 0);
+  const signStyle = { width: sign, height: sign };
   return (
-    <Tooltip label={label}>
-      <ServerBadgeStar aria-label={name} boosted={type === 'community' && boosts !== undefined} className={cn(starClass, className)}>
+    <Tooltip label={label} className={tooltipClass}>
+      <ServerBadgeStar aria-label={name} style={badgeStyle} boosted={type === 'community' && boosts !== undefined} className={cn(starClass, type === 'staff' && detailed && 'text-dc-green-360', className)}>
         {type === 'partner'
-          ? <svg className="size-2.5 fill-current" viewBox="0 0 16 16" aria-hidden>{HANDSHAKE.map((path) => <path key={path} d={path} />)}</svg>
+          ? <svg style={signStyle} className="fill-current" viewBox="0 0 16 16" aria-hidden>{HANDSHAKE.map((path) => <path key={path} d={path} />)}</svg>
           : type === 'community'
-          ? <Icon name="home" size={10} className={cn(!boosts && 'text-dc-primary-500 dc-light:text-white')} />
-          : <Icon name={type === 'staff' ? 'staff-badge' : 'checkmark-small'} size={10} />}
+          ? <Icon name="home" style={signStyle} className={cn(!boosts && 'text-dc-primary-500 dc-light:text-white')} />
+          : <Icon name={type === 'staff' ? 'staff-badge' : 'checkmark-small'} style={signStyle} />}
       </ServerBadgeStar>
     </Tooltip>
   );
@@ -78,21 +87,42 @@ export function ServerBadge({ type, access, boosts, className }: ServerBadgeProp
 
 function ServerBadgeTooltip({ type, access, boosts }: Pick<ServerBadgeProps, 'type' | 'access' | 'boosts'>) {
   const kind = TYPES[type].label;
+  const staff = type === 'staff';
   const hasKind = type === 'community' || type === 'discoverable' || !access;
   return (
-    <span className="-mx-3 -my-2 block text-center text-[12px]/[16px] font-medium">
+    <span className="block text-center text-[12px]/[16px] font-medium">
       <span className="block px-3 py-2">
-        <span className="block font-semibold text-dc-interactive-text-active">{hasKind ? kind : access === 'public' ? 'Discoverable Server' : 'Community Server'}</span>
-        {!hasKind && <span className="block text-dc-text-muted">{kind}</span>}
-        {access && <span className="block text-dc-text-muted">{ACCESS[access]}</span>}
+        <span className="block font-semibold text-dc-interactive-text-active">{hasKind || staff ? kind : access === 'public' ? 'Discoverable Server' : 'Community Server'}</span>
+        {(!hasKind || staff) && <span className="block text-dc-text-muted">{kind}</span>}
+        {(staff || access) && <span className="block text-dc-text-muted">{access && !staff ? ACCESS[access] : kind}</span>}
       </span>
       {boosts && (
-        <span className="flex rounded-b-[5px] bg-linear-to-r from-[#b473f5] to-[#e292aa] font-semibold text-white *:flex *:flex-1 *:items-center *:justify-center *:p-1">
-          <span className="border-r border-dc-background-surface-high"><Icon name="boost-gem" size={14} className="mr-1" />Level {boosts.level}</span>
+        <span className="flex rounded-b-[5px] bg-linear-to-r/srgb from-dc-premium-tier-2-purple to-[#e292aa] font-semibold text-white *:flex *:flex-1 *:items-center *:justify-center *:p-1">
+          <span className="border-r border-dc-background-surface-high"><BoostGem />Level {boosts.level}</span>
           <span>{boosts.count} {boosts.count === 1 ? 'Boost' : 'Boosts'}</span>
         </span>
       )}
     </span>
+  );
+}
+
+function BoostGem() {
+  const id = useId();
+  return (
+    <svg aria-hidden width="18" height="18" viewBox="0 0 17 22" fill="white" className="mt-0.5 -ms-1">
+      <filter id={id} x="-3.5" y="-1" width="24" height="24" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
+        <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" />
+        <feOffset dy="1" />
+        <feGaussianBlur stdDeviation="2" />
+        <feColorMatrix result="shadow" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.14 0" />
+        <feBlend in="SourceGraphic" in2="shadow" />
+      </filter>
+      <g filter={`url(#${id})`}>
+        <path opacity="0.55" d="M8.49999 3.7998L4.85999 7.4398V12.5598L8.49999 16.1998L12.14 12.5598V7.4398L8.49999 3.7998ZM10.32 11.7998L8.49999 13.6265L6.67999 11.8065V8.19314L8.49999 6.37314L10.32 8.19314V11.7998Z" />
+        <path opacity="0.8" d="M6.67999 8.19354V11.8069L8.49999 13.6269L10.32 11.8069V8.19354L8.49999 6.37354L6.67999 8.19354Z" />
+        <path d="M8.5 3.7998V6.37314L10.32 8.19314L12.14 7.4398L8.5 3.7998Z" />
+      </g>
+    </svg>
   );
 }
 
@@ -104,8 +134,8 @@ export interface ServerBadgeStarProps extends ComponentProps<'span'> {
 export function ServerBadgeStar({ boosted, className, children, ...props }: ServerBadgeStarProps) {
   const id = useId();
   return (
-    <span role="img" className={cn('relative inline-grid size-4 shrink-0 place-items-center align-middle *:col-start-1 *:row-start-1', className)} {...props}>
-      <svg className="size-4 fill-current" viewBox="0 0 16 16" aria-hidden>
+    <span role="img" className={cn('relative inline-grid size-[var(--dc-server-badge-size,16px)] shrink-0 place-items-center align-middle *:col-start-1 *:row-start-1', className)} {...props}>
+      <svg className="size-full fill-current" viewBox="0 0 16 16" aria-hidden>
         {boosted && <linearGradient id={id} gradientTransform="rotate(45)"><stop stopColor="var(--dc-premium-tier-2-purple)" /><stop offset="1" stopColor="#e292aa" /></linearGradient>}
         <path fill={boosted ? `url(#${id})` : undefined} fillRule="evenodd" d="M5.53.432C6.28.182 7.2 1.232 8 1.232c.8 0 1.75-1 2.47-.8.72.2.91 1.64 1.53 2.09.62.45 2 .18 2.46.8.46.62-.23 1.84 0 2.59.23.75 1.54 1.3 1.54 2.09 0 .79-1.28 1.38-1.52 2.09-.24.71.44 2 0 2.59-.44.59-1.84.35-2.46.8-.62.45-.79 1.84-1.54 2.09-.75.25-1.67-.8-2.47-.8-.8 0-1.75 1-2.47.8-.72-.2-.92-1.64-1.54-2.09-.62-.45-2-.18-2.46-.8-.46-.62.23-1.84 0-2.59C1.31 9.342 0 8.792 0 8.002s1.28-1.38 1.52-2.09c.24-.71-.44-2 0-2.59.44-.59 1.85-.32 2.48-.8.63-.48.78-1.84 1.53-2.09Z" />
       </svg>

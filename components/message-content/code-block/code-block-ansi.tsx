@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 
 const NAMES = ['black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white'] as const;
 const DECORATIONS: Readonly<Record<number, string>> = { 1: 'bold', 3: 'italic', 4: 'underline', 9: 'line-through', 53: 'overline' };
-const RESETS: Readonly<Record<number, string>> = { 22: 'bold', 23: 'italic', 24: 'underline', 29: 'line-through', 55: 'overline' };
+const RESETS: Readonly<Record<number, string>> = { 21: 'bold', 22: 'bold', 23: 'italic', 24: 'underline', 29: 'line-through', 55: 'overline' };
 // eslint-disable-next-line no-control-regex -- the escape character starts every color code
 const SEQUENCE = /\u001B\[([0-?]*)[ -/]*([@-~])/g;
 const CUBE = [0, 95, 135, 175, 215, 255] as const;
@@ -33,22 +33,27 @@ function readColor(codes: number[]): string | undefined {
 }
 
 function apply(look: Look, codes: number[]) {
+  // Resets apply to the previous span before any colors or decorations in this sequence.
+  const additions: Look = { decorations: new Set() };
   while (codes.length > 0) {
     const code = codes.shift() ?? 0;
     if (code === 0) {
       look.color = look.background = undefined;
       look.decorations.clear();
-    } else if (code === 38) look.color = readColor(codes) ?? look.color;
-    else if (code === 48) look.background = readColor(codes) ?? look.background;
-    else if (code === 39) look.color = undefined;
+    } else if (code === 39) look.color = undefined;
     else if (code === 49) look.background = undefined;
-    else if (code >= 30 && code <= 37) look.color = named(code - 30);
-    else if (code >= 40 && code <= 47) look.background = named(code - 40);
-    else if (code >= 90 && code <= 97) look.color = named(code - 82);
-    else if (code >= 100 && code <= 107) look.background = named(code - 92);
-    else if (DECORATIONS[code]) look.decorations.add(DECORATIONS[code]);
     else if (RESETS[code]) look.decorations.delete(RESETS[code]);
+    else if (code === 38) additions.color = readColor(codes) ?? additions.color;
+    else if (code === 48) additions.background = readColor(codes) ?? additions.background;
+    else if (code >= 30 && code <= 37) additions.color = named(code - 30);
+    else if (code >= 40 && code <= 47) additions.background = named(code - 40);
+    else if (code >= 90 && code <= 97) additions.color = named(code - 82);
+    else if (code >= 100 && code <= 107) additions.background = named(code - 92);
+    else if (DECORATIONS[code]) additions.decorations.add(DECORATIONS[code]);
   }
+  look.color = additions.color ?? look.color;
+  look.background = additions.background ?? look.background;
+  for (const value of additions.decorations) look.decorations.add(value);
 }
 
 function toStyle({ color, background, decorations }: Look): CSSProperties {

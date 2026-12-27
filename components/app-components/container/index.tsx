@@ -15,7 +15,7 @@ export function Container({ accentColor, spoiler, className, children, ...props 
     <div
       data-discord-container
       className={cn(
-        'relative flex w-fit max-w-[min(600px,100%)] flex-col gap-2 overflow-hidden rounded-[8px] border border-dc-border-subtle bg-dc-background-surface-high p-4',
+        'dc-app-component relative flex max-w-[min(600px,100%)] flex-col gap-2 overflow-hidden rounded-[8px] border border-dc-border-subtle bg-dc-background-surface-high p-4',
         className,
       )}
       {...props}
@@ -24,5 +24,5 @@ export function Container({ accentColor, spoiler, className, children, ...props 
       {children}
     </div>
   );
-  return spoiler ? <Spoiler>{container}</Spoiler> : container;
+  return spoiler ? <Spoiler className="dc-app-component w-auto">{container}</Spoiler> : container;
 }

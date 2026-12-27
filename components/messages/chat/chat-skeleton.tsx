@@ -22,7 +22,7 @@ export function ChatSkeleton({ groupCount = GROUPS.length, compact, className }:
   return (
     <div aria-hidden className={className}>
       {groups.map(({ nameWidth, nameOpacity, lineWidths }, index) => (
-        <div key={index} className={cn('relative pr-4', compact ? 'pl-20' : 'mt-4 pl-[72px]')}>
+        <div key={index} className={cn('relative pr-4', compact ? 'pl-[70px]' : 'mt-4 pl-[72px]')}>
           {!compact && <span className="absolute top-1 left-4 size-10 rounded-full bg-dc-text opacity-8" />}
           {!compact && <Line blobs={[{ width: nameWidth, opacity: nameOpacity }]} />}
           {lineWidths.map((width, line) => (

@@ -19,6 +19,6 @@ export interface ComponentFileProps {
 
 /** A hidden file is an empty box, unlike a picture, which is blurred. */
 export function ComponentFile({ name = 'unknown', fileSize = '0 bytes', spoiler, onOpen, onDownload, className }: ComponentFileProps) {
-  const file = <Attachment flush name={name} fileSize={fileSize} onOpen={onOpen} onAction={onDownload} className={spoiler ? undefined : className} />;
-  return spoiler ? <Spoiler className={cn('*:inert:opacity-0', className)}>{file}</Spoiler> : file;
+  const file = <Attachment flush name={name} fileSize={fileSize} onOpen={onOpen} onAction={onDownload} className={spoiler ? undefined : cn('dc-app-component', className)} />;
+  return spoiler ? <Spoiler className={cn('dc-app-component *:inert:opacity-0', className)}>{file}</Spoiler> : file;
 }

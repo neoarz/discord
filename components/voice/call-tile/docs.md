@@ -33,7 +33,7 @@ Until you set `watching`, a stream is dark and has a "Watch Stream" button. A cl
 <CallTileStream user={neo} image="/screen.png" quality="1080p 60FPS" watching={watching} onClick={() => setWatching(true)} />
 ```
 
-Set `state` when there is nothing to watch.
+Set `state` when there is nothing to watch. Use `selected` on the copy of a stream already shown in the main tile. With `reduced`, hover or focus the warning to read the cause and open the help article for its `errorCode`.
 
 | State | What the tile says |
 |---|---|

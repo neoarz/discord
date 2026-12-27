@@ -61,7 +61,7 @@ export function TableRow({ selected, open, loading, hovered, className, ...props
       aria-selected={selected}
       aria-busy={loading}
       data-discord-hovered={hovered || undefined}
-      className={cn('group/row transition-[filter] duration-600 ease-in-out *:first:rounded-l-[8px] *:last:rounded-r-[8px]', ROW_HOVER_CLASS, background, loading && ROW_LOADING_CLASS, className)}
+      className={cn('group/row transition-[filter] duration-600 ease-in-out *:first:rounded-l-[8px] *:last:rounded-r-[8px]', ROW_HOVER_CLASS, background, props.onClick && 'cursor-pointer', loading && ROW_LOADING_CLASS, className)}
       {...props}
     />
   );

@@ -61,7 +61,12 @@ async function blockToMarkdown(block: Block): Promise<string> {
 }
 
 export async function toMarkdown(page: Page): Promise<string> {
-  const blocks = (all: readonly Block[]) => Promise.all(all.map(blockToMarkdown));
+  const base = new URL(import.meta.env.BASE_URL, window.location.origin);
+  const blocks = (all: readonly Block[]) => Promise.all(all.map(async (block) => {
+    const text = await blockToMarkdown(block);
+    if (block.type === 'code' || block.type === 'example') return text;
+    return text.replace(/(\[[^\]]+\]\()\/(?!\/)/g, `$1${base.href}`);
+  }));
   const sections = await Promise.all(page.sections.map(async (one) => [`${'#'.repeat(one.level)} ${one.title}`, ...(await blocks(one.blocks))]));
   return `${[`# ${page.title}`, page.description, ...(await blocks(page.intro)), ...sections.flat()].join('\n\n')}\n`;
 }

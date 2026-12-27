@@ -9,6 +9,8 @@ In a [Message](/components/message) or other [Markdown](/components/markdown) yo
 | `<:capybara\|/images/emoji/capybara.png:>` | A custom emoji from an image URL |
 | `<:lock:>` | An icon of Discord |
 
+Trademark, copyright and registered signs stay as text.
+
 ## Where the Pictures Come From
 
 The pictures of Unicode emoji are not part of the package. The browser loads them from `cdn.jsdelivr.net` while the page is open. If you are offline, or your page only allows pictures from its own address, they do not show. Allow that address, or use a custom emoji with your own picture.

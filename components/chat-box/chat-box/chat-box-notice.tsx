@@ -27,8 +27,8 @@ export function ChatBoxNotice({ icon, image, iconSize = 32, title, description, 
         {image && <img className="h-10 w-20 shrink-0" src={image} alt="" />}
         {icon && <Icon name={icon} size={iconSize} className={cn('shrink-0 text-dc-icon-feedback-critical', iconSize === 24 ? 'mr-4' : 'mr-2')} />}
         <div className="flex min-w-0 flex-col gap-1">
-          <h2 className="text-[16px]/[20px] font-semibold text-dc-text-strong">{title}</h2>
-          {description && <p className="text-[14px]/[18px]">{description}</p>}
+          <h2 className={cn('text-[16px] font-semibold text-dc-text-strong', image ? 'leading-4' : 'leading-5')}>{title}</h2>
+          {description && <p className="text-[14px]/[14px]">{description}</p>}
         </div>
       </div>
       {children && <div className="ml-2 flex shrink-0 items-center justify-end gap-2 text-right text-[14px]/[18px]">{children}</div>}
@@ -37,7 +37,7 @@ export function ChatBoxNotice({ icon, image, iconSize = 32, title, description, 
 }
 
 export interface ChatBoxTimeoutNoticeProps {
-  /** The time left as you want it written, such as `9m 12s`. It does not count down. */
+  /** The time left as you want it written, such as `00h 09m 12s`. It does not count down. */
   remaining: string;
   /** Called by the link at the end of the text. */
   onLearnMore?: () => void;
@@ -67,10 +67,10 @@ export interface ChatBoxTimeoutCardProps {
 
 export function ChatBoxTimeoutCard({ server, className, onClose }: ChatBoxTimeoutCardProps) {
   return (
-    <div className={cn('flex w-fit max-w-[408px] items-start gap-4 rounded-[8px] bg-dc-background-surface-high p-4 shadow-[var(--dc-shadow-high),var(--dc-shadow-border)]', className)}>
+    <div className={cn('flex w-fit max-w-[408px] items-start gap-4 rounded-[8px] bg-dc-background-surface-high p-4 shadow-[0_8px_16px_rgb(0_0_0/24%),0_0_0_1px_rgb(0_0_0/16%)] dc-light:shadow-[0_8px_16px_rgb(0_0_0/16%),0_0_0_1px_rgb(0_0_0/8%)]', className)}>
       <span className="rounded-[8px] bg-dc-background-base-low p-2 text-dc-icon-feedback-critical"><Icon name="clock-warning" size={20} /></span>
       <div>
-        <h2 className="mb-1 text-[14px]/[18px] font-semibold text-dc-text-strong">Timed Out</h2>
+        <h2 className="mb-1 text-[16px]/[20px] font-semibold text-dc-text-strong">Timed Out</h2>
         <p className="text-[14px]/[18px]">You received a timeout in {server}.</p>
         <Button variant="primary" className="mt-4" onClick={onClose}>Okay</Button>
       </div>

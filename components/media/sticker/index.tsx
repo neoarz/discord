@@ -20,7 +20,7 @@ export interface StickerProps {
 
 export function Sticker({ name, src, size = 160, className, onClick }: StickerProps) {
   return (
-    <Tooltip label={<StickerLabel name={name} />}>
+    <Tooltip delay={300} label={<StickerLabel name={name} />}>
       <button type="button" aria-label={`Sticker, ${name}`} className={cn('dc-focus-ring relative block cursor-pointer rounded-[4px]', className)} style={{ width: size, height: size }} onClick={onClick}>
         <StickerAsset key={src} src={src} size={size} />
       </button>
@@ -79,7 +79,7 @@ export function StickerPackPopout({ name, packName, images, unavailable, onViewM
   return (
     <EmojiPopoutPanel label={name} className="flex box-content flex-col p-4">
       <strong className="text-[16px]/[20px] font-semibold text-dc-text-strong">{name}</strong>
-      <span className="text-[14px]/[18px]">This is a <strong>{packName}</strong> sticker.{unavailable && ' They are no longer available.'}</span>
+      <span className="text-[14px]/[18px]">This is a <strong className="font-semibold">{packName}</strong> sticker.{unavailable && ' They are no longer available.'}</span>
       <ul className="my-2 flex justify-between">
         {images.slice(0, 3).map((src) => <li key={src} className="relative size-20"><StickerAsset src={src} size={80} /></li>)}
       </ul>

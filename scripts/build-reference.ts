@@ -116,6 +116,8 @@ function elementOf(node: ts.Node | undefined, seen = new Set<ts.Node>()): string
   return undefined;
 }
 
+const kindOf = (type: ts.Type) => ((type.isUnion() ? type.types : [type]).some((member) => member.isNumberLiteral()) ? 'number' : 'string');
+
 function literalValues(type: ts.Type, source?: ts.SourceFile): readonly string[] | undefined {
   const members = (type.isUnion() ? type.types : [type]).filter(({ flags }) => !(flags & (ts.TypeFlags.Undefined | ts.TypeFlags.Null)));
   const values = members.flatMap((member) => (member.isStringLiteral() || member.isNumberLiteral() ? [String(member.value)] : []));
@@ -172,7 +174,7 @@ class Page {
     const values = isNamed ? undefined : allValues ?? literalValues(type, declaration?.getSourceFile());
     return {
       name: `${symbol.name}${isOptional || defaultValue !== undefined ? '?' : ''}`,
-      type: values && values.length > MOST_LISTED_VALUES ? 'string' : allValues ? either(allValues.map(code)) : declaration && ts.isMethodSignature(declaration) ? 'function' : this.#describe(node, `${owner} ${toTitle(symbol.name)}`, type),
+      type: values && values.length > MOST_LISTED_VALUES ? kindOf(type) : allValues ? either(allValues.map(code)) : declaration && ts.isMethodSignature(declaration) ? 'function' : this.#describe(node, `${owner} ${toTitle(symbol.name)}`, type),
       description: oneLine(ts.displayPartsToString(symbol.getDocumentationComment(checker))),
       ...(defaultValue !== undefined && { default: defaultValue }),
       ...(condition && { condition }),
@@ -190,7 +192,7 @@ class Page {
     if (ts.isTypeLiteralNode(node)) return this.#link(node, name, isPlural);
     const isNamed = isPlain(node);
     const values = isNamed ? undefined : literalValues(checker.getTypeFromTypeNode(node), node.getSourceFile());
-    if (values) return values.length > MOST_LISTED_VALUES ? 'string' : either(values.map(code));
+    if (values) return values.length > MOST_LISTED_VALUES ? kindOf(checker.getTypeFromTypeNode(node)) : either(values.map(code));
     if (ts.isUnionTypeNode(node)) {
       const parts = node.types.filter((part) => !/^(undefined|null)$/.test(part.getText())).map((part) => this.#describe(part, name, undefined, isPlural));
       return either([...new Set(parts.flatMap((part) => (/^`[^`]+`(?:(?:, | or )`[^`]+`)*$/.test(part) ? part.split(/, | or /) : [part])))]);

@@ -10,6 +10,10 @@ It draws the player over a picture, but it does not load or play a video. The bu
 
 `onAction` gets an object with the `type` of the click: `play`, `pause`, `seek`, `volume`, `fullscreen` or `download`. A `seek` has the new `time`, and a `volume` the new `volume`. Pass them to your own `<video>`, and give its time back in `currentTime`.
 
+When the clock reaches `durationSeconds`, the player stops. Replay sends a seek to zero before play. The `volume` value already includes the volume curve.
+
+Focus the player to use Space for play and pause, Left and Right to seek five seconds, or 0 through 9 to play from that tenth of the video. These keys work on audio files too.
+
 ## Use the Controls Alone
 
 `VideoPlayerControls` does not remember if it plays. Keep that in your own state.

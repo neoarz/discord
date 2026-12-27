@@ -26,18 +26,21 @@ export interface AppTagProps extends ComponentProps<'span'> {
 
 export function AppTag({ type = 'app', verified = type === 'official', inverted, size = 'md', className, children, ...props }: AppTagProps) {
   const look: { label: string; className?: string } = TYPES[type];
+  const verifiedLabel = type === 'official' ? 'Official Discord Message' : 'Verified App';
   const tag = (
     <span
+      role="img"
+      aria-label={verified ? verifiedLabel : look.label}
       className={cn(
         'relative top-[1.6px] mt-[2px] ml-1 inline-flex h-[15px] shrink-0 items-center rounded-[4px] bg-dc-background-brand px-[4.4px] align-top indent-0 text-[10px] text-white uppercase',
-        size === 'sm' && 'top-0 mt-0.5 h-4 px-1',
         inverted && 'bg-white text-dc-brand-500',
         look.className,
+        size === 'sm' && 'top-0 mt-0 h-4 px-1',
         className,
       )}
       {...props}
     >
-      {verified && <Tooltip label={type === 'official' ? 'Official Discord Message' : 'Verified App'}><Icon name="checkmark-small-bold" size={16} className={cn('text-white', size === 'sm' ? '-ml-0.5' : 'mt-[-0.32px] ml-[-3.2px]')} /></Tooltip>}
+      {verified && <Tooltip label={verifiedLabel}><Icon name="checkmark-small-bold" size={16} className={cn('text-white', size === 'sm' ? '-ml-0.5' : 'mt-[-0.32px] ml-[-3.2px]')} /></Tooltip>}
       {children}
       <span className={cn('font-semibold', size === 'sm' ? 'text-[12px]/[16px]' : 'text-[12.8px]/[15px]')}>{look.label}</span>
     </span>

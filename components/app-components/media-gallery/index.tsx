@@ -1,36 +1,47 @@
 import { useState } from 'react';
 import { cn } from '#utils';
-import { AttachmentAltButton } from '#components/attachment';
+import { AttachmentAltButton, AttachmentImageError } from '#components/attachment';
 import { Spoiler } from '#components/spoiler';
 import { ThumbnailNotFound } from '#components/thumbnail';
 import { VideoPlayer } from '#components/video-player';
 
-const GALLERY_CLASS: Readonly<Record<number, string>> = {
-  1: 'inline-block w-fit max-w-full overflow-hidden rounded-[8px] *:max-h-[350px] *:w-auto *:max-w-full',
-  2: 'w-full grid-cols-2 *:h-full *:max-h-[280px]',
-  3: 'h-[350px] w-full grid-cols-[2fr_1fr] grid-rows-2 *:size-full *:min-h-0 *:first:row-span-2',
-  4: 'w-full grid-cols-2 *:aspect-square *:max-h-[173px] *:w-full',
-};
-const ROW_CLASS = 'w-full grid-cols-3 *:aspect-square *:size-full';
-const WIDE_CLASS = 'w-full *:max-h-[280px] *:w-full';
+const ROWS = {
+  single: 'inline-block w-fit max-w-full overflow-hidden rounded-[8px]',
+  wide: 'max-h-[280px] *:max-h-[280px]',
+  pair: 'grid-cols-2 max-h-[280px] *:max-h-[280px]',
+  trio: 'grid-cols-[2fr_1fr] grid-rows-2 max-h-[350px] *:first:row-span-2',
+  quad: 'grid-cols-2 grid-rows-2 max-h-[350px] *:max-h-[173px]',
+  squares: 'grid-cols-3',
+} as const;
+
+type Layout = keyof typeof ROWS;
+
+function videoClass(layout: Layout, index: number) {
+  return cn(
+    'rounded-[2px]',
+    layout !== 'single' && 'size-full! min-h-0 max-h-[inherit] [&>img]:object-cover',
+    layout === 'trio' && (index === 0 ? 'aspect-[397/350]!' : 'aspect-auto!'),
+    layout === 'quad' && 'aspect-[298/173]!',
+    (layout === 'pair' || layout === 'squares') && 'aspect-square!',
+  );
+}
 
 interface PlacedImage extends MediaGalleryImage {
-  /** Its place in the whole gallery. */
   readonly index: number;
 }
 
 /** More than four images: what does not fill a row of three comes first. */
-function galleryRows(images: readonly PlacedImage[]): { className: string | undefined; images: readonly PlacedImage[] }[] {
-  const layout = GALLERY_CLASS[images.length];
-  if (layout) return [{ className: layout, images }];
+function galleryRows(images: PlacedImage[]): { layout: Layout; images: PlacedImage[] }[] {
+  const layout = (['single', 'pair', 'trio', 'quad'] as const)[images.length - 1];
+  if (layout) return [{ layout, images }];
   const rest = images.length % 3;
-  const rows = { className: ROW_CLASS, images: images.slice(rest) };
+  const rows = { layout: 'squares' as const, images: images.slice(rest) };
   if (rest === 0) return [rows];
-  return [{ className: rest === 1 ? WIDE_CLASS : GALLERY_CLASS[rest], images: images.slice(0, rest) }, rows];
+  return [{ layout: rest === 1 ? 'wide' : 'pair', images: images.slice(0, rest) }, rows];
 }
 
 export interface MediaGalleryImage {
-  /** The URL of the picture. If it does not load, an icon takes its place. */
+  /** The URL of the picture. An empty string shows the icon for a missing picture. */
   readonly src: string;
   /** The alt text, for screen readers. */
   readonly description?: string;
@@ -41,7 +52,7 @@ export interface MediaGalleryImage {
 }
 
 export interface MediaGalleryProps {
-  /** Draws an ALT button on every picture that has a `description`. */
+  /** Draws an ALT button for each description. On video it appears with the controls. */
   showAlt?: boolean;
   /** The pictures and videos, in order. A URL is enough when a picture needs no other fields. */
   images: readonly (string | MediaGalleryImage)[];
@@ -52,17 +63,27 @@ export interface MediaGalleryProps {
 }
 
 export function MediaGallery({ images, showAlt, onOpen, className }: MediaGalleryProps) {
+  if (images.length === 0) return null;
+  const single = images.length === 1;
   return (
-    <div className={cn('max-w-[min(600px,100%)] overflow-hidden rounded-[8px]', images.length === 1 ? 'w-fit leading-none' : 'grid gap-1', className)}>
-      {galleryRows(images.map((image, index) => ({ ...(typeof image === 'string' ? { src: image } : image), index }))).map((row, rowIndex) => (
-        <div key={rowIndex} className={cn('grid gap-1', row.className)}>
-          {row.images.map(({ index, src, description = '', spoiler, durationSeconds }) => {
+    <div className={cn('dc-app-component max-w-[min(600px,100%)] overflow-hidden rounded-[8px]', single ? 'w-fit leading-none' : 'grid w-[600px] gap-1', className)}>
+      {galleryRows(images.map((image, index) => ({ ...(typeof image === 'string' ? { src: image } : image), index }))).map(({ layout, images: row }, rowIndex) => (
+        <div key={rowIndex} className={cn('grid min-w-0 gap-1', ROWS[layout])}>
+          {row.map((image) => {
+            const { index, src, description, spoiler, durationSeconds } = image;
             const key = `${index}:${src}`;
-            const className = spoiler ? 'size-full max-h-[inherit]' : undefined;
-            const item = durationSeconds === undefined
-              ? <GalleryPicture key={key} src={src} alt={description} showAlt={showAlt} className={className} onOpen={() => onOpen?.(index)} />
-              : <VideoPlayer key={key} poster={src} durationSeconds={durationSeconds} className={cn('rounded-none', images.length > 1 && 'size-full! min-h-0', className)} />;
-            return spoiler ? <Spoiler key={key} className="*:inert:size-full">{item}</Spoiler> : item;
+            const item = durationSeconds === undefined ? (
+              <GalleryPicture key={key} image={image} layout={layout} showAlt={showAlt} onOpen={() => onOpen?.(index)} />
+            ) : (
+              <VideoPlayer key={key} poster={src} durationSeconds={durationSeconds} className={videoClass(layout, index)}>
+                {showAlt && description && (
+                  <span className="opacity-0 group-dc-hover/video:opacity-100 focus-within:opacity-100 [&_button]:top-1 [&_button]:bottom-auto">
+                    <AttachmentAltButton>{description}</AttachmentAltButton>
+                  </span>
+                )}
+              </VideoPlayer>
+            );
+            return spoiler ? <Spoiler key={key} className="min-h-0 w-full rounded-[2px] [&>div]:size-full [&>div]:max-h-[inherit]">{item}</Spoiler> : item;
           })}
         </div>
       ))}
@@ -71,23 +92,47 @@ export function MediaGallery({ images, showAlt, onOpen, className }: MediaGaller
 }
 
 interface GalleryPictureProps {
-  src: string;
-  alt: string;
+  image: PlacedImage;
+  layout: Layout;
   showAlt?: boolean;
-  className?: string;
   onOpen: () => void;
 }
 
-function GalleryPicture({ src, alt, showAlt, className, onOpen }: GalleryPictureProps) {
-  const [missing, setMissing] = useState<string>();
-  if (missing === src) return <span className={cn('flex items-center overflow-hidden', className)}><ThumbnailNotFound className="size-[350px]" /></span>;
-  const described = showAlt && alt;
-  const picture = <img className={cn('cursor-zoom-in object-cover', described ? 'block size-full max-h-[inherit]' : className)} src={src} alt={alt} onClick={onOpen} onError={() => setMissing(src)} />;
-  if (!described) return picture;
+// Discord shapes each cell from the image size clamped to the limits of a 600px gallery.
+function pictureRatio(layout: Layout, index: number, width: number, height: number) {
+  if (layout === 'squares') return 1;
+  if (layout === 'single' || (layout === 'trio' && index > 0)) return undefined;
+  if (layout === 'wide') return Math.min(600, width) / Math.min(350, height);
+  const maxWidth = layout === 'trio' ? 397 : 298;
+  const maxHeight = layout === 'trio' ? 350 : layout === 'quad' ? 173 : 298;
+  return Math.min(width, maxWidth) / Math.min(height, maxHeight);
+}
+
+function GalleryPicture({ image: { src, index, description }, layout, showAlt, onOpen }: GalleryPictureProps) {
+  const [failed, setFailed] = useState(false);
+  const [size, setSize] = useState({ width: Infinity, height: Infinity });
+  const ratio = pictureRatio(layout, index, size.width, size.height);
+  const single = layout === 'single';
+  const alt = description || 'Image';
+  const box = cn('relative block min-h-0 min-w-0 overflow-hidden rounded-[3px]', single ? 'w-fit max-w-full' : 'h-full w-full max-h-[inherit]');
   return (
-    <span className={cn('relative block min-w-0', className)}>
-      {picture}
-      <AttachmentAltButton>{alt}</AttachmentAltButton>
+    <span className={box} style={{ aspectRatio: ratio }}>
+      {!src ? <ThumbnailNotFound className={single ? 'size-[350px]' : 'size-full'} /> : failed ? (
+        <AttachmentImageError alt={alt} className={single ? undefined : 'absolute inset-0 size-full!'} />
+      ) : (
+        <>
+          <button type="button" aria-label={alt} onClick={onOpen} className={cn('dc-focus-ring block cursor-zoom-in', !single && 'absolute inset-0 size-full')}>
+            <img
+              src={src}
+              alt={description ?? ''}
+              className={cn('block object-cover', single ? 'max-h-[350px] max-w-full' : 'size-full', layout === 'quad' && 'object-top')}
+              onLoad={({ currentTarget }) => setSize({ width: currentTarget.naturalWidth, height: currentTarget.naturalHeight })}
+              onError={() => setFailed(true)}
+            />
+          </button>
+          {showAlt && description && <AttachmentAltButton>{description}</AttachmentAltButton>}
+        </>
+      )}
     </span>
   );
 }

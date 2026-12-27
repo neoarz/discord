@@ -6,7 +6,7 @@ export default function ChatBoxBlocked() {
   return (
     <div className="w-[700px] py-4">
       <ChatBoxTimeoutCard className="mb-4 ml-4" server="Game Night" />
-      <ChatBoxTimeoutNotice remaining="9m 12s" />
+      <ChatBoxTimeoutNotice remaining="00h 09m 12s" />
       <ChatBoxNotice
         icon="chat-x"
         title="Your per-server profile contains words that are not allowed in Game Night"

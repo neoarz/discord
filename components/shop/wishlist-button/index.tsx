@@ -31,7 +31,7 @@ export interface WishlistButtonProps extends Omit<ComponentProps<'button'>, 'chi
   variant?: keyof typeof VARIANTS;
 }
 
-export function WishlistButton({ selected, defaultSelected = false, onChange, firstTime, size = 'sm', variant = 'card', disabled, className, onClick, ...props }: WishlistButtonProps) {
+export function WishlistButton({ selected, defaultSelected = false, onChange, firstTime, size = 'md', variant = 'card', disabled, className, onClick, ...props }: WishlistButtonProps) {
   const [ownSelected, setOwnSelected] = useState(defaultSelected);
   const isSelected = selected ?? ownSelected;
   const [isAnimating, setIsAnimating] = useState(false);
@@ -47,7 +47,8 @@ export function WishlistButton({ selected, defaultSelected = false, onChange, fi
         aria-disabled={disabled}
         className={cn('group/wishlist flex shrink-0 cursor-pointer items-center justify-center rounded-[8px] border dc-focus-ring transition-[background-color,opacity] duration-[50ms,150ms] ease-[ease-in,ease] hover:duration-150 hover:ease-out', VARIANTS[variant], box, disabled && 'cursor-not-allowed brightness-110', className)}
         onClick={(event) => {
-          if (disabled) return;
+          event.stopPropagation();
+          if (disabled || props['aria-busy'] === true || props['aria-busy'] === 'true') return;
           setOwnSelected(!isSelected);
           setIsAnimating(!isSelected && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
           onChange?.(!isSelected);

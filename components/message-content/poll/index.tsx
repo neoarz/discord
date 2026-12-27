@@ -1,5 +1,5 @@
-import { useId, useState } from 'react';
-import { cn } from '#utils';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { cn, moveFocus } from '#utils';
 import { Button } from '#components/button';
 import { Emoji } from '#components/emoji';
 import { IconCircleCheck, Icon } from '#components/icon';
@@ -50,6 +50,16 @@ export function Poll({ question, answers, defaultState = 'voting', remaining = '
   const [picked, setPicked] = useState<readonly string[]>(initial);
   const [hasVoted, setHasVoted] = useState(defaultState !== 'voting' && initial.length > 0);
   const name = useId();
+  const firstAnswer = useRef<HTMLInputElement>(null);
+  const action = useRef<HTMLButtonElement>(null);
+  const previousView = useRef(view);
+  useLayoutEffect(() => {
+    if (previousView.current !== view) {
+      const target = view === 'voting' ? firstAnswer : action;
+      target.current?.focus();
+      previousView.current = view;
+    }
+  }, [view]);
   const [isFresh, setIsFresh] = useState(false);
   const isClosed = view === 'closed';
 
@@ -88,7 +98,12 @@ export function Poll({ question, answers, defaultState = 'voting', remaining = '
         <h4 className="text-[16px]/[20px] font-medium text-dc-text-strong"><MarkdownInline type="poll">{question}</MarkdownInline></h4>
         {!isClosed && !readOnly && <p className="mt-1 text-dc-text-muted">{multiple ? 'Select one or more answers' : 'Select one answer'}</p>}
       </div>
-      <div className="mt-2 mb-4 grid auto-rows-fr gap-2">
+      <div
+        className="mt-2 mb-4 grid auto-rows-fr gap-2"
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowUp' || event.key === 'ArrowDown') moveFocus(event, 'input');
+        }}
+      >
         {answers.map((answer, index) => {
           const votes = counts[index] ?? 0;
           const isPicked = picked.includes(answerId(answer));
@@ -99,7 +114,20 @@ export function Poll({ question, answers, defaultState = 'voting', remaining = '
                 key={answerId(answer)}
                 className={cn(ANSWER_CLASS, 'cursor-pointer transition-[background-color,outline-color] duration-170 ease-[ease]', isPicked ? 'outline-dc-control-brand-foreground' : 'hover:outline-dc-border-strong', 'dc-focus-ring')}
               >
-                <input type={multiple ? 'checkbox' : 'radio'} name={name} checked={isPicked} onClick={() => !multiple && isPicked && setPicked([])} onChange={() => pick(answerId(answer))} className="peer sr-only" />
+                <input
+                  ref={index === 0 ? firstAnswer : undefined}
+                  type={multiple ? 'checkbox' : 'radio'}
+                  name={name}
+                  checked={isPicked}
+                  onClick={() => !multiple && isPicked && setPicked([])}
+                  onChange={() => pick(answerId(answer))}
+                  onKeyDown={(event) => {
+                    if (event.key !== 'Enter') return;
+                    event.preventDefault();
+                    event.currentTarget.click();
+                  }}
+                  className="peer sr-only"
+                />
                 <AnswerText answer={answer} />
                 <SelectionMark isSelected={isPicked} isMultiple={multiple} />
               </label>
@@ -131,8 +159,8 @@ export function Poll({ question, answers, defaultState = 'voting', remaining = '
         </div>
         {!readOnly && view === 'voting' && <button type="button" className={TEXT_BUTTON_CLASS} onClick={() => show('results')}>Show results</button>}
         {!readOnly && view === 'voting' && <Button variant="primary" size="sm" disabled={picked.length === 0} onClick={vote}>Vote</Button>}
-        {!readOnly && view === 'results' && hasVoted && <Button variant="secondary" size="sm" onClick={() => show('voting')}>Remove Vote</Button>}
-        {!readOnly && view === 'results' && !hasVoted && <Button variant="secondary" size="sm" onClick={() => show('voting')}>Go back to vote</Button>}
+        {!readOnly && view === 'results' && hasVoted && <Button ref={action} variant="secondary" size="sm" onClick={() => show('voting')}>Remove Vote</Button>}
+        {!readOnly && view === 'results' && !hasVoted && <Button ref={action} variant="secondary" size="sm" onClick={() => show('voting')}>Go back to vote</Button>}
       </div>
     </div>
   );
@@ -173,7 +201,7 @@ interface AnswerResultProps {
 function AnswerResult({ answer, votes, percent, isOwn, isWinner, isClosed, isFresh, onShowVoters }: AnswerResultProps) {
   const isOpenVote = isOwn && !isClosed;
   const label = `${votes.toLocaleString('en-US')} ${votes === 1 ? 'vote' : 'votes'}`;
-  const voteButton = onShowVoters ? <button type="button" className={TEXT_BUTTON_CLASS} onClick={onShowVoters}>{label}</button> : <span>{label}</span>;
+  const voteButton = onShowVoters ? <button type="button" className={cn(TEXT_BUTTON_CLASS, 'text-dc-text-strong')} onClick={onShowVoters}>{label}</button> : <span>{label}</span>;
   return (
     <div className={cn(ANSWER_CLASS, isOpenVote && 'outline-dc-control-brand-foreground', isWinner && 'outline-dc-status-positive')}>
       <span
@@ -189,6 +217,7 @@ function AnswerResult({ answer, votes, percent, isOwn, isWinner, isClosed, isFre
         ) : voteButton}
       </span>
       <span className="shrink-0 text-[16px]/[20px] font-semibold">{percent}%</span>
+      {isOwn && <span className="sr-only">You voted for this answer</span>}
       {isOwn && (
         <IconCircleCheck
           className={cn('shrink-0 text-dc-background-brand', isClosed && 'text-dc-text-strong [&>circle]:fill-dc-background-mod-muted', isWinner && 'text-[#008545] [&>circle]:fill-white')}

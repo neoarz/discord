@@ -7,7 +7,7 @@ export default function UploadPreviewClipAndSmall() {
     <UploadPreviewList className="items-end">
       <UploadPreview name="clip.png" src="/images/media/plaza.webp" clip={CLIP} />
       <UploadPreview size="sm" name="city.png" src="/images/media/city.webp" />
-      <UploadPreview size="sm" name="lagoon.png" src="/images/media/lagoon.webp" spoiler />
+      <UploadPreview size="sm" name="lagoon.png" src="/images/media/lagoon.webp" alt="A tropical lagoon" />
       <UploadPreview size="sm" name="rules.pdf" />
     </UploadPreviewList>
   );

@@ -3,7 +3,7 @@ import { cn } from '#utils';
 import { readableColor } from './display-name-color';
 
 const GRADIENT = 'bg-clip-text [-webkit-text-fill-color:transparent]';
-const COPY = "before:absolute before:content-[attr(data-discord-name)] before:bg-clip-text before:[-webkit-text-fill-color:transparent]";
+const COPY = "before:absolute before:truncate before:content-[attr(data-discord-name)] before:bg-clip-text before:[-webkit-text-fill-color:transparent]";
 
 const EFFECTS = {
   solid: 'text-(--dc-name)',
@@ -26,6 +26,7 @@ const EFFECTS = {
 } as const;
 
 const ANIMATED: Readonly<Partial<Record<keyof typeof EFFECTS, string>>> = {
+  gummy: 'motion-safe:-my-[0.12em] motion-safe:py-[0.12em]',
   neon: 'motion-safe:animate-[dc-name-neon_4s_cubic-bezier(.24,.31,.36,.93)_infinite]',
   toon: 'motion-safe:before:animate-[dc-name-toon_4s_cubic-bezier(.44,.29,.48,1)_infinite]',
   pop: 'motion-safe:animate-[dc-name-pop_4s_cubic-bezier(.44,.29,.48,1)_infinite] motion-safe:before:animate-[dc-name-pop-shadow_4s_cubic-bezier(.44,.29,.48,1)_infinite]',
@@ -47,7 +48,7 @@ const FONTS = {
 } as const;
 
 const FIRST_COLORS = {
-  solid: ['var(--dc-text-strong)'],
+  solid: ['var(--dc-text)'],
   gradient: ['#2aaea6', '#ffc490'],
   neon: ['#691ded'],
   toon: ['#f42098'],
@@ -69,7 +70,7 @@ export interface DisplayNameProps extends Omit<ComponentProps<'span'>, 'color' |
   glowing?: boolean;
   /** The Nitro style of the name. It replaces `roleColor`. */
   effect?: keyof typeof EFFECTS;
-  /** The colors of the `effect`. How many it uses depends on the effect. Without them, it has the ones Discord starts with. */
+  /** The colors of the `effect`. Leave them out or pass an empty list for the colors Discord starts with. */
   colors?: readonly string[];
   /** The Nitro font of the name. Without one it is gg sans. */
   font?: keyof typeof FONTS;
@@ -81,9 +82,10 @@ export type DisplayNameStyle = Pick<DisplayNameProps, 'effect' | 'colors' | 'fon
 
 type Variables = CSSProperties & Record<`--${string}`, string | undefined>;
 
-export function DisplayName({ children, roleColor, glowing, effect, colors = effect && FIRST_COLORS[effect], font, animated, className: ownClass, style, ...props }: DisplayNameProps) {
+export function DisplayName({ children, roleColor, glowing, effect, colors: suppliedColors, font, animated, className: ownClass, style, ...props }: DisplayNameProps) {
   const className = cn(font && ['[font-synthesis:none]', FONTS[font]], ownClass);
-  if (!effect || !colors) return <RoleName roleColor={roleColor} glowing={glowing} className={className} style={style} {...props}>{children}</RoleName>;
+  if (!effect) return <RoleName roleColor={roleColor} glowing={glowing} className={className} style={style} {...props}>{children}</RoleName>;
+  const colors = suppliedColors?.length ? suppliedColors : FIRST_COLORS[effect];
   const stops = effect === 'prism' ? prismStops : gradientStops;
   const readable = (background: string) => colors.map((color) => effectColor(color, background, effect));
   const variables: Variables = {
@@ -98,7 +100,12 @@ export function DisplayName({ children, roleColor, glowing, effect, colors = eff
   return (
     <span className={cn('relative z-0 inline-flex max-w-full min-w-0 text-dc-text-strong', THEMED_COLOR, THEMED_STOPS, className)} style={{ ...variables, ...style }} {...props}>
       <span className={cn('min-w-0 flex-1 truncate', EFFECTS[effect], animated && ANIMATED[effect])} style={prismSize(effect, children)} data-discord-name={children}>
-        {effect === 'gummy' ? <GummyLetters name={children} colors={colors} animated={animated} /> : children}
+        {effect === 'gummy' ? (
+          <>
+            <span className="sr-only">{children}</span>
+            <span aria-hidden><GummyLetters name={children} colors={colors} animated={animated} /></span>
+          </>
+        ) : nameWithEmoji(children, effect === 'toon')}
       </span>
     </span>
   );
@@ -132,6 +139,20 @@ function prismSize(effect: DisplayNameProps['effect'], name: string): Variables 
 
 const EMOJI = /\p{Regional_Indicator}{2}|(?![#*\d](?!\uFE0F?\u20E3))\p{Emoji}/u;
 
+function nameWithEmoji(name: string, toon = false) {
+  if (!EMOJI.test(name)) return name;
+  const parts = [];
+  let start = 0;
+  for (const { segment, index } of new Intl.Segmenter().segment(name)) {
+    if (!EMOJI.test(segment)) continue;
+    if (start < index) parts.push(name.slice(start, index));
+    parts.push(<span key={index} className={cn('[-webkit-text-fill-color:initial]', toon && 'relative z-1')}>{segment}</span>);
+    start = index + segment.length;
+  }
+  if (start < name.length) parts.push(name.slice(start));
+  return parts;
+}
+
 /** Emoji keep their own colors and do not count for the next letter. */
 function GummyLetters({ name, colors, animated }: { name: string; colors: readonly string[]; animated?: boolean }) {
   const letters = Array.from(new Intl.Segmenter().segment(name), ({ segment }) => segment);
@@ -159,15 +180,15 @@ function RoleName({ children, roleColor, glowing, className, style, ...props }: 
     <span
       className={cn(
         'relative z-0 bg-size-[100px_auto] dc-light:brightness-85', GRADIENT,
-        "after:absolute after:inset-0 after:-z-1 after:bg-inherit after:bg-clip-text after:opacity-0 after:blur-[4px] after:transition-opacity after:duration-100 after:content-[attr(data-discord-name)]",
-        glowing && 'animate-[dc-name-gradient_1.5s_linear_infinite] after:opacity-70',
+        "after:absolute after:inset-0 after:-z-1 after:bg-inherit after:bg-clip-text after:opacity-0 after:blur-[4px] after:transition-opacity after:duration-100 after:content-[attr(data-discord-name)_/_'']",
+        glowing && 'motion-safe:animate-[dc-name-gradient_1.5s_linear_infinite] after:opacity-70',
         className,
       )}
       style={{ backgroundImage: `linear-gradient(to right, ${[...colors, colors[0]].join(', ')})`, ...style }}
       data-discord-name={children}
       {...props}
     >
-      {children}
+      {nameWithEmoji(children)}
     </span>
   );
 }

@@ -31,15 +31,15 @@ export function EventCardSeries({ occurrences, scrollable, expandable = true, on
         {occurrences.map((occurrence) => {
           const isCanceled = occurrence.state === 'canceled';
           return (
-            <div key={occurrence.time} className={cn('relative flex items-center justify-between rounded-[4px] px-1 py-0.5', occurrence.selected ? 'bg-dc-background-mod-normal' : !isCanceled && 'hover:bg-dc-background-mod-subtle')}>
-              {!isCanceled && <button type="button" aria-label={occurrence.time} className="dc-focus-ring absolute inset-0 cursor-pointer rounded-[4px]" onClick={() => onSelect?.(occurrence)} />}
+            <div key={occurrence.time} onClick={(event) => event.stopPropagation()} className={cn('relative flex items-center justify-between rounded-[4px] px-1 py-0.5', occurrence.selected ? 'bg-dc-background-mod-normal' : !isCanceled && 'hover:bg-dc-background-mod-subtle')}>
+              <button type="button" aria-label={isCanceled ? `${occurrence.time}, Canceled` : occurrence.time} aria-disabled={isCanceled} className="dc-focus-ring absolute inset-0 cursor-pointer rounded-[4px] aria-disabled:cursor-default" onClick={() => !isCanceled && onSelect?.(occurrence)} />
               <EventCardStatus time={occurrence.time} state={occurrence.state} className="flex-1" />
               {isCanceled && <span className="mr-2 self-start text-[14px]/[18px] font-semibold text-dc-text-feedback-critical">Canceled</span>}
               <Button size="sm" icon="more-horizontal" label={`More options, ${occurrence.time}`} onClick={() => onMore?.(occurrence)} />
             </div>
           );
         })}
-        {expandable && <div className="flex justify-center pt-2"><TextButton size="sm" onClick={onExpand}>View future events</TextButton></div>}
+        {expandable && <div className="flex justify-center pt-2"><TextButton onClick={onExpand}>View future events</TextButton></div>}
       </div>
     </div>
   );

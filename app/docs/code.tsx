@@ -23,7 +23,7 @@ export interface CodeProps {
 export function Code({ code: { text, html }, bare }: CodeProps) {
   const { isCopied, copy } = useCopy(() => Promise.resolve(text));
   return (
-    <div className={cn('docs-code group/code relative overflow-hidden bg-docs-code pr-12', bare ? 'border-t border-white/10' : 'mt-5 mb-8 rounded-2xl border border-white/10')}>
+    <div className={cn('docs-code relative overflow-hidden bg-docs-code pr-12', bare ? 'border-t border-white/10' : 'mt-5 mb-8 rounded-2xl border border-white/10')}>
       <button type="button" aria-label="Copy the contents from the code block" onClick={copy} className={cn('absolute top-3 right-4 z-10 flex size-6.5 cursor-pointer items-center justify-center rounded-md bg-docs-code', isCopied ? 'text-docs-primary-light' : 'text-white/40 hover:text-white/60')}>
         <LineIcon name={isCopied ? 'check' : 'copy'} strokeWidth={isCopied ? 2.5 : 1.5} className="size-4" />
       </button>

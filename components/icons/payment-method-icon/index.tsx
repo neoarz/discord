@@ -30,11 +30,12 @@ export interface PaymentMethodIconProps extends Omit<ComponentProps<'span'>, 'ch
 export function PaymentMethodIcon({ type, flipped, size = 'sm', className, ...props }: PaymentMethodIconProps) {
   if (type === 'bank') return <span aria-hidden className={cn('block shrink-0 text-dc-interactive-icon', className)} {...props}><Icon name="bank" /></span>;
   if (type === 'gift-card' || type === 'pix' || type === 'ideal') return <span aria-hidden className={cn('block size-8 shrink-0', className)} {...props}><PaymentCardDrawing type={type} /></span>;
-  const lightImage = flipped ? undefined : LIGHT_IMAGES[type];
+  const lightImage = LIGHT_IMAGES[type];
   return (
-    <span aria-hidden className={cn('block shrink-0 rounded-[2px] shadow-[0_1px_3px_rgb(0_0_0/0.08)] *:size-full *:rounded-[2px]', SIZES[size], className)} {...props}>
-      <img className={cn(lightImage && 'dc-light:hidden')} src={PAYMENT_METHOD_IMAGES[flipped ? 'back' : type]} alt="" />
-      {lightImage && <img className="hidden dc-light:block" src={lightImage} alt="" />}
+    <span aria-hidden className={cn('relative block shrink-0 transform-3d shadow-[0_1px_3px_rgb(0_0_0/0.08)] *:absolute *:inset-0 *:size-full *:backface-hidden motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-in-out', flipped && '[transform:rotateY(180deg)]', SIZES[size], className)} {...props}>
+      <img className={cn('rounded-[2px]', lightImage && 'dc-light:hidden')} src={PAYMENT_METHOD_IMAGES[type]} alt="" />
+      {lightImage && <img className="hidden rounded-[2px] dc-light:block" src={lightImage} alt="" />}
+      <img className="[transform:rotateY(180deg)]" src={PAYMENT_METHOD_IMAGES.back} alt="" />
     </span>
   );
 }

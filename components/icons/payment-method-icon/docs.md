@@ -5,7 +5,7 @@ The names of `type` say what they show. A few need a word:
 | Payment method | `type` |
 |---|---|
 | A wallet of the browser | `payment-request` |
-| Sofort | `klarna`, Discord shows the same picture for both |
+| Sofort | `klarna`, the name here for Discord's Sofort picture |
 | Diners Club, JCB and UnionPay | `unknown`, Discord has no picture for them |
 
 ## Examples

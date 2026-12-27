@@ -4,7 +4,7 @@ export default function SystemMessageIncident() {
   return (
     <div className="w-[560px] pb-4">
       <SystemMessageAutomodLine time="11:20 AM" title="safety alert!">
-        <SystemMessageAlertCard title="Unusual Join Activity Detected" details={['~40 Joins Actioned', '2 minutes ago']} actions={['Actions', 'Resolve']}>
+        <SystemMessageAlertCard title="Unusual Join Activity Detected" details={['~40 Joins Actioned', '2 minutes ago']} actions={['Actions', 'Mark as resolved']}>
           Activity began on 12/25/2026, 11:18 AM. Discord is serving CAPTCHA to all joiners and blocks suspicious joins and DMs. Enable security actions and review members, if needed.
         </SystemMessageAlertCard>
       </SystemMessageAutomodLine>

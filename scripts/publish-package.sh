@@ -4,13 +4,15 @@ set -euo pipefail
 branch=package
 source=$(git rev-parse --short HEAD)
 work=$(mktemp -d)
-trap 'git worktree remove --force "$work"; git branch --quiet --delete --force "$branch" 2>/dev/null || true' EXIT
+new=
+trap 'git worktree remove --force "$work"; if [[ $new ]]; then git branch --quiet --delete --force "$new" 2>/dev/null || true; fi' EXIT
 
 if git fetch --depth 1 origin "$branch" 2>/dev/null; then
   git worktree add --detach "$work" FETCH_HEAD
 else
   git worktree add --detach "$work"
-  git -C "$work" checkout --quiet --orphan "$branch"
+  new="$branch-$(basename "$work")"
+  git -C "$work" checkout --quiet --orphan "$new"
 fi
 
 git -C "$work" rm -rfq --ignore-unmatch .

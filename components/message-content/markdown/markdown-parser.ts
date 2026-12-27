@@ -2,7 +2,7 @@ import { MENTION_CHANNEL_TYPES, type MentionChannelType, type MentionProps } fro
 import { emojiValue, splitEmoji } from './markdown-emoji';
 import { isTimestamp } from './markdown-timestamp';
 
-export type MarkdownType = 'message' | 'app-message' | 'embed' | 'embed-title' | 'embed-title-link' | 'embed-field' | 'poll' | 'reply' | 'thread-preview' | 'preview' | 'event' | 'bio' | 'topic' | 'voice-status';
+export type MarkdownType = 'message' | 'automod' | 'app-message' | 'text-display' | 'embed' | 'embed-title' | 'embed-title-link' | 'embed-field' | 'poll' | 'reply' | 'thread-preview' | 'preview' | 'event' | 'bio' | 'topic' | 'voice-status';
 
 export type MarkdownNode =
   | { readonly type: 'text'; readonly content: string }
@@ -203,10 +203,11 @@ function readable(part: string): string {
 }
 
 /** The address as Discord shows it, or null when it does not make a link of it. */
-function readUrl(address: string): { readonly url: string; readonly shown: string } | null {
+function readUrl(address: string, raw = address): { readonly url: string; readonly shown: string } | null {
   if (address.replace(INVISIBLE, '') !== address || !URL.canParse(address)) return null;
   const { protocol, username, password, host, hostname, pathname, search, hash, href } = new URL(address);
   if (!PROTOCOLS.has(protocol)) return null;
+  if (raw.includes('\\') && (hostname === 'discord.gg' || (/(^|\.)discord(app)?\.com$/.test(hostname) && pathname.startsWith('/invite/')))) return null;
   if (protocol.startsWith('http')) {
     const [, empty, domain = ''] = address.split('/');
     if (empty !== '' || hostname === '' || decode(domain) !== domain) return null;
@@ -305,7 +306,7 @@ function normalizeLabel(value: string): string {
     .replace(/[\u{1735}\u{2041}\u{2044}\u{2215}\u{2571}\u{27cb}\u{29f8}\u{2cc6}\u{2f03}\u{3033}\u{30ce}\u{31d3}\u{4e3f}\u{1d23a}]/gu, '/');
 }
 
-const DISCORD_LINK = /\b(?:discord\.(?:gg|new|gift)\/[\w-]+|(?:discord(?:app)?\.com)\/(?:invite|template|channels|events|gifts|quests|game-servers\/share)\/[\w-]+)/i;
+const DISCORD_LINK = /\b(?:discord\.(?:gg|new)\/[\w-]+|(?:discord(?:app)?\.com)\/(?:invite|template|channels|events|users|activities|application-directory|discovery\/applications|games|quests|game-servers\/share)\/[\w-]+)/i;
 
 function withinLinkLimits(source: string): boolean {
   if (!source.includes('](')) return false;
@@ -329,7 +330,7 @@ const LINK: Rule = {
   starts: '[',
   match: (source, state) => (state.maskedLinks && state.inline && withinLinkLimits(source) ? MASKED_LINK.exec(source) : null),
   parse: ([source, label = '', address = '', title = ''], state) => {
-    const link = readUrl(address.replace(/\\([^0-9A-Za-z\s])/g, '$1'));
+    const link = readUrl(address.replace(/\\([^0-9A-Za-z\s])/g, '$1'), address);
     const inLabel: State = { ...state, escapes: false };
     const words = label.replace(INVISIBLE, '');
     const checked = normalizeLabel(words);
@@ -441,7 +442,7 @@ const GAME: Rule = {
 // Examples can supply names in place of Discord IDs.
 const USER_MENTION: Rule = {
   starts: '<@',
-  match: (source) => /^<@(&?)!?([^:>]+)(?::(#[0-9a-fA-F]{6}))?>|^@(everyone|here)/.exec(source),
+  match: (source) => /^<@(?!\$)(&?)!?([^:>]+)(?::(#[0-9a-fA-F]{6}))?>|^@(everyone|here)/.exec(source),
   parse: ([source, role, name = '', color, everyone], state) => {
     if (everyone) return { type: 'mention', mention: 'everyone', name: everyone };
     if (!/^\d+$/.test(name)) return { type: 'mention', mention: role ? 'role' : 'user', name, color };
@@ -500,9 +501,11 @@ const PLACES: Readonly<Record<MarkdownType, Place>> = {
   topic: { rules: TOPIC_RULES, maskedLinks: true, labelRules: without(LABEL_RULES, INLINE_CODE, BREAK) },
   'voice-status': { rules: without(TOPIC_RULES, AUTOLINK, PLAIN_URL, ATTACHMENT, USER_MENTION, CHANNEL_MENTION, CHANNEL_URL, GAME) },
   preview: { message: true, rules: SINGLE_LINE_RULES, singleLine: true },
-  event: { rules: without(MESSAGE_RULES, CODE_BLOCK, QUOTE, BREAK), headings: true, lists: true, maskedLinks: true },
+  event: { rules: without(MESSAGE_RULES, CODE_BLOCK, QUOTE, BREAK, GAME), headings: true, lists: true, maskedLinks: true },
   message: { message: true, rules: MESSAGE_RULES, headings: true, lists: true, maskedLinks: true },
+  automod: { rules: without(MESSAGE_RULES, PLAIN_URL, LINK, GAME) },
   'app-message': { message: true, rules: MESSAGE_RULES, headings: true, lists: true, maskedLinks: true, emojiInLinks: true },
+  'text-display': { rules: MESSAGE_RULES, headings: true, lists: true, maskedLinks: true },
   embed: { rules: MESSAGE_RULES, headings: true, lists: true, maskedLinks: true, emojiInLinks: true },
   'embed-title': { rules: TITLE_RULES },
   'embed-title-link': { rules: without(TITLE_RULES, AUTOLINK, EMAIL, PHONE, CHANNEL_URL, PLAIN_URL, LINK) },

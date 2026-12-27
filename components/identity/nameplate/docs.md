@@ -6,15 +6,18 @@ A Nameplate fills its parent and lies behind the other content. The parent must 
 
 ```tsx
 import twilight from 'discord/assets/nameplates/twilight';
+import twilightMoving from 'discord/assets/nameplates/twilight-moving';
 
 <div className="relative isolate flex h-[42px] items-center gap-3 rounded-[8px] px-2">
-  <Nameplate color="cobalt" image={twilight} />
+  <Nameplate color="cobalt" image={twilight} movingImage={twilightMoving} hovered={hovered} />
   <Avatar src="/avatars/neo.webp" />
   neo
 </div>
 ```
 
-It takes the round corners of the parent.
+It takes the round corners of the parent. In your own row, set `hovered` on pointer enter and clear it on leave.
+
+The nameplates of Discord come twice: `discord/assets/nameplates/twilight` stands still and `discord/assets/nameplates/twilight-moving` moves. In its lists, Discord only moves the row you point at or have open.
 
 ## Nameplate Types
 

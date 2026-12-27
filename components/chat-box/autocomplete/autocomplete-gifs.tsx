@@ -25,7 +25,16 @@ export function AutocompleteGifs({ children }: AutocompleteGifsProps) {
     const observer = new ResizeObserver(update);
     observer.observe(list);
     for (const child of list.children) observer.observe(child);
-    return () => observer.disconnect();
+    function wheel(event: WheelEvent) {
+      if (!list || Math.abs(event.deltaY) <= Math.abs(event.deltaX) || list.scrollWidth <= list.clientWidth) return;
+      event.preventDefault();
+      list.scrollLeft += event.deltaY;
+    }
+    list.addEventListener('wheel', wheel, { passive: false });
+    return () => {
+      observer.disconnect();
+      list.removeEventListener('wheel', wheel);
+    };
   }, [children]);
 
   function scroll(direction: 1 | -1) {
@@ -54,7 +63,7 @@ export interface AutocompleteGifProps extends Omit<ComponentProps<'button'>, 'ch
 export function AutocompleteGif({ src, alt = '', selected = false, className, ...props }: AutocompleteGifProps) {
   return (
     <button type="button" role="option" aria-selected={selected} className={cn('dc-focus-ring mb-1 shrink-0 cursor-pointer rounded-[3px] p-2 -outline-offset-2 dc-hover:bg-dc-interactive-background-hover aria-selected:bg-dc-interactive-background-hover', className)} {...props}>
-      <img className="h-[150px] w-auto max-w-none" src={src} alt={alt} />
+      <img className="mb-[3px] h-[150px] w-auto max-w-none" src={src} alt={alt} />
     </button>
   );
 }

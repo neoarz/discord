@@ -43,13 +43,13 @@ const STRIPS = {
 type SpriteStyle = CSSProperties & { '--last-frame': string };
 type IconStyle = CSSProperties & { '--side': number };
 
-export function UploadArea({ destination = '#general', instant, title = instant ? 'Insta Upload Mode!' : <>Upload to <strong>{destination}</strong></>, description = 'You can add comments before uploading.\nHold shift to upload directly.', className, ...props }: UploadAreaProps) {
+export function UploadArea({ destination = '#general', instant, title = instant ? 'Insta Upload Mode!' : <>Upload to <strong className="font-bold">{destination}</strong></>, description = 'You can add comments before uploading.\nHold shift to upload directly.', className, ...props }: UploadAreaProps) {
   return (
     <div className={cn('pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-black/80 font-dc text-white', className)} {...props}>
       <div className="relative isolate flex h-[170px] w-[310px]">
         {SPRITES.map(({ image, delay, className: place }) => {
           const { src, size, width, last, animation } = STRIPS[image];
-          const style: SpriteStyle = { '--last-frame': `${last}px`, width: size, height: size, backgroundImage: `url("${src}")`, backgroundSize: `${width}px ${size}px`, backgroundPosition: last, animation: `dc-upload-sprite ${animation} ${delay}s both` };
+          const style: SpriteStyle = { '--last-frame': `${last}px`, width: size, height: size, backgroundImage: `url("${src}")`, backgroundSize: `${width}px ${size}px`, backgroundPosition: last, animation: `dc-upload-sprite ${animation} ${delay}s infinite forwards` };
           return <span key={`${image} ${delay}`} aria-hidden className={cn('absolute z-1 block opacity-95 motion-reduce:hidden', place)} style={style} />;
         })}
         <div className="absolute -inset-2.5 -z-1 rounded-[10px] bg-dc-brand-500 motion-safe:animate-[dc-upload-box_0.8s_ease] motion-reduce:inset-0" />
@@ -59,7 +59,7 @@ export function UploadArea({ destination = '#general', instant, title = instant 
               const style: IconStyle = { '--side': side };
               return (
                 <span key={name} className={cn('absolute inset-x-0', side === 0 ? '-top-20' : '-top-[70px]')}>
-                  <span className="flex h-[130px] transform-[translate(calc(var(--side)*44px),-6px)_rotate(calc(var(--side)*30deg))] items-center justify-center motion-safe:animate-[dc-upload-icon_0.8s_ease]" style={style}>
+                  <span className={cn('flex h-[130px] transform-[translate(calc(var(--side)*44px),-6px)_rotate(calc(var(--side)*30deg))] items-center justify-center motion-safe:animate-[dc-upload-icon_0.8s_ease]', side === 0 && 'opacity-100!')} style={style}>
                     <span className={cn('flex', side === 0 && 'drop-shadow-[0_0_48px_rgb(88_101_242/0.5)]')}><FileIcon name={name} contentType={contentType} size="lg" /></span>
                   </span>
                 </span>

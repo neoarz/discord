@@ -1,12 +1,13 @@
-import { memo, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
-import { cn } from '#utils';
+import { cn, moveFocus } from '#utils';
 import { Button } from '#components/button';
-import { Emoji, EMOJI_SECTIONS } from '#components/emoji';
-import { EXPRESSION_PICKER_LOCKED_CLASS, ExpressionPickerHeading, ExpressionPickerInspector, ExpressionPickerLockedDivider, ExpressionPickerNitroBar, ExpressionPickerRail, ExpressionPickerRailItem, ExpressionPickerRailSeparator, type ExpressionPickerServer } from '#components/expression-picker';
+import { Emoji, EmojiImage, EMOJI_SECTIONS } from '#components/emoji';
+import { EXPRESSION_PICKER_LOCKED_CLASS, PICKER_PULSE, ExpressionPickerNewBadge, pickerCellId, pickerGridTarget, pickerSectionInView, ExpressionPickerHeading, ExpressionPickerInspector, ExpressionPickerLockedDivider, ExpressionPickerNitroBar, ExpressionPickerRail, ExpressionPickerRailItem, ExpressionPickerRailSeparator, type ExpressionPickerServer } from '#components/expression-picker';
 import { Icon, type IconName } from '#components/icon';
 import { SearchBar } from '#components/search-bar';
 import { Tooltip } from '#components/tooltip';
+import { WishlistButton } from '#components/wishlist-button';
 
 export { EMOJI_PICKER_SECTIONS } from './emoji-picker-sections';
 
@@ -21,7 +22,11 @@ export interface EmojiPickerEmoji {
   readonly skinTones?: boolean;
   /** Puts a star before the name in the bar at the bottom. It does not add the emoji to a favorites section. */
   readonly favorite?: boolean;
-  /** Covers the emoji with a lock, because it needs Nitro. Clicking it still calls `onSelect`. */
+  /** The server it came from in Favorites or Frequently Used. */
+  readonly source?: ExpressionPickerServer;
+  /** How often and how recently you use it. A score above 100 raises its search rank. */
+  readonly usageScore?: number;
+  /** Marks one emoji that needs Nitro in a regular section. */
   readonly locked?: boolean;
   /** A label in the bar at the bottom: Popular or Newly Added. */
   readonly tag?: 'popular' | 'new';
@@ -34,7 +39,9 @@ export interface EmojiPickerSection {
   readonly icon?: IconName;
   /** The server the emoji belong to. Its picture takes the place of an icon. */
   readonly server?: ExpressionPickerServer;
-  /** Colors the section and puts a lock on it, because it needs Nitro. Set `locked` on its emoji too. A server then shows three rows, until you open the rest. */
+  /** A separate row of top emoji before Favorites, with a trophy. Up to three new emoji go together at the end. */
+  readonly top?: boolean;
+  /** Colors the section and puts a lock on its rail icon. A locked server shows three rows until you open the rest. */
   readonly locked?: boolean;
   /** The emoji of the section, in order. */
   readonly emoji: readonly EmojiPickerEmoji[];
@@ -43,7 +50,7 @@ export interface EmojiPickerSection {
 export interface EmojiPickerProps {
   /** The groups of emoji, in order. End with `EMOJI_PICKER_SECTIONS` for the emoji Discord has itself. */
   sections: readonly EmojiPickerSection[];
-  /** `chat` fills an ExpressionPicker and has an Add Emoji button. `reaction` stands alone, 498 by 440 pixels, without that button. */
+  /** `chat` fills an ExpressionPicker. `reaction` stands alone, 498 by 440 pixels. */
   type?: 'chat' | 'reaction';
   /** The text in the search bar at first. */
   defaultQuery?: string;
@@ -59,11 +66,17 @@ export interface EmojiPickerProps {
   className?: string;
   /** Turns on Super Reactions: a purple edge, and the round button beside the search bar is filled. Only for `reaction`. */
   superReaction?: boolean;
-  /** Called with the emoji you click as it is in `sections`, and with its value in the chosen skin tone. */
-  onSelect?: (emoji: EmojiPickerEmoji, value: string) => void;
+  /** Called with the emoji, its value in the chosen skin tone, and whether to finish picking. Shift keeps the picker open. */
+  onSelect?: (emoji: EmojiPickerEmoji, value: string, isFinalSelection: boolean) => void;
+  /** Called instead of `onSelect` on Alt-click. */
+  onToggleFavorite?: (emoji: EmojiPickerEmoji) => void;
+  /** Called when the heart beside Get Nitro changes. */
+  onWishlistChange?: (selected: boolean) => void;
   /** Called by the round button beside the search bar with the new value for `superReaction`. */
   onSuperReactionChange?: (superReaction: boolean) => void;
-  /** Called by the Add Emoji button. Only `chat` has it. */
+  /** Shows Add Emoji in both kinds of picker. Turn it off in a direct message. */
+  showAddEmoji?: boolean;
+  /** Called by the Add Emoji button. */
   onAddEmoji?: () => void;
   /** Called by the offer of Nitro, which slides in while only locked sections are in view. */
   onNitroClick?: () => void;
@@ -72,32 +85,42 @@ export interface EmojiPickerProps {
 const LONG_RAIL = 7;
 const FIRST_OWN_SECTION = EMOJI_SECTIONS[0]?.name ?? '';
 
-export function EmojiPicker({ sections, type = 'chat', defaultQuery = '', defaultSkinTone, defaultSkinTonesOpen, defaultCollapsed = [], defaultInspected, className, superReaction = false, onSelect, onSuperReactionChange, onAddEmoji, onNitroClick }: EmojiPickerProps) {
+export function EmojiPicker({ sections, type = 'chat', defaultQuery = '', defaultSkinTone, defaultSkinTonesOpen, defaultCollapsed = [], defaultInspected, className, superReaction = false, onSelect, onToggleFavorite, onWishlistChange, onSuperReactionChange, showAddEmoji = true, onAddEmoji, onNitroClick }: EmojiPickerProps) {
   const [query, setQuery] = useState(defaultQuery);
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
   const [selectedSection, setSelectedSection] = useState(sections[0]?.name);
   const [skinTone, setSkinTone] = useState<EmojiPickerSkinTone>(defaultSkinTone ?? 'none');
   const [pointed, setPointed] = useState(() => findEmoji(sections, defaultInspected));
   const [expanded, setExpanded] = useState<readonly string[]>([]);
+  const listId = useId();
   const listRef = useRef<HTMLDivElement>(null);
   const columns = useColumns(listRef);
   const search = toSearchKey(query);
   const keywords = useKeywords(search !== '');
-  const everything = sections.flatMap((section) => section.emoji.map((emoji) => ({ emoji, section, byName: allNames(emoji).some((name) => toSearchKey(name).includes(search)) })));
-  // An emoji whose name fits comes before one that only has a fitting keyword.
-  const found = [...everything.filter(({ byName }) => byName), ...everything.filter(({ emoji, section, byName }) => !byName && !section.server && keywords?.get(emoji.name)?.includes(search))];
-  const results = [...found.filter(({ emoji }) => !emoji.locked), ...found.filter(({ emoji }) => emoji.locked)];
-  const inspected = results.find(({ emoji, section }) => emoji === pointed?.emoji && section === pointed.section) ?? results[0];
-  const unlockedCount = found.filter(({ emoji }) => !emoji.locked).length;
+  const searchRef = useRef<HTMLInputElement>(null);
+  const [more, setMore] = useState<EmojiPickerSection>();
+  const [pulse, setPulse] = useState<EmojiPickerEmoji>();
+  const results = useMemo(() => searchEmoji(sections, search, keywords), [sections, search, keywords]);
+  const visible = search ? results.filter(({ section, emoji }) => !collapsed.includes(LOCKED_RESULTS) || !(section.locked || emoji.locked)) : results.filter(({ section }) => !collapsed.includes(section.name));
+  const inspected = visible.find(({ emoji, section }) => emoji === pointed?.emoji && section === pointed.section) ?? visible[0];
+  const activeId = more ? pickerCellId(listId, more.name) : inspected && pickerCellId(listId, inspected.section.name, inspected.emoji.name);
+  const source = inspected && (inspected.emoji.source ?? inspected.section.server ?? sections.find((section) => section.server && section.emoji.some((emoji) => emoji.value === inspected.emoji.value))?.server);
+  const unlockedCount = results.filter(({ emoji, section }) => !emoji.locked && !section.locked).length;
+  const moreLabel = more && (expanded.includes(more.name) ? 'View less emoji' : 'View all server emoji');
+  const superLabel = superReaction ? 'Super Reactions enabled' : 'Enable Super Reactions';
   const hasServers = sections.some(({ server }) => server);
   const firstOwnSection = sections.findIndex(({ name }) => name === FIRST_OWN_SECTION);
 
   function find(text: string) {
     setQuery(text);
     setPointed(undefined);
+    setMore(undefined);
+    if (listRef.current) listRef.current.scrollTop = 0;
+    setSelectedSection(sections[0]?.name);
   }
 
   function toggle(name: string) {
+    setMore(undefined);
     setCollapsed(collapsed.includes(name) ? collapsed.filter((candidate) => candidate !== name) : [...collapsed, name]);
   }
 
@@ -112,12 +135,54 @@ export function EmojiPicker({ sections, type = 'chat', defaultQuery = '', defaul
     if (list && section) list.scrollTop += section.getBoundingClientRect().top - list.getBoundingClientRect().top;
   }
 
+  const inspect = useCallback((item: { emoji: EmojiPickerEmoji; section: EmojiPickerSection }) => {
+    setPointed(item);
+    setMore(undefined);
+  }, []);
+
+  const activate = useCallback((emoji: EmojiPickerEmoji, event: { altKey: boolean; shiftKey: boolean }) => {
+    if (event.altKey) {
+      if (!emoji.favorite) setPulse(emoji);
+      onToggleFavorite?.(emoji);
+    } else onSelect?.(emoji, toSkinTone(emoji, skinTone), !event.shiftKey);
+  }, [skinTone, onSelect, onToggleFavorite]);
+
+  function navigate(event: KeyboardEvent<HTMLElement>) {
+    const target = pickerGridTarget(event, listRef.current);
+    if (!target) return;
+    const section = sections.find((item) => item.name === target.dataset.section);
+    if (!section) return;
+    const emoji = section.emoji.find((item) => item.name === target.dataset.discordCell);
+    if (event.key === 'Enter') {
+      if (emoji) activate(emoji, event);
+      else target.click();
+    } else if (emoji) inspect({ emoji, section });
+    else setMore(section);
+  }
+
   function cell(emoji: EmojiPickerEmoji, section: EmojiPickerSection) {
-    return <EmojiPickerCell key={`${section.name} ${emoji.name}`} emoji={emoji} section={section} skinTone={skinTone} selected={inspected?.emoji === emoji && inspected.section === section} onInspect={setPointed} onSelect={onSelect} />;
+    return <EmojiPickerCell id={pickerCellId(listId, section.name, emoji.name)} key={`${section.name} ${emoji.name}`} emoji={emoji} section={section} skinTone={skinTone} selected={!more && inspected?.emoji === emoji && inspected.section === section} pulse={pulse === emoji} onPulse={setPulse} hideLock={Boolean(search || section.locked)} onInspect={inspect} onSelect={activate} />;
   }
 
   /** A locked server ends with a button in its last cell, in the third row or after all of its emoji. */
   function cells(section: EmojiPickerSection): ReactNode {
+    if (type === 'chat' && section.top && section.server) {
+      const recent = section.emoji.filter((emoji) => emoji.tag === 'new').slice(0, Math.min(3, columns));
+      const top = section.emoji.filter((emoji) => !recent.includes(emoji)).slice(0, columns - recent.length);
+      return (
+        <>
+          {top.map((emoji) => cell(emoji, section))}
+          {recent.length > 0 && (
+            <div className="group/new relative mb-5 flex">
+              <div className={cn('flex rounded-t-[4px] ring-1 ring-[#2d7d46] group-hover/new:ring-[#2d7d46]/50', recent.length > 1 && (top.length ? 'rounded-bl-[4px]' : 'rounded-br-[4px]'))}>
+                {recent.map((emoji) => cell(emoji, section))}
+              </div>
+              <ExpressionPickerNewBadge alignRight={top.length > 0} />
+            </div>
+          )}
+        </>
+      );
+    }
     const limit = 3 * columns;
     if (!section.locked || !section.server || section.emoji.length <= limit) return section.emoji.map((emoji) => cell(emoji, section));
     const isExpanded = expanded.includes(section.name);
@@ -126,14 +191,22 @@ export function EmojiPicker({ sections, type = 'chat', defaultQuery = '', defaul
         {(isExpanded ? section.emoji : section.emoji.slice(0, limit - 1)).map((emoji) => cell(emoji, section))}
         <button
           type="button"
+          id={pickerCellId(listId, section.name)}
+          role="gridcell"
+          tabIndex={more === section ? 0 : -1}
+          data-discord-cell=""
+          data-section={section.name}
+          data-discord-inspected={more === section || undefined}
+          onMouseMove={() => setMore(section)}
+          onFocus={() => setMore(section)}
           aria-label={isExpanded ? 'View less emoji' : 'View all server emoji'}
           className="group/more size-12 cursor-pointer rounded-full p-1 text-white outline-none focus-visible:ring-2 focus-visible:ring-dc-interactive-text-hover focus-visible:ring-inset dc-light:text-[#060607]"
-          onClick={() => setExpanded(isExpanded ? expanded.filter((name) => name !== section.name) : [...expanded, section.name])}
+          onClick={() => {
+            setExpanded(isExpanded ? expanded.filter((name) => name !== section.name) : [...expanded, section.name]);
+            if (isExpanded) open(section.name);
+          }}
         >
-          <svg viewBox="0 0 32 32" className="size-10" aria-hidden>
-            <rect x="0.5" y="0.5" width="31" height="31" rx="15.5" fill="currentColor" stroke="currentColor" strokeOpacity="0.15" className="fill-transparent group-hover/more:fill-current/10 group-focus-visible/more:fill-current/10" />
-            <path fill="currentColor" transform={isExpanded ? 'rotate(180 16 16)' : undefined} d="M10.1953 13.5286C10.4556 13.2682 10.8777 13.2682 11.1381 13.5286L16 18.3905L20.8619 13.5286C21.1223 13.2682 21.5444 13.2682 21.8047 13.5286C22.0651 13.7889 22.0651 14.211 21.8047 14.4714L16.4714 19.8047C16.2111 20.0651 15.7889 20.0651 15.5286 19.8047L10.1953 14.4714C9.93491 14.211 9.93491 13.7889 10.1953 13.5286Z" />
-          </svg>
+          <MoreIcon isExpanded={isExpanded} />
         </button>
       </>
     );
@@ -149,12 +222,12 @@ export function EmojiPicker({ sections, type = 'chat', defaultQuery = '', defaul
       )}
     >
       <div className={cn('relative z-2 col-span-2 flex items-center gap-3 border-b border-dc-border-subtle px-4 pb-3', type === 'reaction' && 'pt-4')}>
-        <SearchBar aria-label="Search emoji" placeholder={type === 'chat' ? 'Find the perfect emoji' : `Find the perfect ${superReaction ? 'Super Reaction' : 'reaction'}`} value={query} onChange={(event) => find(event.currentTarget.value)} />
+        <SearchBar ref={searchRef} aria-label="Search emoji" role="combobox" aria-haspopup="grid" aria-autocomplete="list" aria-controls={listId} aria-expanded aria-activedescendant={activeId} onKeyDown={navigate} placeholder={moreLabel ?? (pointed ? emojiLabel(pointed.emoji) : type === 'chat' ? 'Find the perfect emoji' : `Find the perfect ${superReaction ? 'Super Reaction' : 'reaction'}`)} value={query} onChange={(event) => find(event.currentTarget.value)} />
         {type === 'reaction' && (
-          <Tooltip label={<span className="flex items-center gap-2"><Icon name="nitro-wheel" size={20} />{superReaction ? 'Super Reactions enabled' : 'Enable Super Reactions'}</span>}>
+          <Tooltip label={<span className="flex items-center gap-2"><Icon name="nitro-wheel" size={20} />{superLabel}</span>}>
             <button
               type="button"
-              aria-label="Super Reactions"
+              aria-label={superLabel}
               aria-pressed={superReaction}
               className="shrink-0 cursor-pointer rounded-[16px] bg-dc-background-base-lowest p-1.5 text-dc-text outline-none transition-[background-color] duration-250 ease-out focus-visible:shadow-[0_0_8px_var(--dc-brand-500)] aria-pressed:bg-dc-brand-500 aria-pressed:text-white"
               onClick={() => onSuperReactionChange?.(!superReaction)}
@@ -163,31 +236,28 @@ export function EmojiPicker({ sections, type = 'chat', defaultQuery = '', defaul
             </button>
           </Tooltip>
         )}
-        <EmojiPickerSkinTones defaultValue={defaultSkinTone} defaultOpen={defaultSkinTonesOpen} onSelect={setSkinTone} />
-        {type === 'chat' && <Button variant="secondary" size="sm" className="h-10" onClick={onAddEmoji}>Add Emoji</Button>}
+        <EmojiPickerSkinTones defaultValue={defaultSkinTone} defaultOpen={defaultSkinTonesOpen} onSelect={(tone) => { setSkinTone(tone); searchRef.current?.focus(); }} />
+        {showAddEmoji && <Button variant="secondary" size="sm" className="h-10" onClick={onAddEmoji}>Add Emoji</Button>}
       </div>
-      <ExpressionPickerRail className="row-span-2">
-        {sections.map(({ name, icon, server, locked }, index) => (
+      <ExpressionPickerRail className="row-span-2" shortcut={firstOwnSection >= LONG_RAIL ? { index: firstOwnSection, label: 'Scroll to Unicode emoji', icon: 'reaction', onClick: () => open(FIRST_OWN_SECTION) } : undefined}>
+        {sections.map(({ name, icon, server, locked, top }, index) => (
           <div key={name}>
-            {hasServers && !server && sections[index - 1]?.server && <ExpressionPickerRailSeparator />}
-            <ExpressionPickerRailItem label={name} icon={icon} server={server} locked={locked} selected={!search && name === selectedSection} className={cn(!server && index > 0 && 'mb-0.5')} onClick={() => open(name)} />
+            {hasServers && !server && sections[index - 1]?.server && !sections[index - 1]?.top && <ExpressionPickerRailSeparator />}
+            <ExpressionPickerRailItem label={name} icon={top ? 'trophy' : icon} server={top ? undefined : server} locked={locked} selected={!search && name === selectedSection} className={cn((top || !server) && icon !== 'clock' && 'mb-0.5')} onClick={() => open(name)} />
           </div>
         ))}
-        {firstOwnSection >= LONG_RAIL && (
-          <button type="button" aria-label="Scroll to Unicode emoji" className="dc-focus-ring sticky bottom-0 -mx-2 flex h-12 w-12 cursor-pointer items-center justify-center border-t border-dc-border-normal bg-dc-background-base-lower text-dc-interactive-text hover:text-dc-interactive-text-hover" onClick={() => open(FIRST_OWN_SECTION)}>
-            <Icon name="reaction" size={24} />
-          </button>
-        )}
       </ExpressionPickerRail>
       <div className="relative min-h-0 overflow-hidden">
-        <div ref={listRef} className="dc-scrollbar-thin h-full overflow-y-auto pb-2">
-          {search && unlockedCount > 0 && <div className="flex flex-wrap pt-2 pl-2">{results.slice(0, unlockedCount).map(({ emoji, section }) => cell(emoji, section))}</div>}
+        <div id={listId} role="grid" ref={listRef} onKeyDown={navigate} onScroll={({ currentTarget }) => {
+          if (!search) setSelectedSection(pickerSectionInView(currentTarget, 0) ?? sections[0]?.name);
+        }} className="dc-scrollbar-thin h-full overflow-y-auto pb-2">
+          {search && unlockedCount > 0 && <div role="row" className="flex flex-wrap pt-2 pl-2">{results.slice(0, unlockedCount).map(({ emoji, section }) => cell(emoji, section))}</div>}
           {search && results.length > unlockedCount && (
             <>
               {unlockedCount > 0 && <ExpressionPickerLockedDivider />}
               <section aria-label="Available with Nitro" className={EXPRESSION_PICKER_LOCKED_CLASS}>
                 <ExpressionPickerHeading className="bg-transparent" icon="nitro-wheel" collapsed={collapsed.includes(LOCKED_RESULTS)} onClick={() => toggle(LOCKED_RESULTS)}>Available with Nitro</ExpressionPickerHeading>
-                {!collapsed.includes(LOCKED_RESULTS) && <div className="flex flex-wrap pl-2">{results.slice(unlockedCount).map(({ emoji, section }) => cell(emoji, section))}</div>}
+                {!collapsed.includes(LOCKED_RESULTS) && <div role="row" className="flex flex-wrap pl-2">{results.slice(unlockedCount).map(({ emoji, section }) => cell(emoji, section))}</div>}
               </section>
             </>
           )}
@@ -199,23 +269,27 @@ export function EmojiPicker({ sections, type = 'chat', defaultQuery = '', defaul
             const isLastLocked = section.locked && !isNextLocked;
             return (
               <section key={section.name} aria-label={section.name} className={cn(!isCollapsed && !isBeforeLocked && !isLastLocked && 'pb-3 last:pb-0', section.locked && EXPRESSION_PICKER_LOCKED_CLASS)}>
-                <ExpressionPickerHeading className={cn(section.locked && (section.name === selectedSection ? 'bg-dc-background-base-lower' : 'bg-transparent'))} icon={section.icon} server={section.server} collapsed={isCollapsed} onClick={() => toggle(section.name)}>
-                  {section.name}
+                <ExpressionPickerHeading className={cn(section.locked && (section.name === selectedSection ? 'bg-dc-background-base-lower' : 'bg-transparent'))} icon={section.top ? 'trophy' : section.icon} server={section.top ? undefined : section.server} collapsed={isCollapsed} onClick={() => toggle(section.name)}>
+                  {section.top && section.server ? `Top Emoji in ${section.server.name}` : section.name}
                 </ExpressionPickerHeading>
-                {!isCollapsed && <div className="flex flex-wrap pl-2">{cells(section)}</div>}
+                {!isCollapsed && <div role="row" className="flex flex-wrap pl-2">{cells(section)}</div>}
                 {isBeforeLocked && <ExpressionPickerLockedDivider />}
                 {isLastLocked && <hr className="my-4 border-dc-border-normal" />}
               </section>
             );
           })}
         </div>
-        <ExpressionPickerNitroBar listRef={listRef} locked={search ? [] : sections.map(({ locked }) => locked)} onClick={onNitroClick}>Unlock every emoji with <button type="button" className="dc-focus-ring cursor-pointer rounded-[4px] text-dc-text-link hover:underline" onClick={onNitroClick}>Nitro</button></ExpressionPickerNitroBar>
+        <ExpressionPickerNitroBar listRef={listRef} locked={search ? [] : sections.map(({ locked }) => locked)} onClick={onNitroClick} leadingAction={<WishlistButton aria-label="Add Nitro to Wishlist" size="sm" className="bg-dc-control-secondary-background-hover backdrop-blur-none" onChange={onWishlistChange} />}>Unlock every emoji with <button type="button" className="dc-focus-ring cursor-pointer rounded-[4px] text-dc-text-link hover:underline" onClick={onNitroClick}>Nitro</button></ExpressionPickerNitroBar>
       </div>
-      {inspected && (
+      {moreLabel ? (
+        <ExpressionPickerInspector title={moreLabel}>
+          <MoreIcon isExpanded={expanded.includes(more.name)} small />
+        </ExpressionPickerInspector>
+      ) : inspected && (
         <ExpressionPickerInspector
-          title={allNames(inspected.emoji).map((name) => `:${name}:`).join(' ')}
-          source={inspected.section.server?.name}
-          server={inspected.section.server}
+          title={emojiLabel(inspected.emoji)}
+          source={source?.name}
+          server={source}
           favorite={inspected.emoji.favorite}
           tag={inspected.emoji.tag}
         >
@@ -223,6 +297,15 @@ export function EmojiPicker({ sections, type = 'chat', defaultQuery = '', defaul
         </ExpressionPickerInspector>
       )}
     </div>
+  );
+}
+
+function MoreIcon({ isExpanded, small }: { isExpanded: boolean; small?: boolean }) {
+  return (
+    <svg viewBox="0 0 32 32" className={small ? 'size-7' : 'size-10'} aria-hidden>
+      <rect x="0.5" y="0.5" width="31" height="31" rx="15.5" fill="currentColor" stroke="currentColor" strokeOpacity="0.15" className="fill-transparent group-hover/more:fill-current/10 group-focus-visible/more:fill-current/10" />
+      <path fill="currentColor" transform={isExpanded ? 'rotate(180 16 16)' : undefined} d="M10.1953 13.5286C10.4556 13.2682 10.8777 13.2682 11.1381 13.5286L16 18.3905L20.8619 13.5286C21.1223 13.2682 21.5444 13.2682 21.8047 13.5286C22.0651 13.7889 22.0651 14.211 21.8047 14.4714L16.4714 19.8047C16.2111 20.0651 15.7889 20.0651 15.5286 19.8047L10.1953 14.4714C9.93491 14.211 9.93491 13.7889 10.1953 13.5286Z" />
+    </svg>
   );
 }
 
@@ -259,7 +342,35 @@ function findEmoji(sections: readonly EmojiPickerSection[], name?: string) {
 }
 
 function toSearchKey(text: string): string {
-  return text.toLowerCase().replaceAll(/[ _]/g, '');
+  return text.toLowerCase().replace(/^:/, '').replace(/:$/, '').replaceAll(/[ _]/g, '');
+}
+
+function emojiLabel(emoji: EmojiPickerEmoji) {
+  return allNames(emoji).map((name) => `:${name}:`).join(' ');
+}
+
+function searchEmoji(sections: readonly EmojiPickerSection[], search: string, keywords?: ReadonlyMap<string, string>) {
+  const seen = new Set<string>();
+  const matches = [];
+  for (const section of sections) {
+    for (const emoji of section.emoji) {
+      if (!search) {
+        matches.push({ emoji, section, score: 0 });
+        continue;
+      }
+      const key = emoji.value.replaceAll('\ufe0f', '');
+      if (seen.has(key)) continue;
+      const byName = allNames(emoji).some((name) => toSearchKey(name).includes(search));
+      if (!byName && (section.server || !keywords?.get(emoji.name)?.includes(search))) continue;
+      seen.add(key);
+      const name = emoji.name.toLowerCase();
+      const whole = name.split('_').some((part) => part === search || part === search + 's');
+      const score = 1 + 4 * Number(name === search) + 2 * Number(whole) + Number(name.startsWith(search));
+      matches.push({ emoji, section, score: score * Math.max(1, (emoji.usageScore ?? 0) / 100) });
+    }
+  }
+  if (!search) return matches;
+  return matches.sort((a, b) => Number(Boolean(a.section.locked || a.emoji.locked)) - Number(Boolean(b.section.locked || b.emoji.locked)) || b.score - a.score || a.emoji.name.localeCompare(b.emoji.name));
 }
 
 function allNames({ name, otherNames = [] }: EmojiPickerEmoji): readonly string[] {
@@ -275,28 +386,39 @@ function toSkinTone({ value, skinTones }: EmojiPickerEmoji, tone: EmojiPickerSki
 }
 
 interface EmojiPickerCellProps {
+  id: string;
   emoji: EmojiPickerEmoji;
   section: EmojiPickerSection;
   skinTone: EmojiPickerSkinTone;
   selected: boolean;
   onInspect: (inspected: { emoji: EmojiPickerEmoji; section: EmojiPickerSection }) => void;
-  onSelect?: (emoji: EmojiPickerEmoji, value: string) => void;
+  onSelect: (emoji: EmojiPickerEmoji, event: { altKey: boolean; shiftKey: boolean }) => void;
+  pulse: boolean;
+  onPulse: (emoji: EmojiPickerEmoji | undefined) => void;
+  hideLock: boolean;
 }
 
 /** Discord has almost 2,000 emoji, so pointing at one must not draw the others again. */
-const EmojiPickerCell = memo(function EmojiPickerCell({ emoji, section, skinTone, selected, onInspect, onSelect }: EmojiPickerCellProps) {
+const EmojiPickerCell = memo(function EmojiPickerCell({ id, emoji, section, skinTone, selected, pulse, onPulse, hideLock, onInspect, onSelect }: EmojiPickerCellProps) {
   const inspect = () => onInspect({ emoji, section });
   return (
     <button
       type="button"
+      id={id}
+      role="gridcell"
+      tabIndex={selected ? 0 : -1}
+      data-discord-cell={emoji.name}
+      data-section={section.name}
+      data-discord-inspected={selected || undefined}
       aria-label={`:${emoji.name}:`}
-      className={cn('relative size-12 cursor-pointer rounded-[4px] p-1 outline-none focus-visible:ring-2 focus-visible:ring-dc-interactive-text-hover focus-visible:ring-inset', selected && 'bg-dc-interactive-background-selected dc-light:bg-dc-background-base-low dc-light:inset-ring dc-light:inset-ring-dc-border-subtle')}
+      onAnimationEnd={() => pulse && onPulse(undefined)}
+      className={cn('relative size-12 cursor-pointer rounded-[4px] p-1 outline-none focus-visible:ring-2 focus-visible:ring-dc-interactive-text-hover focus-visible:ring-inset', pulse && PICKER_PULSE, selected && 'bg-dc-interactive-background-selected dc-light:bg-dc-background-base-low dc-light:inset-ring dc-light:inset-ring-dc-border-subtle')}
       onMouseMove={inspect}
       onFocus={inspect}
-      onClick={() => onSelect?.(emoji, toSkinTone(emoji, skinTone))}
+      onClick={(event) => { event.stopPropagation(); onSelect(emoji, event); }}
     >
-      <Emoji lazy value={toSkinTone(emoji, skinTone)} className="block size-10" />
-      {emoji.locked && <span className="absolute inset-1 flex items-center justify-center rounded-[2px] bg-black/60 text-dc-icon-strong dc-light:bg-dc-primary-200/60"><Icon name="lock" size={16} /></span>}
+      <EmojiImage lazy value={toSkinTone(emoji, skinTone)} className="block size-10" />
+      {!hideLock && emoji.locked && <span className="absolute inset-1 flex items-center justify-center rounded-[2px] bg-black/60 text-dc-icon-strong dc-light:bg-dc-primary-200/60"><Icon name="lock" size={16} /></span>}
     </button>
   );
 });
@@ -326,22 +448,46 @@ const HAND = '👏';
 export function EmojiPickerSkinTones({ defaultValue = 'none', defaultOpen = false, onSelect }: EmojiPickerSkinTonesProps) {
   const [value, setValue] = useState<EmojiPickerSkinTone>(defaultValue);
   const [isOpen, setIsOpen] = useState(defaultOpen);
+  const container = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const element = container.current;
+    if (!isOpen || !element) return;
+    const outside = (event: MouseEvent) => {
+      if (event.target instanceof Node && !element.contains(event.target)) setIsOpen(false);
+    };
+    element.ownerDocument.addEventListener('mousedown', outside);
+    return () => element.ownerDocument.removeEventListener('mousedown', outside);
+  }, [isOpen]);
+
   const selected = SKIN_TONES.find(({ name }) => name === value) ?? SKIN_TONES[0];
   return (
-    <div className="relative shrink-0" onKeyDown={(event) => event.key === 'Escape' && setIsOpen(false)}>
-      <button type="button" aria-label={`Select emoji skin tone, ${selected.label}`} aria-haspopup="listbox" aria-expanded={isOpen} className="dc-focus-ring block cursor-pointer rounded-[4px] p-[7px]" onClick={() => setIsOpen(true)}>
+    <div ref={container} className="relative shrink-0" onKeyDown={(event) => {
+      if (!isOpen) return;
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        setIsOpen(false);
+        trigger.current?.focus();
+      } else if (event.key === 'Tab') setIsOpen(false);
+      else moveFocus(event, '[role="option"]');
+    }}>
+      <button ref={trigger} tabIndex={isOpen ? -1 : 0} type="button" aria-label={`Select emoji skin tone, ${selected.label}`} aria-haspopup="listbox" aria-expanded={isOpen} className="dc-focus-ring block cursor-pointer rounded-[4px] p-[7px]" onClick={() => {
+        flushSync(() => setIsOpen(true));
+        container.current?.querySelector<HTMLElement>('[role="option"]')?.focus({ preventScroll: true });
+      }}>
         <Emoji value={HAND + selected.modifier} className="block size-6" />
       </button>
       {isOpen && (
-        <div role="listbox" aria-label="Skin tones" className="absolute -top-px -right-px flex flex-col overflow-hidden rounded-[4px] border border-dc-border-subtle bg-dc-background-surface-higher">
-          {[selected, ...SKIN_TONES.filter((tone) => tone !== selected)].map((tone) => (
+        <div role="listbox" aria-label="Skin tones" className="absolute -top-px -right-px flex flex-col overflow-hidden rounded-[4px] border border-dc-border-subtle bg-dc-background-surface-higher motion-safe:animate-[dc-picker-tones_125ms_linear]">
+          {[selected, ...SKIN_TONES.filter((tone) => tone !== selected)].map((tone, index) => (
             <button
               key={tone.name}
               type="button"
               role="option"
               aria-label={tone.label}
               aria-selected={tone === selected}
-              className="dc-focus-ring cursor-pointer p-[7px] transition-colors duration-100 hover:bg-dc-interactive-background-hover"
+              className={cn('dc-focus-ring shrink-0 cursor-pointer p-[7px] transition-colors duration-100 hover:bg-dc-interactive-background-hover', index > 0 && 'motion-safe:animate-[dc-picker-tone_125ms_ease-out_backwards]')}
+              style={{ animationDelay: `${index * 20}ms` }}
               onClick={() => {
                 setValue(tone.name);
                 onSelect?.(tone.name);

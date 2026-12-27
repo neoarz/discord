@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { cn } from '#utils';
-import { AttachmentImageError } from '#components/attachment';
+import { AttachmentAltButton, AttachmentImageError } from '#components/attachment';
 import { Icon } from '#components/icon';
 import { Markdown } from '#components/markdown';
 import { MediaGallery } from '#components/media-gallery';
@@ -46,10 +46,14 @@ export interface EmbedProps {
   title?: string;
   /** Makes the title a link. */
   url?: string;
-  /** The main text, in Discord Markdown. */
+  /** Leaves the title and description as plain text. Defaults to true for a provider, video or player. */
+  plain?: boolean;
+  /** The main text, in Discord Markdown unless `plain` is set. */
   description?: string;
   /** Names with a value, below the description. */
   fields?: readonly EmbedField[];
+  /** Shows ALT buttons on pictures that have a description. */
+  showAlt?: boolean;
   /** The URL of a small picture in the top right corner, at most 80 pixels wide and tall. */
   thumbnail?: string | EmbedImage;
   /** The URL of a large picture below the text, at most 400 by 300 pixels. */
@@ -99,14 +103,15 @@ function fieldColumns(fields: readonly EmbedField[]): string[] {
   });
 }
 
-export function Embed({ color, provider, author, title, url, description, fields = [], thumbnail, image: givenImage, images = [], player, video, footer, timestamp, onImageClick, onRemove, className }: EmbedProps) {
+export function Embed({ color, provider, author, title, url, description, fields = [], showAlt, thumbnail, image: givenImage, images = [], player, video, plain = Boolean(provider || video || player), footer, timestamp, onImageClick, onRemove, className }: EmbedProps) {
   const { src: image, description: imageDescription = '' } = toImage(givenImage);
   const { src: thumbnailSrc, description: thumbnailDescription = '' } = toImage(thumbnail);
+  const ImageTarget = onImageClick ? 'button' : 'div';
   const isGallery = images.length > 0 && !player && !video;
   const columns = fieldColumns(fields);
   const [media, setMedia] = useState<{ src: string; width: number; failed: boolean }>();
   const current = media?.src === image ? media : undefined;
-  const maxWidth = !isGallery && !player && current && current.width >= 300 ? current.width + 32 : undefined;
+  const maxWidth = !isGallery && current && (video || player || current.width >= 300) ? current.width + 32 : undefined;
   const card = (
     <article
       className={cn(
@@ -130,8 +135,8 @@ export function Embed({ color, provider, author, title, url, description, fields
           <span className="min-w-0 flex-1 leading-[22px]">{author.url ? <a className="dc-focus-ring rounded-[4px] hover:underline" href={author.url}>{author.name}</a> : author.name}</span>
         </div>
       )}
-      {title && <EmbedTitle url={url}>{title}</EmbedTitle>}
-      {description && <Markdown type="embed" className="font-(--dc-weight-body) whitespace-pre-line">{description}</Markdown>}
+      {title && <EmbedTitle url={url} plain={plain}>{title}</EmbedTitle>}
+      {description && (plain ? <div className="font-(--dc-weight-body) whitespace-pre-line">{description}</div> : <Markdown type="embed" className="font-(--dc-weight-body) whitespace-pre-line">{description}</Markdown>)}
       {fields.length > 0 && (
         <div className="grid gap-2">
           {fields.map((field, index) => (
@@ -144,28 +149,27 @@ export function Embed({ color, provider, author, title, url, description, fields
       )}
       {player && <div className={cn('mt-4!', thumbnail && 'col-span-2')}>{player}</div>}
       {isGallery && (
-        <div
-          className={cn('mt-4!', thumbnail && 'col-span-2', onImageClick && '[&_img]:cursor-zoom-in')}
-          onClick={({ target }) => {
-            const src = target instanceof HTMLImageElement && target.getAttribute('src');
+        <div className={cn('mt-4!', thumbnail && 'col-span-2')}>
+          <MediaGallery images={images} showAlt={showAlt} onOpen={(index) => {
+            const { src } = toImage(images[index]);
             if (src) onImageClick?.(src);
-          }}
-        >
-          <MediaGallery images={images} />
+          }} />
         </div>
       )}
       {image && !player && !isGallery && (
         <div className={cn('relative mt-4! overflow-hidden rounded-[4px]', thumbnail && 'col-span-2')}>
           {current?.failed ? <AttachmentImageError className="w-full! max-w-[400px] rounded-[4px]" /> : (
-            <img
-              className={cn('max-h-[300px] max-w-[min(100%,400px)]', onImageClick && 'cursor-zoom-in')}
-              src={image}
-              alt={imageDescription}
-              onClick={() => onImageClick?.(image)}
-              onLoad={({ currentTarget: img }) => setMedia({ src: image, width: Math.round(Math.min(400, img.naturalWidth, 300 * img.naturalWidth / img.naturalHeight)), failed: false })}
-              onError={() => setMedia({ src: image, width: 400, failed: true })}
-            />
+            <ImageTarget type={onImageClick ? 'button' : undefined} className="dc-focus-ring block max-w-full -outline-offset-4" onClick={onImageClick && (() => onImageClick(image))}>
+              <img
+                className={cn('max-h-[300px] max-w-[min(100%,400px)]', onImageClick && 'cursor-zoom-in')}
+                src={image}
+                alt={imageDescription || title || 'Image'}
+                onLoad={({ currentTarget: img }) => setMedia({ src: image, width: Math.round(Math.min(400, img.naturalWidth, 300 * img.naturalWidth / img.naturalHeight)), failed: false })}
+                onError={() => setMedia({ src: image, width: 400, failed: true })}
+              />
+            </ImageTarget>
           )}
+          {showAlt && imageDescription && !current?.failed && <AttachmentAltButton>{imageDescription}</AttachmentAltButton>}
           {video && !current?.failed && (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
               <div className="flex h-12 rounded-[24px] bg-black/60 p-3 text-white *:pointer-events-auto *:cursor-pointer *:opacity-60 *:transition-opacity *:duration-250 *:hover:opacity-100 *:active:translate-y-px">
@@ -187,8 +191,11 @@ export function Embed({ color, provider, author, title, url, description, fields
         </div>
       )}
       {thumbnail && (
-        <div className="col-start-2! row-start-1 row-end-[8] ml-4 justify-self-end">
-          <img className={cn('max-h-20 w-max max-w-20 rounded-[4px]', onImageClick && 'cursor-zoom-in')} src={thumbnailSrc} alt={thumbnailDescription} onClick={() => thumbnailSrc && onImageClick?.(thumbnailSrc)} />
+        <div className="relative col-start-2! row-start-1 row-end-[8] ml-4 self-start justify-self-end">
+          <ImageTarget type={onImageClick ? 'button' : undefined} className="dc-focus-ring block rounded-[4px]" onClick={onImageClick && (() => thumbnailSrc && onImageClick(thumbnailSrc))}>
+            <img className={cn('max-h-20 w-max max-w-20 rounded-[4px]', onImageClick && 'cursor-zoom-in')} src={thumbnailSrc} alt={thumbnailDescription || 'Image'} />
+          </ImageTarget>
+          {showAlt && thumbnailDescription && <AttachmentAltButton>{thumbnailDescription}</AttachmentAltButton>}
         </div>
       )}
     </article>
@@ -221,8 +228,9 @@ function OpenIcon() {
   );
 }
 
-function EmbedTitle({ url, children }: { url: string | undefined; children: string }): ReactNode {
-  const title = <Markdown type={url ? 'embed-title-link' : 'embed-title'} className="text-[16px]/[22px] font-semibold whitespace-normal">{children}</Markdown>;
+function EmbedTitle({ url, plain, children }: { url: string | undefined; plain: boolean; children: string }): ReactNode {
+  const className = 'text-[16px]/[22px] font-semibold whitespace-normal';
+  const title = plain ? <div className={className}>{children}</div> : <Markdown type={url ? 'embed-title-link' : 'embed-title'} className={className}>{children}</Markdown>;
   if (url) return <a className="dc-focus-ring block rounded-[4px] text-dc-text-link hover:underline" href={url}>{title}</a>;
   return <div className="text-dc-text-strong">{title}</div>;
 }

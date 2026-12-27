@@ -17,15 +17,13 @@ export interface ForumPostTagsProps {
   tags: readonly ForumTagData[];
   /** Draws a round pin before the tags. */
   pinned?: boolean;
-  /** Names of the tags the forum is filtered by. They get a darker background. */
-  filteredTags?: readonly string[];
   /** Gives the tags a solid background and a shadow, for a place on top of a picture. */
   raised?: boolean;
   /** Classes for the row around the tags. */
   className?: string;
 }
 
-export function ForumPostTags({ tags, pinned, filteredTags = [], raised, className }: ForumPostTagsProps) {
+export function ForumPostTags({ tags, pinned, raised, className }: ForumPostTagsProps) {
   const hiddenTags = tags.slice(SHOWN_TAGS);
   if (tags.length === 0 && !pinned) return null;
   return (
@@ -36,7 +34,7 @@ export function ForumPostTags({ tags, pinned, filteredTags = [], raised, classNa
         </Tooltip>
       )}
       {tags.slice(0, SHOWN_TAGS).map((tag) => (
-        <ForumTag key={tag.name} {...tag} size="sm" className={cn(raised && 'bg-dc-background-surface-high shadow-dc-low', filteredTags.includes(tag.name) && 'bg-dc-background-base-lowest')} />
+        <ForumTag key={tag.name} {...tag} size="sm" className={cn(raised && 'bg-dc-background-surface-high shadow-dc-low')} />
       ))}
       {hiddenTags.length > 0 && <ForumTagOverflow tags={hiddenTags} />}
     </div>
@@ -57,7 +55,7 @@ export interface ForumPostMessageCountProps {
 export function ForumPostMessageCount({ count, unreadCount, iconSize, muted }: ForumPostMessageCountProps) {
   const unreadLabel = typeof unreadCount === 'number' && unreadCount >= MAX_UNREAD ? `${MAX_UNREAD}+` : unreadCount;
   return (
-    <span className="flex h-[18px] items-center pt-px text-[14px]/[18px]">
+    <span className="flex h-[18px] box-content items-center pt-px text-[14px]/[18px]">
       <Icon name="chat" size={iconSize} className={cn('mt-px mr-1 shrink-0 text-dc-text', muted && 'text-dc-icon-muted')} />
       <span className={cn('font-medium text-dc-text', muted && 'text-dc-interactive-text')}>{count}</span>
       {!!unreadLabel && <span className="ml-1 font-semibold whitespace-nowrap text-dc-text-brand">({unreadLabel} New)</span>}
@@ -69,16 +67,16 @@ export function ForumPostTyping({ users, selected, className }: { users: readonl
   return (
     <span className="flex min-w-0 items-center">
       <AvatarPile users={users.length > MAX_TYPING ? users.slice(0, MAX_TYPING - 1) : users} size={16} max={MAX_TYPING} />
-      <span className={cn('ml-1 box-content flex h-4 w-6 shrink-0 items-center justify-center gap-px rounded-[12px] border-3 border-dc-background-base-low bg-dc-background-base-lowest text-dc-text in-[article:active]:border-dc-interactive-background-active', selected && 'border-dc-interactive-background-selected', className)}>
+      <span className={cn('ml-1 box-content flex h-4 w-6 shrink-0 items-center justify-center gap-px rounded-[12px] border-3 border-dc-background-base-low bg-dc-background-base-lowest text-dc-text', selected ? 'border-dc-interactive-background-selected' : 'in-[article:active]:border-dc-interactive-background-active', className)}>
         {TYPING_DOTS.map((animationDelay) => <span key={animationDelay} className="size-1 animate-dc-typing rounded-full bg-current" style={{ animationDelay }} />)}
       </span>
-      <span className="ml-1 truncate text-[12px]/[16px] font-medium text-dc-text-subtle"><TypingIndicatorText userNames={users.map(({ name }) => name)} /></span>
+      <span className="ml-1 truncate text-[12px]/[16px] font-medium text-dc-text-subtle [&_strong]:font-bold [&_strong]:text-inherit"><TypingIndicatorText userNames={users.map(({ name }) => name)} /></span>
     </span>
   );
 }
 
-export function ForumPostReaction({ reaction }: { reaction: Reaction }) {
-  return <span className="shrink-0"><Reactions reactions={[reaction]} showAddButton={false} /></span>;
+export function ForumPostReaction({ reaction, className }: { reaction: Reaction; className?: string }) {
+  return <span className="shrink-0"><Reactions reactions={[reaction]} showAddButton={false} className={className} /></span>;
 }
 
 export function ForumPostCover({ spoiler, sensitive }: { spoiler?: boolean; sensitive?: boolean | 'age' }) {

@@ -7,8 +7,12 @@ export interface MessageDividerProps extends ComponentProps<'div'> {
 }
 
 export function MessageDivider({ unread, className, children, ...props }: MessageDividerProps) {
+  const date = typeof children === 'string' ? children : undefined;
+  const label = unread ? (date ? `new, ${date}` : 'new') : date;
   return (
     <div
+      role="separator"
+      aria-label={label}
       className={cn(
         'pointer-events-none relative z-1 mt-6 mr-3.5 mb-2 ml-4 flex h-0 items-center justify-center border-t border-dc-border-subtle',
         unread && 'border-dc-background-feedback-notification',

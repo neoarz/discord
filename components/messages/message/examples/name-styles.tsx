@@ -1,8 +1,9 @@
 import type { User } from '#components/avatar';
 import { Message } from '#components/message';
 import catEarsImage from '#assets/decorations/cat-ears.png';
+import catEarsMoving from '#assets/decorations/cat-ears-moving.webp';
 
-const sam: User = { name: 'sam', avatar: '/avatars/1.png', color: ['#ff4cd2', '#5865f2'], decoration: catEarsImage };
+const sam: User = { name: 'sam', avatar: '/avatars/1.png', color: ['#ff4cd2', '#5865f2'], decoration: catEarsImage, movingDecoration: catEarsMoving };
 const alex: User = { name: 'alex', avatar: '/avatars/2.png', nameStyle: { font: 'sakura', effect: 'toon', colors: ['#3498db'] } };
 
 export default function MessageNameStyles() {

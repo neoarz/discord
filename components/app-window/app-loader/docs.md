@@ -1,4 +1,4 @@
-An App Loader fills the window while Discord starts and connects. Under the logo is a tip, or news about an outage. `AppLoaderCrash` is the page you see after Discord has crashed.
+An App Loader fills the window while Discord starts and connects. The logo animates unless you prefer reduced motion. Under it is a tip, or news about an outage. `AppLoaderCrash` is the page you see after Discord has crashed.
 
 Both fill the height of their parent. Set a height with `className` when the parent has none.
 

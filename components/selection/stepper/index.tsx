@@ -44,9 +44,9 @@ export function Stepper({ value, defaultValue, min = 0, max = Infinity, step = 1
 
   return (
     <div role="group" className={cn('flex w-fit items-center gap-1', className)} {...props}>
-      <Button size="sm" icon="minus" aria-label="Decrement" disabled={disabled || isDraft || current <= min} onClick={() => change(current - step)} />
+      <Button size="sm" icon="minus" aria-label="Decrement" disabled={disabled || isDraft || current <= min} onClick={(event) => { event.stopPropagation(); change(current - step); }} />
       <TextInput inputMode="numeric" aria-label={props['aria-label']} className="w-12" disabled={disabled} value={draft ?? current} onChange={({ currentTarget }) => type(currentTarget.value)} />
-      <Button size="sm" icon="plus-small" aria-label="Increment" disabled={disabled || isDraft || current >= max} onClick={() => change(current + step)} />
+      <Button size="sm" icon="plus-small" aria-label="Increment" disabled={disabled || isDraft || current >= max} onClick={(event) => { event.stopPropagation(); change(current + step); }} />
     </div>
   );
 }

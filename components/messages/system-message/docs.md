@@ -6,7 +6,7 @@ You write the sentence yourself as `children`, and `type` only sets the icon. Us
 
 ```tsx
 <SystemMessage type="call" time="11:20 AM">
-  <SystemMessageLink color="#3bc487">sam</SystemMessageLink> started a call. <SystemMessageAction>Join the call</SystemMessageAction>
+  <SystemMessageLink color="#3bc487">sam</SystemMessageLink> started a call.<SystemMessageAction>Join the call</SystemMessageAction>
 </SystemMessage>
 ```
 
@@ -58,13 +58,13 @@ Some lines come with a card. Where it goes depends on the card.
 | [Thread Preview](/components/thread-preview) | `thread` of the System Message |
 | `SystemMessagePollCard` | `card` of the System Message |
 | `SystemMessageWave` | `card` of the System Message about a new member |
-| `SystemMessageWelcomeCard`, `SystemMessageThanksCard` | After the System Message, not inside it |
+| `SystemMessageWelcomeCard`, `SystemMessageThanksCard` | In the `card` prop |
 | `SystemMessageGiftCard`, `SystemMessageTrialCard`, `SystemMessageNitroCard` | Alone, as a line of its own |
 | `SystemMessageVoiceInviteCard` | Inside a [Message](/components/message), because a person sends it |
 
 For a `SystemMessagePollCard`, set `answer`, `emoji` and `percent` for a winner, only `percent` for a tie, and nothing when nobody voted.
 
-For a `SystemMessageVoiceInviteCard`, set `serverName`, `channelName` and the `users` in voice, starting with the one who invites. Up to four pictures fit. With more people there are three and a number. Set `own` when you sent the invite, `authorAbsent` when the sender is not in voice, and `joined` when you are.
+For a `SystemMessageVoiceInviteCard`, set `serverName`, `channelName` and the `users` in voice, starting with the one who invites. Up to four pictures fit. With more people there are three and a number. Hover or focus the number to see everyone in voice. Set `own` when you sent the invite, `authorAbsent` when the sender is not in voice, and `joined` when you are.
 
 ## AutoMod
 
@@ -75,7 +75,7 @@ A `SystemMessageAutomodLine` has the name and picture of AutoMod in place of an 
 
 ```tsx
 <SystemMessageAutomodLine time="11:20 AM" title="safety alert!">
-  <SystemMessageAlertCard title="Unusual Join Activity Detected" details={['2 minutes ago']} actions={['Actions', 'Resolve']}>
+  <SystemMessageAlertCard title="Unusual Join Activity Detected" details={['2 minutes ago']} actions={['Actions', 'Mark as resolved']}>
     Review the members who joined.
   </SystemMessageAlertCard>
 </SystemMessageAutomodLine>

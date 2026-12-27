@@ -32,14 +32,15 @@ const server = Bun.serve({
     const pathname = decodeURIComponent(new URL(request.url).pathname);
     const found = findFile(pathname);
     const file = found ?? path.join(ROOT, '__spa-fallback.html');
-    const isHashed = pathname.startsWith('/assets/');
+    const isHashed = found !== undefined && pathname.startsWith('/assets/');
     const headers = {
       'Content-Type': file.endsWith('.data') ? 'text/x-script' : Bun.file(file).type,
       'Cache-Control': isHashed ? 'public, max-age=31536000, immutable' : 'public, max-age=5',
     };
     const status = found ? 200 : 404;
     if (!IS_TEXT.test(file)) return new Response(Bun.file(file), { status, headers });
-    return new Response(await read(file), { status, headers: { ...headers, 'Content-Encoding': 'gzip' } });
+    if (!/\bgzip\b(?!\s*;\s*q=0(?:\.0*)?\s*(?:,|$))/.test(request.headers.get('Accept-Encoding') ?? '')) return new Response(Bun.file(file), { status, headers: { ...headers, Vary: 'Accept-Encoding' } });
+    return new Response(await read(file), { status, headers: { ...headers, 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' } });
   },
 });
 

@@ -11,6 +11,7 @@ export default function AutocompleteBasic() {
         <AutocompleteOption avatar="/avatars/2.png" status="offline" description="alex">alex</AutocompleteOption>
         <AutocompleteDivider />
         <AutocompleteOption description="Notify everyone who has permission to view this channel.">@everyone</AutocompleteOption>
+        <AutocompleteDivider />
         <AutocompleteOption roleColor="#e67e22" description="Notify users with this role who have permission to view this channel.">@Moderator</AutocompleteOption>
         <AutocompleteOption roleColor="#3498db" roleDot description="Notify users with this role who have permission to view this channel.">@Player</AutocompleteOption>
       </Autocomplete>

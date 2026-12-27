@@ -30,10 +30,10 @@ export function SettingsPanel({ title, badge, path, onNavigate, onClose, unsaved
   return (
     <main className={cn('relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-dc-background-base-low font-dc', className)}>
       <SettingsPanelHeader title={title} badge={badge} path={path} onNavigate={onNavigate} onClose={onClose} />
-      <div className="dc-scrollbar min-h-0 flex-1 scroll-pt-6 overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable_both-edges]" data-settings-scroller="">
-        <div className="relative mx-auto my-16 box-content max-[1080px]:my-20 max-w-[696px] min-w-[300px] px-4">
+      <div className="dc-scrollbar min-h-0 flex-1 scroll-pt-6 overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable_both-edges]" data-settings-scroller={JSON.stringify([...(path ?? []), title])}>
+        <div className="relative mx-auto my-16 box-content [@media(max-width:1080px)]:my-20 max-w-[696px] min-w-[300px] px-4">
           {preview && (
-            <div className="sticky top-16 z-1 mb-12 before:pointer-events-none before:absolute before:-inset-16 before:bg-dc-background-base-low before:mask-[linear-gradient(#000_calc(100%-64px),transparent_calc(100%-12px))]">
+            <div data-settings-panel-sticky-decoration="" className="sticky top-16 z-1 mb-12 before:pointer-events-none before:absolute before:-inset-16 before:bg-dc-background-base-low before:mask-[linear-gradient(#000_calc(100%-64px),transparent_calc(100%-12px))]">
               <div className="relative">{preview}</div>
             </div>
           )}

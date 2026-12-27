@@ -20,7 +20,7 @@ The recorder only draws. You record the sound, and pass the `waveform` and `dura
 />
 ```
 
-The play button changes its icon itself. Play or pause the sound in `onPlayingChange`, and pass how far it is as `progress`. `onSeek` tells you when someone clicked or dragged on the bars to skip.
+The play button changes its icon itself, or you can control it with `playing`. Set it to false on completion. Starting a new recording resets the local playback and seek position. Play or pause the sound in `onPlayingChange`, and pass how far it is as `progress`. `onSeek` tells you when someone clicked or dragged on the bars to skip.
 
 ## Examples
 

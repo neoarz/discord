@@ -19,6 +19,23 @@ The text of the message is dimmed while its files upload. Set `state="sending"` 
 
 Pass the text as `content`. Six lines are drawn, and a button opens up to 100. The ending of `name` picks the colors, as the language of a [Code Block](/components/code-block) does.
 
+For a Markdown preview, draw the visible lines and the notice about the rest separately. A fixed React node stays the same when expanded.
+
+```tsx
+<AttachmentText
+  name="notes.md"
+  fileSize="54 KB"
+  content={notes}
+  bytesLeft="4 KB"
+  rendered={(text, remainder) => (
+    <>
+      <Markdown>{text}</Markdown>
+      {remainder && <span className="block text-[14px]/[18px] font-normal text-dc-text-subtle">{remainder}</span>}
+    </>
+  )}
+/>
+```
+
 The menus of the two buttons at the end are your own. Pass what they open as `languageMenu` and `moreMenu`, such as a [Context Menu](/components/context-menu).
 
 ## Pictures

@@ -10,12 +10,12 @@ export default function AutocompleteResults() {
   return (
     <div className="grid w-[560px] gap-4 px-2 py-4">
       <Autocomplete label="GIFs">
-        <AutocompleteTitle query="join">/gif content</AutocompleteTitle>
+        <AutocompleteTitle query={<strong>join</strong>}>/gif content</AutocompleteTitle>
         <AutocompleteGifs>
           <AutocompleteGif src="/images/gifs/join-vc.webp" alt="Join the voice channel" selected />
           <AutocompleteGif src="/images/gifs/join-us.webp" alt="Join us" />
           <AutocompleteGif src="/images/gifs/frog.webp" alt="A frog" />
-          <AutocompleteGif src="/images/gifs/kitten.gif" alt="A kitten" />
+          <AutocompleteGif src="/images/gifs/kitten.webp" alt="A kitten" />
         </AutocompleteGifs>
       </Autocomplete>
       <Autocomplete label="Emoji">

@@ -12,7 +12,7 @@ const SIDES = {
 const ALIGN_X = { start: 'left-5 -ml-[11px]', center: 'left-1/2 -ml-[11px]', end: 'right-5 -mr-[11px]' } as const;
 const ALIGN_Y = { start: 'top-[22px] -mt-[7px]', center: 'top-1/2 -mt-[7px]', end: 'bottom-[22px] -mb-[7px]' } as const;
 
-const GRADIENTS = {
+export const EXPRESSIVE_GRADIENTS = {
   purple: '[--start:var(--dc-expressive-gradient-purple-start)] [--end:var(--dc-expressive-gradient-purple-end)]',
   blue: '[--start:var(--dc-expressive-gradient-blue-start)] [--end:var(--dc-expressive-gradient-blue-end)]',
   green: '[--start:var(--dc-expressive-gradient-green-start)] [--end:var(--dc-expressive-gradient-green-end)]',
@@ -55,7 +55,7 @@ export interface PopoverProps extends Omit<ComponentProps<'div'>, 'title'> {
   /** The size of the space for the picture: 144 by 72, 144 by 81 or 160 by 90 pixels. */
   imageSize?: 'sm' | 'md' | 'lg';
   /** A color that fades in from the top. */
-  gradient?: keyof typeof GRADIENTS;
+  gradient?: keyof typeof EXPRESSIVE_GRADIENTS;
   /** Which side of the button the box is on. The arrow points the other way, toward the button. */
   side?: keyof typeof SIDES;
   /** Where the arrow is along its edge of the box. */
@@ -84,7 +84,7 @@ export function Popover({ title, badge, image, imageSize = 'md', gradient, side 
     <div
       role="dialog"
       aria-label={title}
-      className={cn('relative isolate w-60 rounded-[12px] bg-dc-background-surface-high p-4 text-center font-dc shadow-[inset_0_0_0_1px_var(--dc-border-subtle),var(--dc-shadow-high)]', gradient && GRADIENTS[gradient], className)}
+      className={cn('relative isolate w-60 rounded-[12px] bg-dc-background-surface-high p-4 text-center font-dc shadow-[inset_0_0_0_1px_var(--dc-border-subtle),var(--dc-shadow-high)]', gradient && EXPRESSIVE_GRADIENTS[gradient], className)}
       {...props}
     >
       {gradient && <span className="absolute inset-x-0 top-0 bottom-2/5 -z-1 rounded-[inherit] bg-linear-to-r/oklab from-(--start) to-(--end) mask-[radial-gradient(100%_100%_at_50%_100%,transparent_60%,#000_100%)]" />}

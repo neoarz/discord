@@ -170,6 +170,7 @@ export interface SettingsCategoryAccordionProps {
 
 export function SettingsCategoryAccordion({ title, openTitle, description, defaultOpen = false, children, className }: SettingsCategoryAccordionProps) {
   const [isOpen, setIsOpen] = useState(defaultOpen);
+  const [minHeight, setMinHeight] = useState<number>();
   const id = useId();
   return (
     <div className={cn('font-dc', className)}>
@@ -177,8 +178,12 @@ export function SettingsCategoryAccordion({ title, openTitle, description, defau
         type="button"
         aria-expanded={isOpen}
         aria-controls={id}
+        style={{ minHeight: isOpen ? minHeight : undefined }}
         className="-mx-3 flex min-h-12 w-[calc(100%+24px)] cursor-pointer items-center gap-3 rounded-[16px] p-3 text-left dc-focus-ring transition-colors duration-150 hover:bg-dc-interactive-background-hover"
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={(event) => {
+          if (!isOpen) setMinHeight(event.currentTarget.clientHeight);
+          setIsOpen(!isOpen);
+        }}
       >
         <span className="flex grow flex-col gap-1">
           <span className="text-[16px]/[20px] font-medium text-dc-text-strong">{isOpen ? openTitle : title}</span>
@@ -203,7 +208,7 @@ export function SettingsCategorySplit({ children, className }: {
   /** Classes for the outer box. */
   className?: string;
 }) {
-  return <div className={cn('grid grid-cols-2 items-start gap-4 max-[800px]:grid-cols-1', className)}>{children}</div>;
+  return <div className={cn('grid grid-cols-2 items-start gap-4 [@media(max-width:800px)]:grid-cols-1', className)}>{children}</div>;
 }
 
 export interface SettingsCategoryCardProps {

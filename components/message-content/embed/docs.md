@@ -16,7 +16,7 @@ fields={[
 
 ## Formatting
 
-The `description` and the values of fields are Discord Markdown, with mentions and emoji. The names of fields allow less. The author and footer are plain text. See [Markdown](/components/markdown).
+App embeds use Discord Markdown in the title, description and field values. Link embeds use plain text for the title and description. This is automatic with `provider`, `video` or `player`. Use `plain` to choose it yourself. The names of fields allow less. The author and footer are plain text. See [Markdown](/components/markdown).
 
 ## Pictures and Videos
 
@@ -26,6 +26,8 @@ The `description` and the values of fields are Discord Markdown, with mentions a
 | `image` | One large picture below the text |
 | `images` | Several large pictures in a grid |
 | `player` | Anything that plays, in place of the pictures |
+
+Pass `{ src, description }` in place of a picture URL for screen readers. Set `showAlt` to add the ALT button. Set `onImageClick` to open pictures with a click or the keyboard.
 
 A `video` only draws its buttons over `image`. To play it, listen to `onPlay` and set `player` to a [Video Player](/components/video-player).
 

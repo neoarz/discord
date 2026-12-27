@@ -10,12 +10,20 @@ export interface MessageActionsProps extends ComponentProps<'div'> {
 }
 
 /** The bar over the top right corner of a message. Pass it to `actions` of a Message. */
-export function MessageActions({ shiftActions, className, children, ...props }: MessageActionsProps) {
+export function MessageActions({ shiftActions, className, children, onClick, onContextMenu, ...props }: MessageActionsProps) {
   const isExpanded = useShiftKey(shiftActions !== undefined);
   return (
     <div
       role="group"
       aria-label="Message Actions"
+      onClick={(event) => {
+        event.stopPropagation();
+        onClick?.(event);
+      }}
+      onContextMenu={(event) => {
+        event.stopPropagation();
+        onContextMenu?.(event);
+      }}
       className={cn(
         'flex w-max items-center rounded-[8px] border border-dc-border-muted bg-dc-background-surface-high p-0.5 shadow-dc-low transition-shadow duration-100 ease-out select-none hover:border-dc-border-subtle hover:shadow-dc-medium has-data-discord-hovered:border-dc-border-subtle has-data-discord-hovered:shadow-dc-medium',
         className,
@@ -67,7 +75,7 @@ export function MessageAction({ label, icon, emoji, hint, variant, selected, hov
     <Tooltip label={hint ? <TwoLines title={label} hint={hint} /> : label} open={hovered} className="max-w-[300px]">
       <button
         type="button"
-        aria-label={emoji ? `Click to ${selected ? 'remove' : 'react with'} ${label}` : label}
+        aria-label={emoji ? `Click to ${selected ? 'remove' : 'react with'} ${label.replace(/^:|:$/g, '')}` : label}
         disabled={disabled}
         data-discord-hovered={isDrawnHovered || undefined}
         className={cn(

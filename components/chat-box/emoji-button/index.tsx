@@ -24,7 +24,7 @@ export interface EmojiButtonProps extends Omit<ComponentProps<'button'>, 'childr
   face?: number;
 }
 
-export function EmojiButton({ label = 'Select emoji', open, hovered, face: firstFace = SMILE, className, onMouseEnter, ...props }: EmojiButtonProps) {
+export function EmojiButton({ label = 'Add Emoji', open, hovered, face: firstFace = SMILE, className, onMouseEnter, ...props }: EmojiButtonProps) {
   const [face, setFace] = useState(firstFace);
   return (
     <button

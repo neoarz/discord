@@ -9,7 +9,7 @@ export default function AppFieldBasic() {
       <AppField label="Nickname"><TextInput defaultValue="neo" /></AppField>
       <AppField label="Channel" description="Where the message is posted." required><AppSelect placeholder="Choose a channel" /></AppField>
       <AppField label="Reason" description="Shown to the member." required><TextArea autosize placeholder="Why?" /></AppField>
-      <AppField label="Slowmode" error="Enter a number."><TextInput defaultValue="soon" aria-invalid /></AppField>
+      <AppField label="Slowmode" error="Enter a number."><TextInput defaultValue="soon" /></AppField>
     </div>
   );
 }

@@ -2,9 +2,9 @@ A Gift is the card under a gift link, for Nitro or a game. Place it inside a [Me
 
 ## Button States
 
-The button is on while the gift is `open`, and off when it is `claimed` or `expired`. Two fields keep it on:
+Accept is disabled for games in your library, claimed gifts, unverified accounts and gifts with `redeemable={false}`. Expired gifts cannot be redeemed. Two other actions are available:
 
-- `launchable`, for a game you accepted and can play
+- `launchable`, for a game you accepted and can play before the link expires
 - `own`, for a gift you sent that is `expired`. The button then always says Gift Inventory
 
 ## Direction

@@ -10,5 +10,5 @@ export interface SeparatorProps {
 }
 
 export function Separator({ spacing = 'sm', divider = true, className }: SeparatorProps) {
-  return <hr className={cn('w-full border-0', divider && 'border-b border-dc-background-mod-strong', spacing === 'lg' && 'my-2', className)} />;
+  return <hr className={cn('dc-app-component w-full border-0', divider && 'border-b border-dc-background-mod-strong', spacing === 'lg' && 'my-2', className)} />;
 }

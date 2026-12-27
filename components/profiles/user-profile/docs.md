@@ -48,6 +48,7 @@ Use the parts yourself for the full profile, which has no component of its own.
 | `UserProfileFriendRequest` | A box to accept or ignore a request |
 | `UserProfileMessageField` | The field that sends a direct message |
 | `UserProfileHidden` | The question before the profile of someone you blocked or ignored |
+| `UserProfileHiddenNotice` | The line on that profile once it is shown |
 
 ## Activity Cards
 
@@ -61,7 +62,15 @@ Buttons go inside the card, at size `sm`. Set `size` for the place of the card: 
 
 The `label` of a User Profile Voice Activity also changes the card. "In a call" draws a phone and "In a stage" the icon of a stage. Neither of them shows a channel status.
 
-A click on the card, its picture, its three dots or the preview of a stream calls `onAction` with `open`, `picture`, `more` or `watch`.
+A click calls `onAction` with the part that was clicked:
+
+| Action | Part |
+|---|---|
+| `open` | The card, except at `lg` |
+| `picture`, `title` | The picture and the text of a game |
+| `more` | The three dots |
+| `watch` | The preview of a stream |
+| `channel`, `server` | The voice channel and its server |
 
 ## Activity Tags
 

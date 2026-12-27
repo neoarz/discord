@@ -9,6 +9,8 @@ export interface ExpressionPickerNitroBarProps {
   listRef: RefObject<HTMLElement | null>;
   /** Which of these sections need Nitro, in order. An empty list hides the bar, for a search. */
   locked: readonly (boolean | undefined)[];
+  /** A button before Get Nitro, such as the wishlist button for emoji. */
+  leadingAction?: ReactNode;
   /** Called by the Get Nitro button. */
   onClick?: () => void;
 }
@@ -26,7 +28,7 @@ function isOnlyLockedInView(list: HTMLElement, locked: readonly (boolean | undef
   return inView.length > 0 && inView.every(Boolean);
 }
 
-export function ExpressionPickerNitroBar({ children, listRef, locked, onClick }: ExpressionPickerNitroBarProps) {
+export function ExpressionPickerNitroBar({ children, listRef, locked, leadingAction, onClick }: ExpressionPickerNitroBarProps) {
   const [shown, setShown] = useState(false);
 
   useEffect(() => {
@@ -42,11 +44,12 @@ export function ExpressionPickerNitroBar({ children, listRef, locked, onClick }:
     <div
       inert={!shown}
       className={cn(
-        'absolute right-4 bottom-2 left-2 z-2 flex items-center rounded-[12px] border border-transparent bg-[linear-gradient(var(--dc-background-base-lower),var(--dc-background-base-lower)),linear-gradient(to_right,var(--dc-premium-tier-2-purple-for-gradients),var(--dc-premium-tier-2-purple-for-gradients-2),var(--dc-premium-tier-2-pink-for-gradients))] [background-clip:padding-box,border-box] bg-origin-border p-3 transition-[translate,opacity,visibility] duration-500 ease-[cubic-bezier(0.3,1.3,0.6,1)] motion-reduce:transition-none',
+        'absolute right-4 bottom-2 left-2 z-2 flex items-center rounded-[12px] bg-dc-background-base-lower p-3 transition-[translate,opacity,visibility] duration-500 ease-[cubic-bezier(0.3,1.3,0.6,1)] motion-reduce:transition-none',
         !shown && 'invisible translate-y-[120%] opacity-0',
       )}
     >
       <p className="mr-4 ml-2 flex-1 text-[14px]/[18px] font-medium text-dc-text-strong">{children}</p>
+      {leadingAction && <div className="mr-2">{leadingAction}</div>}
       <Button variant="expressive" size="sm" icon="nitro-wheel" onClick={onClick}>Get Nitro</Button>
     </div>
   );

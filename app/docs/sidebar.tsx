@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { Link } from 'react-router';
 import type { Page } from '~/page';
 import { cn } from '#utils';
@@ -29,6 +29,24 @@ export function Sidebar({ page, theme, collapsed, open, onThemeChange, onCollaps
   const listRef = useRef<HTMLDivElement>(null);
   const tab = tabOf(page);
 
+  function changeTheme(event: ReactKeyboardEvent<HTMLDivElement>) {
+    const index = DOCS_THEMES.indexOf(theme);
+    let next: DocsTheme | undefined;
+    switch (event.key) {
+      case 'ArrowRight':
+      case 'ArrowDown': next = DOCS_THEMES[(index + 1) % DOCS_THEMES.length]; break;
+      case 'ArrowLeft':
+      case 'ArrowUp': next = DOCS_THEMES.at(index - 1); break;
+      case 'Home': next = DOCS_THEMES[0]; break;
+      case 'End': next = DOCS_THEMES.at(-1); break;
+      default: return;
+    }
+    if (!next) return;
+    event.preventDefault();
+    onThemeChange(next);
+    event.currentTarget.querySelectorAll('button')[DOCS_THEMES.indexOf(next)]?.focus();
+  }
+
   // `scrollIntoView` would move the page along with the list.
   useEffect(() => {
     const list = listRef.current;
@@ -48,11 +66,11 @@ export function Sidebar({ page, theme, collapsed, open, onThemeChange, onCollaps
   return (
     <>
       {open && <button type="button" aria-label="Close navigation" className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={onClose} />}
-      <nav aria-label="Pages" className={cn('flex shrink-0 flex-col border-r max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:w-[19rem] lg:sticky lg:top-28 lg:h-[calc(100vh-7rem)] max-lg:bg-docs-background', BORDER, collapsed ? 'lg:w-16' : 'lg:w-[19rem]', !open && 'max-lg:hidden')}>
+      <nav id="docs-pages" aria-label="Pages" className={cn('flex shrink-0 flex-col border-r max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:w-[19rem] lg:sticky lg:top-28 lg:h-[calc(100vh-7rem)] max-lg:bg-docs-background', BORDER, collapsed ? 'lg:w-16' : 'lg:w-[19rem]', !open && 'max-lg:hidden')}>
         <div className={cn('flex min-h-0 flex-1 flex-col', collapsed && 'lg:hidden')}>
           <div ref={listRef} className="docs-scroll-fade min-h-0 flex-1 overflow-y-auto px-7 py-6 text-sm">
             <ul className="mb-6 flex flex-col gap-3 border-b border-white/[0.07] pb-6 pl-4 lg:hidden">
-              {TABS.map((one) => <li key={one.title}><Link prefetch="intent" to={firstPath(one)} aria-current={one === tab ? 'true' : undefined} className={cn('font-medium', one === tab ? 'text-docs-primary-light' : 'text-docs-400')}>{one.title}</Link></li>)}
+              {TABS.map((one) => <li key={one.title}><Link prefetch="intent" to={firstPath(one)} onClick={onClose} aria-current={one === tab ? 'true' : undefined} className={cn('font-medium', one === tab ? 'text-docs-primary-light' : 'text-docs-400')}>{one.title}</Link></li>)}
             </ul>
             {tab !== TABS[0] && <ul>
               {anchors.map(({ title, icon, path }) => (
@@ -81,9 +99,9 @@ export function Sidebar({ page, theme, collapsed, open, onThemeChange, onCollaps
             ))}
           </div>
           <div className={cn('flex items-center justify-end border-t px-7 py-4', BORDER)}>
-            <div role="radiogroup" aria-label="Theme of the examples" className={cn('flex h-[2.375rem] w-[8.5rem] items-center justify-between rounded-full border p-1 lg:h-7 lg:w-[6.25rem] hover:border-white/10', BORDER)}>
+            <div role="radiogroup" onKeyDown={changeTheme} aria-label="Theme of the examples" className={cn('flex h-[2.375rem] w-[8.5rem] items-center justify-between rounded-full border p-1 lg:h-7 lg:w-[6.25rem] hover:border-white/10', BORDER)}>
               {DOCS_THEMES.map((name) => (
-                <button key={name} type="button" role="radio" aria-checked={name === theme} aria-label={`Show the examples in ${name}`} title={name.charAt(0).toUpperCase() + name.slice(1)} onClick={() => onThemeChange(name)} className="group/theme flex size-[1.875rem] cursor-pointer items-center justify-center rounded-full lg:size-5">
+                <button key={name} type="button" role="radio" tabIndex={name === theme ? 0 : -1} aria-checked={name === theme} aria-label={`Show the examples in ${name}`} title={name.charAt(0).toUpperCase() + name.slice(1)} onClick={() => onThemeChange(name)} className="group/theme flex size-[1.875rem] cursor-pointer items-center justify-center rounded-full lg:size-5">
                   <span className={cn('size-4 rounded-full border lg:size-3.5', SWATCHES[name], name === theme ? 'border-transparent ring-2 ring-docs-primary-light' : 'border-docs-500 group-hover/theme:border-docs-300')} />
                 </button>
               ))}

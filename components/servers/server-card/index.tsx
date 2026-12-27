@@ -9,9 +9,9 @@ import { Spinner } from '#components/spinner';
 import studentHubImage from '#assets/student-hub.svg';
 
 const SIZES = {
-  sm: { card: 'h-[258px] w-50 cursor-default border-0 bg-dc-background-surface-high shadow-[var(--dc-shadow-border),var(--dc-shadow-high)] dc-light:shadow-[0_0_0_1px_color-mix(in_srgb,var(--dc-primary-300)_30%,transparent),0_4px_4px_0_#00000014] disabled:*:opacity-40', mask: 'bg-dc-background-mod-normal dc-light:bg-dc-background-surface-high', image: 'h-28', icon: '-bottom-[21px]', details: 'px-3 pt-7 pb-3', description: 'my-2 line-clamp-3 wrap-break-word' },
-  md: { card: 'min-h-62 border-0 bg-dc-background-mod-normal', mask: 'bg-dc-background-mod-normal', image: 'h-27', icon: '-bottom-8', details: 'px-4 pt-[33px] pb-4', description: 'mt-1 mb-4 line-clamp-2' },
-  lg: { card: 'h-[322px] enabled:dc-hover:border-dc-border-strong enabled:dc-hover:bg-dc-background-surface-high enabled:dc-hover:shadow-dc-low', mask: 'bg-dc-background-base-low group-enabled/card:group-dc-hover/card:bg-dc-background-surface-high', image: 'h-[146px]', icon: '-bottom-[26px]', details: 'px-4 pt-7 pb-4', description: 'mt-1 mb-4 line-clamp-3 text-ellipsis' },
+  sm: { card: 'h-[258px] w-50 cursor-default border-0 bg-dc-background-surface-high shadow-[var(--dc-shadow-border),var(--dc-shadow-high)] dc-light:shadow-[0_0_0_1px_color-mix(in_srgb,var(--dc-primary-300)_30%,transparent),0_4px_4px_0_#00000014] disabled:opacity-40', mask: 'bg-dc-background-mod-normal dc-light:bg-dc-background-surface-high', image: 'h-28', icon: '-bottom-[18px]', details: 'px-3 pt-7 pb-3', description: 'my-2 line-clamp-3 wrap-break-word' },
+  md: { card: 'min-h-62 border-0 bg-dc-background-mod-normal disabled:*:opacity-50', mask: 'bg-dc-background-mod-normal', image: 'h-27', icon: '-bottom-[29px]', details: 'px-4 pt-[33px] pb-4', description: 'mt-1 mb-4 line-clamp-2' },
+  lg: { card: 'h-[322px] disabled:opacity-50 enabled:group-dc-hover/preview:border-dc-border-strong enabled:group-dc-hover/preview:bg-dc-background-surface-high enabled:group-dc-hover/preview:shadow-dc-low', mask: 'bg-dc-background-base-low group-enabled/card:group-dc-hover/preview:bg-dc-background-surface-high', image: 'h-[146px]', icon: '-bottom-[23px]', details: 'px-4 pt-7 pb-4', description: 'mt-1 mb-4 line-clamp-3 text-ellipsis' },
 } as const;
 
 const INITIAL_SIZES = [16, 16, 14, 14, 12, 10, 8];
@@ -39,27 +39,30 @@ export interface ServerCardProps extends Omit<ComponentProps<'button'>, 'childre
   loading?: boolean;
   /** Draw the hover state, for screenshots. */
   hovered?: boolean;
+  /** Open the server profile from the top corner of a large card. */
+  onPreview?: () => void;
 }
 
-export function ServerCard({ name, description, iconUrl, image, onlineCount, memberCount, badge, size = 'lg', loading, hovered, className, disabled, ...props }: ServerCardProps) {
+export function ServerCard({ name, description, iconUrl, image, onlineCount, memberCount, badge, size = 'lg', loading, hovered, onPreview, className, disabled, ...props }: ServerCardProps) {
   const look = SIZES[size];
   const small = size === 'sm';
   const initials = small && !iconUrl ? serverInitials(name) : undefined;
   const hub = size === 'lg' && (badge === 'hub' || badge === 'verified-hub');
   const banner = image ?? (hub ? studentHubImage : undefined);
   if (small && loading) return <Skeleton className={cn(CARD, look.card, PLACEHOLDER, className)} />;
-  return (
+  const dots = loading && <span className="absolute inset-0 grid place-items-center opacity-100!"><span className="grid size-12 place-items-center rounded-[8px] bg-dc-primary-800"><Spinner type="pulsing-ellipsis" /></span></span>;
+  const card = (
     <button
       type="button"
-      aria-label={`View server, ${name}`}
+      aria-label={size === 'md' ? 'Join the support server' : `View server, ${name}`}
       aria-busy={loading}
       disabled={disabled || loading}
       data-discord-hovered={hovered || undefined}
       className={cn(
-        'group/card dc-focus-ring relative flex w-full cursor-pointer overflow-hidden flex-col text-left transition-[background-color,border-color,box-shadow] duration-200 disabled:cursor-auto disabled:*:opacity-50',
+        'group/card dc-focus-ring relative flex w-full cursor-pointer overflow-hidden flex-col text-left transition-[background-color,border-color,box-shadow] duration-200 disabled:cursor-auto',
         CARD,
         look.card,
-        className,
+        size !== 'lg' && className,
       )}
       {...props}
     >
@@ -89,13 +92,25 @@ export function ServerCard({ name, description, iconUrl, image, onlineCount, mem
           {memberCount !== undefined && <ServerCardCount wrap={small} dot={small ? 'bg-dc-text-muted' : size === 'md' ? undefined : 'bg-dc-primary-300'} label={`${memberCount.toLocaleString('en-US')} ${memberCount === 1 ? 'Member' : 'Members'}`} />}
         </span>
       </span>
-      {size === 'lg' && (
-        <span className="absolute top-2 right-2 grid size-8 place-items-center rounded-[4px] bg-dc-background-scrim text-dc-interactive-text opacity-0 transition-opacity duration-100 ease-in-out group-disabled/card:hidden group-focus/card:opacity-100 group-dc-hover/card:opacity-100 hover:text-dc-interactive-text-active dc-light:bg-dc-background-base-lower">
-          <Icon name="maximize" size={16} />
-        </span>
-      )}
-      {loading && <span className="absolute inset-0 grid place-items-center opacity-100!"><span className="grid size-12 place-items-center rounded-[8px] bg-dc-primary-800"><Spinner type="pulsing-ellipsis" /></span></span>}
+      {size !== 'lg' && dots}
     </button>
+  );
+  if (size !== 'lg') return card;
+  return (
+    <div className={cn('group/preview relative w-full min-w-0', className)} data-discord-hovered={hovered || undefined}>
+      {card}
+      {dots}
+      {!disabled && !loading && (
+        <button
+          type="button"
+          aria-label="Server Profile"
+          className="dc-focus-ring absolute top-[9px] right-[9px] grid size-8 cursor-pointer place-items-center rounded-[4px] bg-dc-background-scrim text-dc-interactive-text opacity-0 transition-opacity duration-100 ease-in-out group-focus-within/preview:opacity-100 group-dc-hover/preview:opacity-100 hover:text-dc-interactive-text-active dc-light:bg-dc-background-base-lower"
+          onClick={(event) => { event.stopPropagation(); onPreview?.(); }}
+        >
+          <Icon name="maximize" size={16} />
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -129,7 +144,7 @@ export function ServerCardJoinHub({ joined, onJoin, className, ...props }: Serve
       <p className="text-[14px]/[18px]">
         {joined ? 'Join the Student Hub for any school you’re attending.' : 'Meet classmates from your school, discover communities, and share your servers, all in one place.'}
       </p>
-      <Button className="mt-auto" variant={joined ? 'secondary' : 'success'} size="sm" fullWidth onClick={onJoin}>{joined ? 'Join Another Hub' : 'Join Hub'}</Button>
+      <Button className="mt-auto" variant={joined ? 'secondary' : 'success'} fullWidth onClick={onJoin}>{joined ? 'Join Another Hub' : 'Join Hub'}</Button>
     </div>
   );
 }

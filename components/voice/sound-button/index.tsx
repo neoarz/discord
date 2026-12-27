@@ -34,6 +34,7 @@ const OVERLAY = 'pointer-events-none opacity-0 transition-opacity duration-200 g
 
 export function SoundButton({ name, emoji, playing, locked, unavailable, fresh, add, disabled, favorite, hovered, onPreview, onFavorite, className, ...props }: SoundButtonProps) {
   const soundName = emoji && /\p{Emoji_Presentation}|\p{Extended_Pictographic}/u.test(emoji) && !isImageUrl(emoji) ? `${emoji} ${name}` : name;
+  const action = add ? `Add ${soundName}` : `Play ${soundName}`;
   const showLock = locked === true || unavailable;
   const shade = <span className={cn(FILL, 'bg-dc-background-surface-highest opacity-80')} />;
   return (
@@ -41,7 +42,7 @@ export function SoundButton({ name, emoji, playing, locked, unavailable, fresh, 
       <Tooltip label={unavailable ? 'Requires higher Server Boost Level' : name} delay={unavailable ? 0 : 500}>
         <button
           type="button"
-          aria-label={add ? `Add ${soundName}` : `Play ${soundName}`}
+          aria-label={fresh ? `${action}, new` : action}
           disabled={disabled || unavailable}
           className={cn(
             'dc-focus-ring relative flex size-full cursor-pointer items-center justify-center overflow-hidden rounded-[8px] border border-transparent bg-dc-background-mod-subtle motion-safe:active:not-focus-within:translate-y-0.5 disabled:cursor-default',
@@ -64,17 +65,23 @@ export function SoundButton({ name, emoji, playing, locked, unavailable, fresh, 
         </button>
       </Tooltip>
       <span className={cn(FILL, OVERLAY, 'flex items-center justify-between px-[9px]')}>
-        <SoundButtonAction icon="waveform" label={`Preview ${soundName}`} disabled={disabled} onClick={onPreview} />
-        <SoundButtonAction icon={favorite ? 'star' : 'star-outline'} label={`${favorite ? 'Unfavorite' : 'Favorite'} ${soundName}`} className={favorite ? 'text-dc-platform-gold' : undefined} disabled={disabled} onClick={onFavorite} />
+        <SoundButtonAction icon="waveform" label={`Preview ${soundName}`} onClick={onPreview} />
+        <SoundButtonAction icon={favorite ? 'star' : 'star-outline'} label={`${favorite ? 'Unfavorite' : 'Favorite'} ${soundName}`} className={favorite ? 'text-dc-platform-gold' : undefined} onClick={onFavorite} />
       </span>
     </div>
   );
 }
 
-function SoundButtonAction({ icon, label, className, disabled, onClick }: { icon: IconName; label: string; className?: string; disabled?: boolean; onClick?: () => void }) {
+function SoundButtonAction({ icon, label, className, onClick }: { icon: IconName; label: string; className?: string; onClick?: () => void }) {
   return (
     <Tooltip label={label}>
-      <button type="button" aria-label={label} disabled={disabled} className={cn('dc-focus-ring pointer-events-auto flex cursor-pointer rounded-[4px] text-dc-interactive-text enabled:hover:text-dc-interactive-text-hover disabled:cursor-default', className)} onClick={onClick}><Icon name={icon} size={16} /></button>
+      <button type="button" aria-label={label} className={cn('dc-focus-ring pointer-events-auto flex cursor-pointer rounded-[4px] text-dc-interactive-text hover:text-dc-interactive-text-hover', className)} onClick={(event) => {
+        event.stopPropagation();
+        event.currentTarget.blur();
+        onClick?.();
+      }}>
+        <Icon name={icon} size={16} />
+      </button>
     </Tooltip>
   );
 }

@@ -27,7 +27,7 @@ The buttons on a channel call `onAction`, and the channel itself is not opened b
 
 | Action | Button |
 |---|---|
-| `chat` | Open Chat, on a voice channel |
+| `chat` | Open Chat, on a voice channel, stage or app channel |
 | `invite` | Invite to Channel, or Invite to Voice |
 | `edit` | Edit Channel |
 | `status` | The status of the voice channel you are in, or "Set a channel status" when it has none |
@@ -63,6 +63,8 @@ A channel shows one thing at the right. When you set more, the first one in this
 With `editable`, the buttons take its place while you point at the channel.
 
 ## Voice Users
+
+Pass the people in the hidden voice channels to `voiceUsers` on ChannelListCategory to show their pictures when it folds.
 
 `ChannelListVoiceUser` is a person in the voice channel above it. Only `user` is required.
 

@@ -65,7 +65,7 @@ export function ForumTag({ name, emoji, size = 'md', variant, selected, disabled
   return (
     <button
       type="button"
-      aria-label={removable ? undefined : `Filter by tag, ${name}`}
+      aria-label={`Filter by tag, ${name}`}
       aria-pressed={selected}
       disabled={disabled}
       className={cn(
@@ -76,9 +76,15 @@ export function ForumTag({ name, emoji, size = 'md', variant, selected, disabled
           : 'enabled:hover:bg-dc-control-secondary-background-hover enabled:active:bg-dc-control-secondary-background-active',
       )}
       onClick={onClick}
-      onPointerEnter={() => setIsHovered(true)}
-      onPointerLeave={() => setIsHovered(false)}
       {...props}
+      onPointerEnter={(event) => {
+        setIsHovered(true);
+        props.onPointerEnter?.(event);
+      }}
+      onPointerLeave={(event) => {
+        setIsHovered(false);
+        props.onPointerLeave?.(event);
+      }}
     >
       {content}
     </button>

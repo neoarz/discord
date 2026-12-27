@@ -1,4 +1,4 @@
-import { createContext, use, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, use, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { cn } from '#utils';
 
 const ENTER_FROM = { top: '0 -10px', bottom: '0 10px', left: '-10px 0', right: '10px 0' } as const;
@@ -27,6 +27,8 @@ export interface PopoutProps {
   align?: Align;
   /** The space between the button and the popout, in pixels. */
   spacing?: number;
+  /** Slides in from the button, or fades in like an app overflow menu. */
+  animation?: 'slide' | 'fade';
   /** Keeps it open or closed, for screenshots or while your own state says so. Without it, a click on the button opens and closes the popout. */
   open?: boolean;
   /** Called with `true` when it opens and with `false` when it closes, or when it would if `open` did not decide it. */
@@ -35,11 +37,14 @@ export interface PopoutProps {
   className?: string;
 }
 
-export function Popout({ children, content, side = 'right', align = 'start', spacing = 8, open, onOpenChange, className }: PopoutProps) {
+export function Popout({ children, content, side = 'right', align = 'start', spacing = 8, animation = 'slide', open, onOpenChange, className }: PopoutProps) {
+  const id = useId();
   const triggerRef = useRef<HTMLSpanElement>(null);
   const layerRef = useRef<HTMLDivElement>(null);
   const [isOpened, setIsOpened] = useState(false);
   const isOpen = open ?? isOpened;
+  const [pinned, setPinned] = useState(Boolean(open));
+  if (pinned && !isOpen) setPinned(false);
 
   function change(next: boolean) {
     if (next === isOpen) return;
@@ -50,6 +55,39 @@ export function Popout({ children, content, side = 'right', align = 'start', spa
   }
 
   const close = () => change(false);
+
+  useLayoutEffect(() => {
+    const box = findBox(triggerRef.current?.firstElementChild);
+    if (!box) return;
+    const trigger = box.matches('button, [role=button], a, input') ? box : box.querySelector('button, [role=button], a, input') ?? box;
+    const expanded = trigger.getAttribute('aria-expanded');
+    const controls = trigger.getAttribute('aria-controls');
+    if (expanded === null) trigger.setAttribute('aria-expanded', String(isOpen));
+    if (isOpen && controls === null) trigger.setAttribute('aria-controls', id);
+    return () => {
+      if (expanded === null) trigger.removeAttribute('aria-expanded');
+      if (controls === null && trigger.getAttribute('aria-controls') === id) trigger.removeAttribute('aria-controls');
+    };
+  }, [children, isOpen, id]);
+
+  useEffect(() => {
+    if (!open || !onOpenChange) return;
+    function outside(event: MouseEvent) {
+      if (!(event.target instanceof Node) || triggerRef.current?.contains(event.target) || layerRef.current?.contains(event.target)) return;
+      onOpenChange?.(false);
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      event.preventDefault();
+      onOpenChange?.(false);
+    }
+    document.addEventListener('click', outside, true);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('click', outside, true);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [open, onOpenChange]);
 
   useLayoutEffect(() => {
     const layer = layerRef.current;
@@ -73,7 +111,7 @@ export function Popout({ children, content, side = 'right', align = 'start', spa
       layer.showPopover();
       update();
     };
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) layer.animate({ opacity: [0, 1] }, { duration: 80, easing: 'ease-out' });
+    if (animation === 'fade' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) layer.animate({ opacity: [0, 1] }, { duration: 80, easing: 'ease-out' });
     else layer.animate({ translate: [ENTER_FROM[shownSide], '0 0'] }, { duration: 200, easing: 'ease-out' });
     const size = new ResizeObserver(update);
     size.observe(layer);
@@ -84,7 +122,7 @@ export function Popout({ children, content, side = 'right', align = 'start', spa
       window.removeEventListener('resize', update);
       window.removeEventListener('scroll', onScroll, true);
     };
-  }, [isOpen, side, align, spacing]);
+  }, [isOpen, side, align, spacing, animation]);
 
   return (
     <>
@@ -92,6 +130,8 @@ export function Popout({ children, content, side = 'right', align = 'start', spa
       {isOpen && (
         <div
           ref={layerRef}
+          id={id}
+          data-discord-pinned={pinned || undefined}
           popover={open ? 'manual' : 'auto'}
           onToggle={({ newState }) => newState === 'closed' && close()}
           className={cn('fixed inset-auto m-0 overflow-visible border-0 bg-transparent p-0 text-left', className)}

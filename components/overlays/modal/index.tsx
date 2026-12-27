@@ -1,8 +1,9 @@
-import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { Children, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { cn } from '#utils';
 import { Badge } from '#components/badge';
 import { Button } from '#components/button';
 import { Icon, type IconName } from '#components/icon';
+import { EXPRESSIVE_GRADIENTS } from '#components/popover';
 
 const SIZES = {
   sm: 'max-h-[min(720px,100%)] max-w-[400px]',
@@ -29,11 +30,13 @@ export interface ModalProps {
   dismissable?: boolean;
   /** Drawn above the title, 120 pixels wide: usually a [ProgressBar](/components/progress-bar) for a form with several steps. */
   progress?: ReactNode;
-  /** The URL of a picture above the title, at most 288 pixels wide. */
+  /** The URL of a picture above the title, up to 352 pixels wide for GIF, WebP, PNG and APNG, or 288 for other formats. */
   image?: string;
   /** Centers the header and adds more space at the sides. With an `image` it is on, unless you set it to `false`. */
   centered?: boolean;
-  /** How wide it can get: 400, 480, 680, 960 or 1280 pixels. */
+  /** Adds a color fade behind the header. Use true for the default purple. */
+  gradient?: boolean | keyof typeof EXPRESSIVE_GRADIENTS;
+  /** How wide it can get: 400, 480, 680, 960 or 1280 pixels. A simple prompt starts at 400, a form at 480. */
   size?: keyof typeof SIZES;
   /** Drawn between the header and the content: usually an [InlineNotice](/components/inline-notice). */
   notice?: ReactNode;
@@ -63,11 +66,17 @@ export interface ModalProps {
 
 /** The window of every modal. Without `actions` it is a form. */
 export function Modal({
-  title, subtitle, subtitleIcon, iconUrl, badge, badgePosition = 'top', dismissable = true, progress, image, centered = Boolean(image), size = 'md', notice, controls, list, actions, footerStart, submitLabel = 'Submit', submitDisabled, loading, className, onClose, onSubmit, children,
+  title, subtitle, subtitleIcon, iconUrl, badge, badgePosition = 'top', dismissable = true, progress, image, centered = Boolean(image), gradient, size, notice, controls, list, actions, footerStart, submitLabel = 'Submit', submitDisabled, loading, className, onClose, onSubmit, children,
 }: ModalProps) {
-  const padding = centered ? 'px-8' : 'px-6';
-  const headerOnly = !children && !controls && !notice && actions === null;
+  const spacious = centered || Boolean(gradient);
+  const padding = spacious ? 'px-8' : 'px-6';
+  const animated = image && /\.(?:gif|webp|a?png)(?:[?#]|$)/i.test(image);
+  const spacer = dismissable && (gradient ? 'px-[26px]' : 'px-7');
+  const hasContent = Children.toArray(children).some(Boolean);
+  const width = size ?? (gradient || controls != null || footerStart != null || hasContent || list ? 'md' : 'sm');
+  const headerOnly = !hasContent && !controls && !notice && actions === null;
 
+  const step = progress && <div className={cn('w-[120px]', centered && 'mx-auto', image ? 'mb-4' : 'mb-6')}>{progress}</div>;
   const badgeElement = badge && <Badge variant="primary" className={cn(badgePosition === 'end' ? 'shrink-0' : ['mb-2 self-start', centered && 'self-center'])}>{badge}</Badge>;
 
   function submitWithKeyboard(event: KeyboardEvent) {
@@ -82,34 +91,45 @@ export function Modal({
       className={cn(
         'relative flex w-full flex-col rounded-[12px] border border-dc-border-subtle bg-dc-modal-background pt-[var(--dc-modal-inset,0px)] font-dc text-dc-text shadow-dc-high',
         'dc-scrollbar [@media(max-height:550px)]:overflow-x-hidden [@media(max-height:550px)]:overflow-y-auto',
-        SIZES[size],
+        SIZES[width],
         headerOnly && 'pb-6',
         className,
       )}
     >
-      <header className={cn('flex shrink-0 items-start pt-6', padding, centered && 'pb-2 text-center')}>
+      <header className={cn(
+        'flex shrink-0 items-start pt-6', padding, spacious && 'pb-2', centered && 'text-center',
+        gradient && [
+          EXPRESSIVE_GRADIENTS[gradient === true ? 'purple' : gradient],
+          'relative isolate before:absolute before:inset-x-[-1.5px] before:top-[calc(-1.5px-var(--dc-modal-inset,0px))] before:bottom-0 before:-z-1 before:rounded-t-[12px]',
+          'before:bg-linear-to-r/oklab before:from-(--start) before:to-(--end) before:mask-[radial-gradient(100%_100%_at_50%_100%,transparent_60%,#000_100%)]',
+        ],
+      )}>
         {iconUrl && <img className="mt-[5px] mr-3 size-6 shrink-0 rounded-full object-cover" src={iconUrl} alt="" />}
         <div className={cn('flex min-w-0 flex-1 flex-col items-start gap-2', centered && 'items-center')}>
+          {image && step}
           {image && (
-            <div className={cn('flex w-full justify-center pt-5 pb-4 [@media(max-height:430px)]:hidden', dismissable && 'px-7')}>
-              <div className="relative flex aspect-video w-full max-w-[288px] items-center justify-center [@media(max-height:720px)]:max-h-[15dvh]">
+            <div className={cn('flex justify-center [@media(max-height:430px)]:hidden', animated ? '-mx-3 w-[calc(100%+24px)] pb-1' : ['w-full pt-5 pb-4', spacer])}>
+              <div className={cn('relative flex aspect-video w-full items-center justify-center [@media(max-height:720px)]:max-h-[15dvh]', animated ? 'max-w-[352px]' : 'max-w-[288px]')}>
                 <img className="absolute max-h-full max-w-full" src={image} alt="" />
               </div>
             </div>
           )}
-          {progress && <div className="mb-4 w-[120px]">{progress}</div>}
           {image && badgePosition === 'top' && badgeElement}
           <div className="flex w-full items-start">
-            <div className={cn('min-w-0 flex-1', centered && !image && dismissable && 'px-7', badgePosition === 'end' && 'flex items-center gap-2', centered && 'justify-center')}>
-              <h1 className={cn('min-w-0 text-[20px]/[1.2] font-semibold wrap-break-word text-dc-text-strong', (iconUrl || centered) && 'text-[24px]/[1.3333333333333333]')}>{title}</h1>
-              {badgePosition === 'end' && badgeElement}
+            <div className={cn('min-w-0 flex-1', centered && !image && spacer)}>
+              {!image && step}
+              <div className={cn(badgePosition === 'end' && 'flex items-center gap-2', centered && 'justify-center')}>
+                <h1 className={cn('min-w-0 text-[20px]/[1.2] font-semibold wrap-break-word text-dc-text-strong', (iconUrl || centered) && 'text-[24px]/[1.3333333333333333]')}>{title}</h1>
+                {badgePosition === 'end' && badgeElement}
+              </div>
             </div>
             {dismissable && (
               <Button
                 icon="x-large"
+                variant={gradient ? 'color-mix' : undefined}
                 size="md"
                 aria-label="Close"
-                className={cn('box-content size-[38px]', centered || image ? 'absolute top-[calc(8px+var(--dc-modal-inset,0px))] right-2' : '-mt-4 -mr-4 ml-3')}
+                className={cn(gradient ? 'size-[38px]' : 'box-content size-[38px]', centered || image ? ['absolute right-2', gradient ? 'top-2' : 'top-[calc(8px+var(--dc-modal-inset,0px))]'] : ['-mt-4 ml-3', gradient ? '-mr-6' : '-mr-4'])}
                 onClick={onClose}
               />
             )}
@@ -123,10 +143,10 @@ export function Modal({
           )}
         </div>
       </header>
-      {notice && <div className={cn('shrink-0 pt-6', padding, centered && 'pb-2')}>{notice}</div>}
-      {(children || controls) && <ModalBody padding={padding} controls={controls} list={list} hasFooter={actions !== null}>{children}</ModalBody>}
+      {notice && <div className={cn('shrink-0 pt-6', padding, spacious && 'pb-2')}>{notice}</div>}
+      {(hasContent || controls) && <ModalBody padding={padding} controls={controls} list={list} hasFooter={actions !== null}>{children}</ModalBody>}
       {actions !== null && (
-        <footer className={cn('mt-auto flex shrink-0 flex-wrap items-center gap-x-2 gap-y-6 pt-6 pb-6', padding, children && !centered && 'pt-4', centered && 'pb-8')}>
+        <footer className={cn('mt-auto flex shrink-0 flex-wrap items-center gap-x-2 gap-y-6 pt-6 pb-6', padding, hasContent && !spacious && 'pt-4', spacious && 'pb-8')}>
           {footerStart && <div className="min-w-0 flex-1 pr-2">{footerStart}</div>}
           <div className={cn('flex max-w-full flex-wrap gap-2', footerStart ? 'ml-auto' : 'w-full *:flex-1')}>
             {actions ?? (
@@ -224,7 +244,7 @@ export interface ModalClassicProps {
 /** Discord's older window with a band behind the buttons. Creating a server and following a channel still use it. */
 export function ModalClassic({ title, subtitle, header, footer, className, bodyClassName, footerClassName, onClose, children }: ModalClassicProps) {
   return (
-    <section aria-label={title} className={cn('relative flex max-h-[720px] min-h-[220px] w-full max-w-[442px] flex-col rounded-[12px] border border-dc-border-normal bg-dc-modal-background font-dc text-dc-text shadow-dc-medium', className)}>
+    <section aria-label={title} className={cn('relative flex max-h-[722px] min-h-[222px] w-full max-w-[444px] flex-col rounded-[12px] border border-dc-border-normal bg-dc-modal-background font-dc text-dc-text shadow-dc-medium', className)}>
       {header ?? (
         <header className="relative shrink-0 px-4 pt-6 text-center">
           <h1 className="text-[24px]/[1.3333333333333333] font-bold text-dc-text-strong">{title}</h1>

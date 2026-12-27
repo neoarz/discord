@@ -1,4 +1,4 @@
-import { useState, type ComponentProps, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { cn } from '#utils';
 import { Icon, type IconName } from '#components/icon';
 import { Tooltip } from '#components/tooltip';
@@ -27,13 +27,19 @@ const TOKEN_CLASS = 'inline-flex h-[26px] items-center border border-dc-border-m
 
 export function MessageSearch({ filters = [], placeholder = 'Search', defaultValue = '', className, onChange, onClear, children, ...props }: MessageSearchProps) {
   const [text, setText] = useState(String(defaultValue));
+  const editor = useRef<HTMLDivElement>(null);
   const isEmpty = text === '' && filters.length === 0;
+  useLayoutEffect(() => {
+    const row = editor.current;
+    if (row) row.scrollLeft = row.scrollWidth;
+  }, [filters, text]);
+
   return (
-    <div className={cn('relative w-61 min-w-16 font-dc', className)}>
+    <div className={cn('relative w-61 min-w-16 font-dc in-data-discord-channel-toolbar:ml-1', className)}>
       <div className="flex h-8 items-center rounded-[8px] border border-dc-input-border bg-dc-input-background text-[14px]/[22px] font-medium text-dc-input-text">
-        <div className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden px-1.5">
+        <div ref={editor} className="flex min-w-0 flex-1 items-center gap-[5px] overflow-x-auto overflow-y-hidden px-1.5 [scrollbar-width:none]">
           {filters.map(({ name, answer }) => (
-            <span key={`${name}:${answer}`} className="inline-flex shrink-0 text-dc-text-strong">
+            <span key={`${name}:${answer}`} className="relative -top-px inline-flex shrink-0 text-dc-text-strong">
               <span className={cn(TOKEN_CLASS, 'rounded-l-[4px] font-semibold', answer && 'border-r-0')}>{name}:</span>
               {answer && <span className={cn(TOKEN_CLASS, '-ml-0.5 rounded-r-[4px] border-l-0 pl-0 whitespace-pre')}>{` ${answer}`}</span>}
             </span>
@@ -43,7 +49,7 @@ export function MessageSearch({ filters = [], placeholder = 'Search', defaultVal
             aria-label={placeholder}
             placeholder={isEmpty ? placeholder : undefined}
             value={text}
-            className={cn('min-w-0 flex-1 bg-transparent text-ellipsis outline-none placeholder:text-dc-input-placeholder-text', isEmpty && 'pl-0.5')}
+            className={cn('min-w-6 flex-1 bg-transparent text-ellipsis outline-none placeholder:text-dc-input-placeholder-text', isEmpty && 'pl-0.5')}
             onChange={(event) => {
               setText(event.currentTarget.value);
               onChange?.(event);
@@ -57,7 +63,8 @@ export function MessageSearch({ filters = [], placeholder = 'Search', defaultVal
           <button
             type="button"
             aria-label="Clear"
-            className="dc-focus-ring mx-1 shrink-0 cursor-pointer rounded-[4px] text-dc-interactive-text hover:text-dc-interactive-text-hover active:text-dc-interactive-text-active"
+            disabled={props.disabled || props.readOnly}
+            className="dc-focus-ring mx-1 shrink-0 rounded-[4px] text-dc-interactive-text enabled:cursor-pointer enabled:hover:text-dc-interactive-text-hover enabled:active:text-dc-interactive-text-active"
             onClick={() => {
               setText('');
               onClear?.();
@@ -67,7 +74,7 @@ export function MessageSearch({ filters = [], placeholder = 'Search', defaultVal
           </button>
         )}
       </div>
-      {children && <div className="absolute top-full right-0 z-10 mt-1">{children}</div>}
+      {children && <div className="absolute top-full right-0 z-10 mt-2">{children}</div>}
     </div>
   );
 }
@@ -130,15 +137,15 @@ export function MessageSearchItem({ icon, avatar, label, subtext, filter, select
         {filter && (
           <span className="mr-2 flex font-semibold text-dc-text-strong *:bg-dc-background-mod-strong *:py-[3px]">
             <span className="rounded-l-[4px] pr-0.5 pl-1.5">{filter.name}:</span>
-            <span className="flex items-center gap-1 rounded-r-[4px] pr-1.5 pl-0.5">
-              {filter.icon && <Icon name={filter.icon} size={16} className="text-dc-icon-subtle" />}
+            <span className={cn('flex items-center gap-1 rounded-r-[4px] pr-1.5 pl-0.5', filter.icon && 'gap-0.5')}>
+              {filter.icon && <Icon name={filter.icon} size={16} className="text-dc-text" />}
               {filter.avatar && <img className="size-4 rounded-full object-cover" src={filter.avatar} alt="" />}
               {filter.answer}
             </span>
           </span>
         )}
         <span className={cn(avatar && 'flex gap-1')}>
-          <span className={cn('block text-dc-text-strong', avatar && 'font-semibold text-dc-text', !avatar && !subtext && 'font-semibold')}>{label}</span>
+          <span className={cn('block text-dc-text-strong', avatar && 'font-semibold text-dc-text', (filter || icon === 'magnifying-glass') && 'font-semibold')}>{label}</span>
           {subtext && <span className={cn('block text-dc-text-muted', avatar && 'text-dc-text-subtle')}>{typeof subtext === 'string' ? subtext : <><span className="mr-1 font-semibold text-dc-text-subtle">{subtext.name}:</span>{subtext.answer}</>}</span>}
         </span>
       </span>

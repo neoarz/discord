@@ -10,7 +10,7 @@ Without `maxLines`, every role is drawn.
 
 ## Change the Roles
 
-With `editable`, a cross on each role calls `onRemove`, and the button at the end calls `onAdd`. The list does not change by itself, so keep the roles in your own state.
+With `editable`, a cross on each role calls `onRemove`, and the button at the end calls `onAdd`. Override `canRemove` on a single role or `canAdd` on the list when those permissions differ. The list does not change by itself, so keep the roles in your own state.
 
 ```tsx
 const [roles, setRoles] = useState(member.roles);

@@ -14,7 +14,7 @@ export default function ContextMenuSubmenu() {
         <ContextMenuItem>Profile</ContextMenuItem>
         <ContextMenuItem>Message</ContextMenuItem>
         <ContextMenuSeparator />
-        <ContextMenuControl label="User Volume"><Slider defaultValue={70} /></ContextMenuControl>
+        <ContextMenuControl label="User Volume"><Slider defaultValue={70} formatValue={(value) => `${value}%`} /></ContextMenuControl>
         <ContextMenuItem type="checkbox">Mute</ContextMenuItem>
         <ContextMenuSeparator />
         <ContextMenuItem hovered submenu={ROLES.map(({ name, color }) => <ContextMenuItem key={name} type="checkbox" roleColor={color} defaultChecked={name === 'Host'}>{name}</ContextMenuItem>)}>

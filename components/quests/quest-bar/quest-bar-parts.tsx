@@ -35,7 +35,7 @@ export function QuestBarNotice({ title, children, className }: QuestBarNoticePro
     <div className={cn(BOX, className)}>
       <div className="mb-1.5 flex items-center gap-1.5">
         <Icon name="circle-error" size={16} className="shrink-0 text-dc-text-feedback-warning" />
-        <h4 className="text-[12px]/[16px] font-medium text-dc-text">{title}</h4>
+        <h4 className="text-[14px]/[18px] font-medium text-dc-text">{title}</h4>
       </div>
       <p className="text-[12px]/[16px] text-pretty text-dc-text-muted">{children}</p>
     </div>
@@ -77,7 +77,7 @@ export function QuestBarSteps({ steps, title = 'Console Requirements', children,
               <span className="flex flex-col items-center">
                 <span
                   className={cn(
-                    'flex size-5 shrink-0 items-center justify-center rounded-full border-2 border-dc-interactive-background-selected dc-light:border-dc-opacity-black-8',
+                    'flex size-6 shrink-0 items-center justify-center rounded-full border-2 border-dc-interactive-background-selected dc-light:border-dc-opacity-black-8',
                     index === current && 'border-white dc-light:border-black',
                     done && 'border-transparent bg-dc-brand-500 dc-light:border-transparent',
                   )}
@@ -104,6 +104,8 @@ export interface QuestBarLaunchCheckProps {
   gameName?: string;
   /** Why the game was not found. The heading then says so, with a red icon. */
   error?: ReactNode;
+  /** Opens the console setup guide linked below the error. */
+  onConfigure?: () => void;
   /** Discord is looking for the game: the arrows turn and the text is dimmed. */
   loading?: boolean;
   /** Called by the round arrows. */
@@ -112,7 +114,7 @@ export interface QuestBarLaunchCheckProps {
   className?: string;
 }
 
-export function QuestBarLaunchCheck({ gameName, error, loading, onCheck, className }: QuestBarLaunchCheckProps) {
+export function QuestBarLaunchCheck({ gameName, error, onConfigure, loading, onCheck, className }: QuestBarLaunchCheckProps) {
   const title = error ? `${gameName ?? 'Eligible games'} not detected` : `Launched ${gameName ?? 'a game'}?`;
   return (
     <div className={cn('mt-4 border-t border-dc-border-subtle', className)}>
@@ -126,6 +128,11 @@ export function QuestBarLaunchCheck({ gameName, error, loading, onCheck, classNa
       <p className={cn('mt-2 text-[10px]/[12px] text-dc-text-muted', loading && 'opacity-50')}>
         {error ?? `We automatically check for launched games, but no one’s perfect. Hit the refresh button to check if you’ve launched ${gameName ? `${gameName}.` : 'any eligible games on your connected console'}`}
       </p>
+      {error && (
+        <p className={cn('mt-2 text-[10px]/[12px] text-dc-text-muted', loading && 'opacity-50')}>
+          See how to <button type="button" onClick={onConfigure} className="dc-focus-ring cursor-pointer text-dc-text-link hover:underline">configure your console</button> to participate in this quest.
+        </p>
+      )}
     </div>
   );
 }

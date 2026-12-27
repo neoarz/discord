@@ -1,5 +1,7 @@
-import { useState, type ComponentProps, type HTMLAttributes, type MouseEvent, type MouseEventHandler, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ComponentProps, type HTMLAttributes, type MouseEvent, type MouseEventHandler, type ReactNode } from 'react';
 import { cn } from '#utils';
+import type { User } from '#components/avatar';
+import { AvatarPile } from '#components/avatar-pile';
 import { Badge } from '#components/badge';
 import { ChannelIcon, type ChannelType } from '#components/channel-icon';
 import { Icon, type IconName } from '#components/icon';
@@ -35,8 +37,8 @@ export function ChannelList({ serverName, banner, badge, editable, open, onNameC
         {banner && <ChannelListBanner src={banner} />}
         {serverName && (
           <header className={cn('relative flex h-[49px] items-center gap-1 border-b border-dc-border-subtle px-2 font-semibold text-dc-text-strong', banner && 'mb-[84px] border-b-0 text-white drop-shadow-[0_1px_3px_#00000099]')}>
-            <button type="button" aria-expanded={open} className="flex h-8 min-w-0 cursor-pointer items-center gap-0.5 rounded-[8px] px-2 dc-focus-ring hover:bg-dc-background-mod-subtle" onClick={onNameClick}>
-              {badge && <span className="mr-1.5 flex shrink-0">{badge}</span>}
+            <button type="button" aria-label={`${serverName}, server actions`} aria-expanded={open} className="flex h-8 min-w-0 cursor-pointer items-center gap-0.5 rounded-[8px] px-2 dc-focus-ring hover:bg-dc-background-mod-subtle" onClick={onNameClick}>
+              {badge && <span className="mr-1.5 flex shrink-0 [--dc-server-badge-size:18px] [--dc-server-badge-sign:13px]">{badge}</span>}
               <span className="truncate">{serverName}</span>
               <Icon name={open ? 'chevron-small-up' : 'chevron-small-down'} size={16} className="shrink-0" />
             </button>
@@ -81,6 +83,8 @@ export interface ChannelListCategoryProps {
   muted?: boolean;
   /** Starts folded. Channels that are selected, connected or have something new stay visible. */
   defaultCollapsed?: boolean;
+  /** People in the hidden voice channels, shown below the folded category. Leave out the selected and connected channels. */
+  voiceUsers?: readonly User[];
   /** Draws it as if the pointer is over it, for screenshots. */
   hovered?: boolean;
   /** Called when a click folds or unfolds it. */
@@ -91,8 +95,18 @@ export interface ChannelListCategoryProps {
   children?: ReactNode;
 }
 
-export function ChannelListCategory({ name, editable, muted, defaultCollapsed = false, hovered, onToggle, onCreate, children }: ChannelListCategoryProps) {
+export function ChannelListCategory({ name, editable, muted, defaultCollapsed = false, voiceUsers, hovered, onToggle, onCreate, children }: ChannelListCategoryProps) {
   const [isCollapsed, setIsCollapsed] = useState(defaultCollapsed);
+  const list = useRef<HTMLDivElement>(null);
+
+  // People stay with a channel that stays. CSS cannot tell which channel is theirs.
+  useLayoutEffect(() => {
+    let isKept = false;
+    for (const row of list.current?.children ?? []) {
+      if (row.matches('[data-discord-voice-user]') || row.querySelector('[data-discord-voice-user]')) row.toggleAttribute('data-discord-keep', isKept);
+      else isKept = row.matches('[data-discord-keep]') || row.querySelector('[data-discord-keep]') !== null;
+    }
+  });
 
   function toggle() {
     setIsCollapsed(!isCollapsed);
@@ -113,7 +127,8 @@ export function ChannelListCategory({ name, editable, muted, defaultCollapsed = 
         </button>
         {editable && <ChannelAction icon="plus-medium" label="Create Channel" className="ml-auto flex size-6 items-center justify-center text-dc-channels" onClick={onCreate} />}
       </h2>
-      <div className={cn(isCollapsed && COLLAPSED_CLASS)}>{children}</div>
+      <div ref={list} className={cn(isCollapsed && COLLAPSED_CLASS)}>{children}</div>
+      {isCollapsed && voiceUsers && voiceUsers.length > 0 && <AvatarPile className="h-[34px] pl-4" users={voiceUsers} max={8} showVoiceIcon />}
     </section>
   );
 }
@@ -172,6 +187,17 @@ const CHANNEL_LABELS = {
   linked: 'Text (Linked to Game)',
 } as const satisfies Partial<Record<ChannelType, string>>;
 
+function channelLabel({ name, type = 'text', unread, mentionCount = 0, duration, ageRestricted, spoiler, private: isPrivate, userCount = 0, userLimit }: Omit<ChannelListItemProps, 'type'> & { type?: ChannelListItemProps['type'] | 'thread' }) {
+  const kind = type === 'linked' || type === 'rules' ? 'text' : type === 'announcements' ? 'announcement' : type;
+  const title = `${name} (${kind}${type === 'thread' ? '' : ' channel'})`;
+  const mentions = mentionCount > 0 ? `${mentionCount} ${mentionCount === 1 ? 'mention' : 'mentions'}` : undefined;
+  const capacity = userCount > 0 && userLimit && userLimit > 0 ? `${userCount} of ${userLimit} users` : undefined;
+  const parts = type === 'voice'
+    ? [title, mentions, unread && 'unread', capacity, duration && `call duration ${duration}`]
+    : [type !== 'stage' && type !== 'store' && (mentions ?? (unread && 'unread')), title];
+  return [...parts, ageRestricted && 'age-restricted', spoiler && 'spoiler', isPrivate && 'Private Channel (locked)'].filter(Boolean).join(', ');
+}
+
 export type ChannelListAction = 'chat' | 'invite' | 'edit' | 'status';
 
 /** The tooltip of the icon. Its order is not the order of the drawings: a locked channel says so even when the icon has a warning sign. */
@@ -201,7 +227,7 @@ export interface ChannelListItemProps {
   selected?: boolean;
   /** Makes the name and icon bright, for the voice channel you are in. */
   connected?: boolean;
-  /** Draws a small mark at the edge and makes the name bright. `muted` hides both. */
+  /** Draws a small mark at the edge and makes the name bright. `muted` hides both, and a voice channel or stage only has them while you are connected. */
   unread?: boolean;
   /** For a server that only notifies about mentions: the mark of `unread` is gray and the name stays gray. */
   onlyMentions?: boolean;
@@ -211,13 +237,13 @@ export interface ChannelListItemProps {
   muted?: boolean;
   /** How long people have been in the voice channel, such as `5:23`. It is green at the right. */
   duration?: string;
-  /** Turns the icon green, for a channel with an event going on. */
+  /** Marks an event in green on the icon and, for a voice channel, on the name. */
   live?: boolean;
   /** A second line: the status of a voice channel, in Discord Markdown, or the topic of a stage, as plain text. */
   subtext?: string;
   /** The people in a voice channel. It is drawn only together with `userLimit`. */
   userCount?: number;
-  /** How many people fit in a voice channel, drawn in a box beside `userCount`. */
+  /** How many people fit in a voice channel, drawn in a box beside `userCount`. A selected or locked channel leaves it out. */
   userLimit?: number;
   /** Adds a camera to the limit, when it is there because someone has their camera on. */
   videoLimit?: boolean;
@@ -239,18 +265,20 @@ export function ChannelListItem(props: ChannelListItemProps) {
   const { name, type = 'text', private: isPrivate, spoiler, locked, ageRestricted, selected, connected, unread, onlyMentions, mentionCount = 0, muted, duration, live, subtext, userCount = 0, userLimit, videoLimit, newCount = 0, badge, editable, hovered, onClick, onAction } = props;
   const isVoice = type === 'voice' || type === 'stage';
   const isStrong = selected || connected;
-  const isDimmed = muted && !isStrong;
-  const isLoud = ((unread && !onlyMentions) || mentionCount > 0) && !muted;
-  const isMarked = (unread || mentionCount > 0) && !muted;
-  const isKept = selected || connected || mentionCount > 0 || (isMarked && !isVoice);
-  const isIdle = mentionCount === 0 && userLimit === undefined && newCount === 0 && !badge && !duration;
   const isLocked = locked && isVoice;
+  const isDimmed = muted && !isStrong && !isLocked;
+  const isMarked = (unread || mentionCount > 0) && !muted && (!isVoice || connected);
+  const isLoud = isMarked && (!onlyMentions || mentionCount > 0);
+  const isKept = selected || connected || mentionCount > 0 || (isMarked && !isVoice);
+  const limit = isLocked || selected ? undefined : userLimit;
+  const posts = muted ? 0 : newCount;
+  const isIdle = mentionCount === 0 && limit === undefined && posts === 0 && !badge && !duration;
   const status = subtext && (type === 'voice' ? <MarkdownInline type="voice-status">{subtext}</MarkdownInline> : subtext);
   const canSetStatus = connected && type === 'voice' && editable && !isLocked;
   return (
     <div className="relative mx-2 py-px" data-discord-keep={isKept ? '' : undefined}>
       {isMarked && <span className={cn('absolute top-1/2 -left-[7px] h-2 w-1 -translate-y-1/2 rounded-r-[4px]', isLoud ? 'bg-dc-interactive-text-active' : 'bg-dc-channels')} />}
-      <div className={cn(ROW_CLASS, selected && ROW_SELECTED_CLASS, isLocked && 'cursor-not-allowed')} data-discord-hovered={hovered || undefined} {...toRowButton(onClick)}>
+      <div aria-label={channelLabel(props)} aria-current={selected ? 'page' : undefined} className={cn(ROW_CLASS, selected && ROW_SELECTED_CLASS, isLocked && 'cursor-not-allowed')} data-discord-hovered={hovered || undefined} {...toRowButton(onClick)}>
         <div className="flex items-center gap-2">
           <Tooltip label={describeChannel(props)} delay={TOOLTIP_DELAY_MS}>
             <ChannelIcon
@@ -259,18 +287,18 @@ export function ChannelListItem(props: ChannelListItemProps) {
               ageRestricted={ageRestricted}
               spoiler={spoiler}
               locked={locked}
-              className={cn(isLoud && 'text-dc-icon-subtle', isStrong && 'text-dc-icon-strong', isDimmed && 'text-dc-icon-muted opacity-50', live && 'text-dc-text-feedback-positive')}
+              className={cn(isLoud && 'text-dc-icon-subtle', isStrong && 'text-dc-icon-strong', isDimmed && 'text-dc-icon-muted opacity-50', type === 'voice' && (live || duration) && 'text-dc-text-feedback-positive', type === 'stage' && live && 'text-dc-green-360')}
             />
           </Tooltip>
           <Tooltip label={name} delay={TOOLTIP_DELAY_MS} whenTruncated>
-            <span className={cn(NAME_CLASS, isLoud && 'text-dc-interactive-text-active group-dc-hover/channel:text-dc-interactive-text-active', isStrong && 'text-dc-text-strong group-dc-hover/channel:text-dc-text-strong', isDimmed && 'text-dc-text-muted opacity-50')}>{name}</span>
+            <span className={cn(NAME_CLASS, isLoud && 'text-dc-interactive-text-active group-dc-hover/channel:text-dc-interactive-text-active', isStrong && 'text-dc-text-strong group-dc-hover/channel:text-dc-text-strong', isDimmed && 'text-dc-text-muted opacity-50', type === 'voice' && live && 'text-dc-text-feedback-positive group-dc-hover/channel:text-dc-text-feedback-positive')}>{name}</span>
           </Tooltip>
           {editable && !isLocked && (
-            <ChannelListItemActions isVoice={isVoice} className={cn(isStrong && isIdle ? 'flex' : 'hidden')} actionClassName={isStrong && ACTION_SELECTED_CLASS} onAction={onAction} />
+            <ChannelListItemActions type={type} className={cn(isStrong && isIdle ? 'flex' : 'hidden')} actionClassName={isStrong && ACTION_SELECTED_CLASS} onAction={onAction} />
           )}
           {!isIdle && (
             <span className={cn('ml-3 flex shrink-0 items-center', editable && !isLocked && 'group-dc-hover/channel:hidden')}>
-              <ChannelListItemInfo mentionCount={mentionCount} userCount={userCount} userLimit={userLimit} videoLimit={videoLimit} newCount={newCount} badge={badge} duration={duration} onlyMentions={onlyMentions} />
+              <ChannelListItemInfo mentionCount={mentionCount} userCount={userCount} userLimit={limit} videoLimit={videoLimit} newCount={posts} badge={badge} duration={duration} onlyMentions={onlyMentions} />
             </span>
           )}
         </div>
@@ -295,17 +323,17 @@ const stopAnd = (run: () => void) => (event: MouseEvent) => {
 };
 
 interface ChannelListItemActionsProps {
-  isVoice: boolean;
+  type: ChannelListItemProps['type'];
   className: string;
   actionClassName?: string | false;
   onAction?: (action: ChannelListAction) => void;
 }
 
-function ChannelListItemActions({ isVoice, className, actionClassName, onAction }: ChannelListItemActionsProps) {
+function ChannelListItemActions({ type, className, actionClassName, onAction }: ChannelListItemActionsProps) {
   return (
     <span className={cn('ml-1 shrink-0 gap-2 group-dc-hover/channel:flex', className)}>
-      {isVoice && <ChannelAction icon="chat" label="Open Chat" className={actionClassName} onClick={stopAnd(() => onAction?.('chat'))} />}
-      <ChannelAction icon="user-plus" label={isVoice ? 'Invite to Voice' : 'Invite to Channel'} className={actionClassName} onClick={stopAnd(() => onAction?.('invite'))} />
+      {(type === 'voice' || type === 'stage' || type === 'app') && <ChannelAction icon="chat" label="Open Chat" className={actionClassName} onClick={stopAnd(() => onAction?.('chat'))} />}
+      <ChannelAction icon="user-plus" label={type === 'voice' ? 'Invite to Voice' : 'Invite to Channel'} className={actionClassName} onClick={stopAnd(() => onAction?.('invite'))} />
       <ChannelAction icon="settings" label="Edit Channel" className={actionClassName} onClick={stopAnd(() => onAction?.('edit'))} />
     </span>
   );
@@ -329,6 +357,8 @@ export interface ChannelListLinkProps extends ComponentProps<'button'> {
   label: string;
   /** Draws the row as the open page. */
   selected?: boolean;
+  /** A mark at the left edge, for example when a new event is posted. */
+  unread?: boolean;
   /** A gray number at the right, such as how many events there are. Zero draws nothing. */
   count?: number;
   /** Draws it as if the pointer is over it, for screenshots. */
@@ -336,10 +366,11 @@ export interface ChannelListLinkProps extends ComponentProps<'button'> {
 }
 
 /** A page of the server above its channels. Children go to the right, such as a Badge. */
-export function ChannelListLink({ icon, label, selected, count = 0, hovered, children, ...props }: ChannelListLinkProps) {
+export function ChannelListLink({ icon, label, selected, unread, count = 0, hovered, children, className, ...props }: ChannelListLinkProps) {
   return (
-    <div className="mx-2 py-px">
-      <button type="button" data-discord-hovered={hovered || undefined} className={cn('dc-focus-ring', ROW_CLASS, 'w-full flex-row items-center gap-2 text-left', selected && ROW_SELECTED_CLASS)} {...props}>
+    <div className="relative mx-2 py-px">
+      {unread && <span className="absolute top-1/2 -left-[7px] h-2 w-1 -translate-y-1/2 rounded-r-[4px] bg-dc-interactive-text-active" />}
+      <button type="button" data-discord-hovered={hovered || undefined} className={cn('dc-focus-ring', ROW_CLASS, 'w-full flex-row items-center gap-2 text-left', selected && ROW_SELECTED_CLASS, className)} {...props}>
         <Icon name={icon} size={20} className={cn('shrink-0 text-dc-channel-icon', selected && 'text-dc-icon-strong')} />
         <span className={cn(NAME_CLASS, selected && NAME_STRONG_CLASS, selected && 'text-dc-interactive-text-active')}>{label}</span>
         {children}
@@ -358,7 +389,12 @@ export function ChannelListThreads({ children }: {
   /** A ChannelListThread for each thread of one channel, right after its ChannelListItem. */
   children: ReactNode;
 }) {
-  return <div>{children}</div>;
+  return (
+    <div className="relative">
+      <span className="absolute top-0 bottom-6 left-6 w-0.5 rounded-[2px] bg-dc-spine" />
+      {children}
+    </div>
+  );
 }
 
 export interface ChannelListThreadProps {
@@ -384,8 +420,8 @@ export function ChannelListThread({ name, selected, unread, mentionCount = 0, mu
     <div className="group/thread relative mr-2 ml-9 py-px" data-discord-keep={selected || isLoud ? '' : undefined}>
       <ChannelListThreadLine className="top-0" />
       <ChannelListThreadLine className="top-1.5 [transform:rotateX(180deg)_translateY(-9px)] group-last/thread:hidden" />
-      {isLoud && <span className="absolute top-1/2 -left-[35px] h-2 w-1 -translate-y-1/2 rounded-r-[4px] bg-dc-interactive-text-active" />}
-      <div className={cn(ROW_CLASS, 'flex-row items-center gap-2', selected && ROW_SELECTED_CLASS)} data-discord-hovered={hovered || undefined} {...toRowButton(onClick)}>
+      {isLoud && !selected && <span className="absolute top-1/2 -left-[35px] h-2 w-1 -translate-y-1/2 rounded-r-[4px] bg-dc-interactive-text-active" />}
+      <div aria-label={channelLabel({ name, type: 'thread', unread, mentionCount })} aria-current={selected ? 'page' : undefined} className={cn(ROW_CLASS, 'flex-row items-center gap-2', selected && ROW_SELECTED_CLASS)} data-discord-hovered={hovered || undefined} {...toRowButton(onClick)}>
         <span className={cn(NAME_CLASS, 'text-[14px]/[24px]', (selected || isLoud) && NAME_STRONG_CLASS, (selected || isLoud) && 'text-dc-interactive-text-active', muted && !selected && 'text-dc-text-muted opacity-50')}>{name}</span>
         {mentionCount > 0 && <NumberBadge count={mentionCount} />}
       </div>
@@ -415,7 +451,7 @@ export function ChannelListSkeleton({ banner }: ChannelListSkeletonProps) {
   return (
     <div aria-hidden className={cn('animate-[dc-channels-loading_5s_ease-in-out_infinite_alternate] overflow-hidden px-2 py-4', banner && 'pt-5')}>
       {SKELETON_GROUPS.map(({ id, widths }) => (
-        <div key={id} className="not-first:mt-[33px]">
+        <div key={id} className="not-first:mt-[35px]">
           <div className="mb-[18px] h-4 w-[77px] rounded-[4px] bg-dc-background-mod-strong" />
           {widths.map((width, index) => (
             <div key={index} className="mb-[18px] flex items-center">

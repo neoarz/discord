@@ -38,7 +38,7 @@ export interface ChatBoxReplyBarProps {
   mention?: boolean;
   /** Called by the switch with the new value for `mention`. */
   onMentionChange?: (mention: boolean) => void;
-  /** How many messages this chain of replies has. With it, a second line offers to start a thread. Discord shows it from 3 on. */
+  /** The number of replies including this one. From 3 on, a second line offers to start a thread. It counts up to 10. */
   chainLength?: number;
   /** Called by the button that cancels the reply. */
   onClose?: () => void;
@@ -74,11 +74,11 @@ export function ChatBoxReplyBar({ user, mention, chainLength, onMentionChange, o
         onClose={onClose}
         onTextClick={onOpen}
       >
-        Replying to <DisplayName roleColor={user.color} {...user.nameStyle} className="font-semibold">{user.name}</DisplayName>
+        Replying to <DisplayName roleColor={user.color} font={user.nameStyle?.font} className="text-dc-text [font-weight:600]">{user.name}</DisplayName>
       </ChatBoxBar>
-      {chainLength !== undefined && (
+      {chainLength !== undefined && chainLength >= 3 && (
         <button type="button" className="dc-focus-ring flex w-full cursor-pointer border-t border-dc-border-subtle py-[7px] text-start text-[14px]/[18px]" onClick={onCreateThread}>
-          <span className="ml-4 truncate">Want to make it easier to follow this chain of {chainLength} replies?</span>
+          <span className="ml-4 truncate">Want to make it easier to follow this chain of {Math.min(10, chainLength)} replies?</span>
           <span className="mx-2 font-semibold whitespace-nowrap text-dc-text-link">Create Thread</span>
         </button>
       )}

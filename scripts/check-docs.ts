@@ -25,36 +25,50 @@ function checkPage(folder: string, name: string, reference: Reference, anchors: 
   problems.push(...files.filter((file) => !listed.includes(file)).map((file) => `docs.md does not list the example ${file}`), ...listed.filter((file) => !files.includes(file)).map((file) => `docs.md lists the example ${file}, which does not exist`));
   const titles = ['Import', ...structures.map(({ title }) => title), ...blocks.flatMap((block) => (block.type === 'heading' ? [block.text.replace(/^[a-z0-9-]+: /, '')] : []))].map(toId);
   problems.push(...titles.filter((title, index) => titles.indexOf(title) !== index).map((title) => `two headings are named ${title}`));
-  return [...problems, ...checkLinks(blocks, name, anchors)];
+  const comments = structures.flatMap(({ fields }) => fields.flatMap(({ description }) => description ?? []));
+  return [...problems, ...checkLinks([...blocks.flatMap(textsOf), ...comments], name, anchors)];
 }
 
 function checkImports(text: string, names: ReadonlySet<string>): readonly string[] {
-  return [...text.matchAll(/(?<=['`])discord\/([\w./-]+)/g)].flatMap(([match, target = '']) => {
+  return [...text.matchAll(/(?<=['"`])discord\/([\w./-]+)/g)].flatMap(([match, target = '']) => {
     const isKnown = target.startsWith('assets/')
-      ? existsSync(target) || globSync(`${target}.*`).length > 0
+      ? globSync(`${target}{/,.png,.svg,.webp,.gif}`).length > 0
       : names.has(target) || ['styles.css', 'tailwind.css'].includes(target);
     return isKnown ? [] : [`the package has no ${match}`];
   });
 }
 
-function checkLinks(blocks: readonly MarkdownBlock[], name: string, anchors: ReadonlyMap<string, ReadonlySet<string>>): readonly string[] {
-  return blocks.flatMap(textsOf).flatMap(parseInline).flatMap((part) => {
+function checkLinks(texts: readonly string[], name: string, anchors: ReadonlyMap<string, ReadonlySet<string>>): readonly string[] {
+  return texts.flatMap(parseInline).flatMap((part) => {
     if (part.type !== 'link' || part.href.startsWith('http')) return [];
     const [path = '', anchor] = part.href.split('#');
     const target = path === '' ? name : path.replace('/components/', '');
-    const isKnown = (path !== '' && guides.has(path)) || (anchors.has(target) && (!anchor || anchors.get(target)?.has(anchor)));
+    const isKnown = path !== '' && guides.has(path) ? !anchor || headingsOfGuide(path).includes(anchor) : anchors.has(target) && (!anchor || anchors.get(target)?.has(anchor));
     return isKnown ? [] : [`the link ${part.href} leads nowhere`];
   });
 }
 
-export function checkDocs(group = '*'): readonly string[] {
+function headingsOfGuide(path: string): readonly string[] {
+  const file = `app/guides${path}.md`;
+  return existsSync(file) ? parseMarkdown(readFileSync(file, 'utf8')).flatMap((block) => (block.type === 'heading' ? [toId(block.text)] : [])) : [];
+}
+
+/** The ids of the headings on a page, as `app/content.server.ts` writes them: the first example stands above them, without its title. */
+function headingsOf(blocks: readonly MarkdownBlock[]): readonly string[] {
+  const titles = blocks.flatMap((block) => (block.type === 'heading' ? [block.text] : []));
+  const start = titles.indexOf('Examples');
+  const examples = start < 0 ? [] : titles.slice(start + 2).map((title) => title.replace(/^[a-z0-9-]+: /, ''));
+  return ['Import', ...(start < 0 ? titles : titles.slice(0, start)), ...(examples.length > 0 ? ['Examples', ...examples] : [])].map(toId);
+}
+
+function checkDocs(group = '*'): readonly string[] {
   const reference = readReference();
   const folders = new Map(globSync('components/*/*/index.tsx').map((path) => [path.split('/').at(-2) ?? '', path.replace('/index.tsx', '')]));
   const anchors = new Map([...folders].map(([name, folder]) => {
     const note = existsSync(`${folder}/docs.md`) ? parseMarkdown(readFileSync(`${folder}/docs.md`, 'utf8')) : [];
-    return [name, new Set([...(reference[name] ?? []).map(({ title }) => toId(title)), ...note.flatMap((block) => (block.type === 'heading' ? [toId(block.text)] : []))])] as const;
+    return [name, new Set([...(reference[name] ?? []).map(({ title }) => toId(title)), ...headingsOf(note)])] as const;
   }));
-  const guideProblems = group === '*' ? globSync('app/guides/*.md').flatMap((path) => checkLinks(parseMarkdown(readFileSync(path, 'utf8')), '', anchors).map((problem) => `${path}: ${problem}`)) : [];
+  const guideProblems = group === '*' ? globSync('app/guides/*.md').flatMap((path) => checkLinks(parseMarkdown(readFileSync(path, 'utf8')).flatMap(textsOf), '', anchors).map((problem) => `${path}: ${problem}`)) : [];
   const names = new Set(folders.keys());
   const importProblems = globSync(group === '*' ? ['README.md', 'app/guides/*.md', 'components/*/*/{index.tsx,docs.md}'] : [`components/${group}/*/{index.tsx,docs.md}`])
     .flatMap((path) => checkImports(readFileSync(path, 'utf8'), names).map((problem) => `${path}: ${problem}`));

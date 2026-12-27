@@ -4,6 +4,7 @@ import { Button } from '#components/button';
 import { Icon, type IconName } from '#components/icon';
 import { ServerIcon } from '#components/server-icon';
 import { Spinner } from '#components/spinner';
+import { Tooltip } from '#components/tooltip';
 
 const ACTIONS = [
   { name: 'send', icon: 'send-message', label: 'Send now' },
@@ -35,8 +36,8 @@ export interface ScheduledMessageProps {
   loading?: boolean;
   /** Called by the buttons with `send`, `edit`, `reschedule` or `cancel`. */
   onAction?: (action: ScheduledMessageAction) => void;
-  /** Called by the picture, the name and the line under it, to go to the channel or server. */
-  onNavigate?: (to: 'channel' | 'server') => void;
+  /** Called by the picture, the name and the line under it, to go to the scheduled channel. */
+  onNavigate?: (to: 'channel') => void;
   /** The Message that will be sent. */
   children: ReactNode;
   /** Classes for the card. */
@@ -44,6 +45,12 @@ export interface ScheduledMessageProps {
 }
 
 export function ScheduledMessage({ name, icon, subtext, iconUrl, type = 'channel', time, error, attachmentCount = 0, loading, onAction, onNavigate, children, className }: ScheduledMessageProps) {
+  const serverName = subtext?.split(' › ')[0] ?? name;
+  const picture = (
+    <button type="button" tabIndex={-1} aria-hidden className="shrink-0 cursor-pointer" onClick={() => onNavigate?.('channel')}>
+      {type === 'direct-message' ? <img className="size-8 rounded-full object-cover" src={iconUrl} alt="" /> : <ServerIcon name={serverName} src={iconUrl} size={32} className="rounded-[8px]" />}
+    </button>
+  );
   return (
     <article className={cn('mb-4 w-full overflow-clip rounded-[12px] border border-dc-border-subtle bg-dc-background-surface-higher font-dc text-dc-text', className)}>
       <div className="sticky -top-4 z-10">
@@ -52,16 +59,14 @@ export function ScheduledMessage({ name, icon, subtext, iconUrl, type = 'channel
           {error ?? `Message scheduled for ${time}`}
         </div>
         <header className="flex items-center gap-2 border-b border-dc-border-subtle bg-dc-background-surface-higher p-3">
-          <button type="button" tabIndex={-1} aria-hidden className="shrink-0 cursor-pointer" onClick={() => onNavigate?.(type === 'direct-message' ? 'channel' : 'server')}>
-            {type === 'direct-message' ? <img className="size-8 rounded-full object-cover" src={iconUrl} alt="" /> : <ServerIcon name={subtext?.split(' › ')[0] ?? name} src={iconUrl} size={32} className="rounded-[8px]" />}
-          </button>
-          <Icon name="chevron-small-right" size={12} className="shrink-0" />
+          {type === 'direct-message' ? picture : <Tooltip label={serverName}>{picture}</Tooltip>}
+          <Icon name="chevron-small-right" size={12} className="shrink-0 text-dc-interactive-icon" />
           <div className="flex min-w-0 grow flex-col justify-center overflow-hidden">
             <button type="button" className="dc-focus-ring group/name flex w-full min-w-0 cursor-pointer items-center rounded-[4px] text-left text-[16px]/[20px] font-semibold" onClick={() => onNavigate?.('channel')}>
-              {icon && <Icon name={icon} size={12} className="mr-1 shrink-0" />}
+              {icon && <Icon name={icon} size={12} className="mr-1 shrink-0 text-dc-interactive-icon" />}
               <span className="min-w-0 truncate group-hover/name:underline">{name}</span>
             </button>
-            {subtext && (type === 'direct-message' ? <span className="truncate text-[12px]/[16px]">{subtext}</span> : <button type="button" className="dc-focus-ring max-w-full cursor-pointer self-start truncate rounded-[4px] text-[12px]/[16px] hover:underline" onClick={() => onNavigate?.('server')}>{subtext}</button>)}
+            {subtext && (type === 'direct-message' ? <span className="truncate text-[12px]/[16px]">{subtext}</span> : <button type="button" className="dc-focus-ring max-w-full cursor-pointer self-start truncate rounded-[4px] text-[12px]/[16px] hover:underline" onClick={() => onNavigate?.('channel')}>{subtext}</button>)}
           </div>
           <div className="flex shrink-0 gap-2">
             {ACTIONS.map(({ name: action, icon: actionIcon, label }) => <Button key={action} variant="secondary" size="sm" icon={actionIcon} label={label} disabled={loading} onClick={() => onAction?.(action)} />)}
@@ -74,7 +79,7 @@ export function ScheduledMessage({ name, icon, subtext, iconUrl, type = 'channel
         <>
           <div className={cn('my-3 overflow-hidden *:mt-0!', attachmentCount > 0 && 'mb-0.5')}>{children}</div>
           {attachmentCount > 0 && (
-            <div className="mr-4 mb-3 flex items-center gap-1 pl-[72px] text-[14px]/[18px] text-dc-text-subtle">
+            <div className="mr-4 mb-3 flex items-center gap-1 pl-[72px] [div:has(>[data-discord-compact])+&]:pl-20 text-[14px]/[18px] text-dc-text-subtle">
               <Icon name="attachment" size={16} className="shrink-0 text-dc-text-muted" />
               {attachmentCount} {attachmentCount === 1 ? 'attachment' : 'attachments'}
             </div>

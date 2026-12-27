@@ -1,9 +1,10 @@
-import type { ComponentProps, ReactNode } from 'react';
+import { useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { cn } from '#utils';
 import { Icon, type IconName } from '#components/icon';
 import { ServerIcon } from '#components/server-icon';
 import { Tooltip } from '#components/tooltip';
 
+export { pickerCellId, pickerGridTarget, pickerSectionInView, PICKER_PULSE } from './expression-picker-grid';
 export { ExpressionPickerNitroBar, type ExpressionPickerNitroBarProps } from './expression-picker-nitro-bar';
 
 const TABS = [
@@ -17,33 +18,38 @@ export type ExpressionPickerTab = (typeof TABS)[number]['name'];
 export interface ExpressionPickerProps extends Omit<ComponentProps<'section'>, 'onSelect'> {
   /** The tab that is open. It does not choose the content, so change `children` with it. */
   tab: ExpressionPickerTab;
+  /** The tabs this chat allows. With just emoji, the window is 396 pixels tall without a tab row. */
+  tabs?: readonly ExpressionPickerTab[];
   /** Called with `gif`, `sticker` or `emoji` when you click a tab. */
   onSelect?: (tab: ExpressionPickerTab) => void;
 }
 
 /** Put an EmojiPicker, GifPicker or StickerPicker in it, for the selected tab. */
-export function ExpressionPicker({ tab, className, onSelect, children, ...props }: ExpressionPickerProps) {
+export function ExpressionPicker({ tab, tabs, className, onSelect, children, ...props }: ExpressionPickerProps) {
+  const onlyEmoji = tabs?.length === 1 && tabs[0] === 'emoji';
   return (
     <section
       aria-label="Expression Picker"
-      className={cn('grid h-[486px] w-[498px] grid-rows-[30px_minmax(0,1fr)] gap-3 overflow-hidden rounded-[8px] border border-dc-border-subtle bg-dc-background-surface-high pt-4 font-dc text-dc-text shadow-dc-high', className)}
+      className={cn('grid h-[486px] w-[498px] grid-rows-[30px_minmax(0,1fr)] gap-3 overflow-hidden rounded-[8px] border border-dc-border-subtle bg-dc-background-surface-high pt-4 font-dc text-dc-text shadow-dc-high', onlyEmoji && 'h-[396px] grid-rows-[minmax(0,1fr)]', className)}
       {...props}
     >
-      <div role="tablist" aria-label="Expression Picker Categories" className="flex gap-2 px-4">
-        {TABS.map(({ name, label }) => (
-          <button
-            key={name}
-            type="button"
-            role="tab"
-            aria-selected={tab === name}
-            className="dc-focus-ring cursor-pointer rounded-[8px] px-3 py-2 text-[14px]/[14px] font-semibold transition-colors duration-100 not-aria-selected:hover:bg-dc-control-secondary-background-hover not-aria-selected:active:bg-dc-control-secondary-background-active hover:text-dc-interactive-text-hover aria-selected:bg-dc-background-mod-normal aria-selected:text-dc-text-strong aria-selected:hover:bg-dc-background-mod-strong"
-            onClick={() => onSelect?.(name)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      <div role="tabpanel" className="relative min-h-0">{children}</div>
+      {!onlyEmoji && (
+        <div role="tablist" aria-label="Expression Picker Categories" className="flex gap-2 px-4">
+          {TABS.filter(({ name }) => !tabs || tabs.includes(name)).map(({ name, label }) => (
+            <button
+              key={name}
+              type="button"
+              role="tab"
+              aria-selected={tab === name}
+              className="dc-focus-ring cursor-pointer rounded-[8px] px-3 py-2 text-[14px]/[14px] font-semibold transition-colors duration-100 not-aria-selected:hover:bg-dc-control-secondary-background-hover not-aria-selected:active:bg-dc-control-secondary-background-active hover:text-dc-interactive-text-hover aria-selected:bg-dc-background-mod-normal aria-selected:text-dc-text-strong aria-selected:hover:bg-dc-background-mod-strong"
+              onClick={() => onSelect?.(name)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+      <div role={onlyEmoji ? undefined : 'tabpanel'} className="relative min-h-0">{children}</div>
     </section>
   );
 }
@@ -55,8 +61,53 @@ export interface ExpressionPickerServer {
   readonly iconUrl?: string;
 }
 
-export function ExpressionPickerRail({ className, ...props }: ComponentProps<'nav'>) {
-  return <nav aria-label="Categories" className={cn('w-12 overflow-y-auto bg-dc-background-base-lower p-2 pb-0 [scrollbar-width:none]', className)} {...props} />;
+export function ExpressionPickerRail({ className, shortcut, ...props }: ComponentProps<'nav'> & {
+  /** A button over the bottom of a long rail. It hides when the item at `index` comes into view. */
+  shortcut?: {
+    /** The section to jump to, counted from zero. */
+    index: number;
+    /** The icon of the shortcut. */
+    icon: IconName;
+    /** Its name for screen readers. */
+    label: string;
+    /** Scrolls the grid to the section. */
+    onClick: () => void;
+  };
+}) {
+  const rail = useRef<HTMLElement>(null);
+  const [hidden, setHidden] = useState(false);
+  const nav = (
+    <nav
+      aria-label="Categories"
+      ref={rail}
+      className={cn('w-12 overflow-y-auto bg-dc-background-base-lower p-2 pb-0 [scrollbar-width:none]', shortcut ? 'relative h-full' : className)}
+      onScroll={({ currentTarget }) => {
+        const target = shortcut && currentTarget.children[shortcut.index];
+        if (target) setHidden(target.getBoundingClientRect().top <= currentTarget.getBoundingClientRect().bottom - 48);
+      }}
+      {...props}
+    />
+  );
+  if (!shortcut) return nav;
+  return (
+    <div className={cn('relative min-h-0 overflow-hidden', className)}>
+      {nav}
+      <button
+        type="button"
+        aria-label={shortcut.label}
+        inert={hidden}
+        className={cn('dc-focus-ring absolute bottom-0 left-0 flex size-12 cursor-pointer items-center justify-center border-t border-dc-border-normal bg-dc-background-base-lower text-dc-interactive-text hover:text-dc-interactive-text-hover motion-safe:transition-[opacity,translate] motion-safe:duration-100', hidden && 'translate-y-12 opacity-0')}
+        onClick={() => {
+          shortcut.onClick();
+          const list = rail.current;
+          const target = list?.children[shortcut.index];
+          if (list && target) list.scrollTop += target.getBoundingClientRect().top - list.getBoundingClientRect().top;
+        }}
+      >
+        <Icon name={shortcut.icon} size={24} />
+      </button>
+    </div>
+  );
 }
 
 export interface ExpressionPickerRailItemProps extends Omit<ComponentProps<'button'>, 'children'> {
@@ -75,31 +126,30 @@ export interface ExpressionPickerRailItemProps extends Omit<ComponentProps<'butt
 }
 
 export function ExpressionPickerRailItem({ label, icon, server, image, selected, locked, className, ...props }: ExpressionPickerRailItemProps) {
-  return (
-    <Tooltip label={label} side="right">
-      <button
-        type="button"
-        aria-label={label}
-        aria-pressed={selected}
-        className={cn(
-          'group/rail dc-focus-ring relative mb-2 flex size-8 cursor-pointer items-center justify-center rounded-[4px] text-dc-interactive-text transition-colors duration-100',
-          !server && 'hover:bg-dc-interactive-background-hover hover:text-dc-interactive-text-hover aria-pressed:bg-dc-background-base-low aria-pressed:text-dc-interactive-text-active',
-          className,
-        )}
-        {...props}
-      >
-        <span aria-hidden className={cn('absolute -left-2 h-0 w-1 rounded-r-[4px] bg-dc-interactive-text-active transition-[height] duration-150 group-hover/rail:h-3', selected && 'h-5 group-hover/rail:h-5')} />
-        {icon && <Icon name={icon} size={24} />}
-        {server && <ServerIcon name={server.name} src={server.iconUrl} size={32} className="rounded-[10px]" />}
-        {image && <img className="size-8 object-contain" src={image} alt="" />}
-        {locked && (
-          <span className="absolute -right-px -bottom-px flex size-4 items-center justify-center rounded-full border border-dc-background-base-lowest bg-dc-background-base-low text-dc-icon-strong">
-            <Icon name="lock" size={10} />
-          </span>
-        )}
-      </button>
-    </Tooltip>
+  const button = (
+    <button
+      type="button"
+      aria-label={label}
+      aria-pressed={selected}
+      className={cn(
+        'group/rail dc-focus-ring relative mb-2 flex size-8 cursor-pointer items-center justify-center rounded-[4px] text-dc-interactive-text transition-colors duration-100',
+        !server && 'hover:bg-dc-interactive-background-hover hover:text-dc-interactive-text-hover aria-pressed:bg-dc-background-base-low aria-pressed:text-dc-interactive-text-active',
+        className,
+      )}
+      {...props}
+    >
+      <span aria-hidden className={cn('absolute -left-2 h-0 w-1 rounded-r-[4px] bg-dc-interactive-text-active transition-[height] duration-150 group-hover/rail:h-2.5', selected && 'h-6 group-hover/rail:h-6')} />
+      {icon && <Icon name={icon} size={24} />}
+      {server && <ServerIcon name={server.name} src={server.iconUrl} size={32} className={cn('rounded-[10px]', !server.iconUrl && 'bg-dc-background-base-low')} style={{ fontSize: 12 }} />}
+      {image && <img className="size-8 object-contain" src={image} alt="" />}
+      {locked && (
+        <span className="absolute -right-px -bottom-px flex size-4 items-center justify-center rounded-full border border-dc-background-base-lowest bg-dc-background-base-low text-dc-icon-strong">
+          <Icon name="lock" size={10} />
+        </span>
+      )}
+    </button>
   );
+  return icon ? button : <Tooltip label={label} side="right">{button}</Tooltip>;
 }
 
 export function ExpressionPickerRailSeparator() {
@@ -124,8 +174,8 @@ export function ExpressionPickerHeading({ children, icon, server, image, collaps
     <div className={cn('sticky top-0 z-1 flex h-8 items-center bg-dc-background-surface-high pr-1 pl-2', className)}>
       <button type="button" aria-expanded={!collapsed} className="dc-focus-ring flex min-w-0 cursor-pointer items-center rounded-[4px] text-[14px]/[18px] font-semibold text-dc-text transition-colors duration-125 hover:text-dc-interactive-text-active" {...props}>
         {icon && <Icon name={icon} size={16} className="shrink-0" />}
-        {server && <ServerIcon name={server.name} src={server.iconUrl} size={16} className="rounded-[5px]" />}
-        {image && <img className="size-4 object-contain" src={image} alt="" />}
+        {server && <ServerIcon name={server.name} src={server.iconUrl} size={16} className={cn('rounded-[5px]', !server.iconUrl && 'bg-dc-background-base-low')} style={{ fontSize: 12 }} />}
+        {image && <img className="size-3 object-contain" src={image} alt="" />}
         <span className="mx-1 truncate">{children}</span>
         <Icon name="chevron-small-down" size={16} className={cn('shrink-0 transition-transform duration-100', collapsed && '-rotate-90')} />
       </button>
@@ -167,6 +217,18 @@ const TAGS = {
   },
 } as const;
 
+export function ExpressionPickerNewBadge({ alignRight }: {
+  /** Puts the badge on the right when the row starts with older emoji. */
+  alignRight: boolean;
+}) {
+  return (
+    <span className={cn('absolute -bottom-4 z-1 flex h-4 w-[50px] items-center justify-center rounded-b-[4px] bg-[#2d7d46] text-[12px]/[16px] font-semibold text-white uppercase group-hover/new:bg-[#2d7d46]/50', alignRight && 'right-0')}>
+      <svg className="mr-0.5 size-3" viewBox={TAGS.new.viewBox} fill="currentColor" aria-hidden><path d={TAGS.new.path} /></svg>
+      New
+    </span>
+  );
+}
+
 export interface ExpressionPickerInspectorProps {
   /** The picture at the start, at most 28 pixels wide and tall. */
   children: ReactNode;
@@ -201,7 +263,7 @@ export function ExpressionPickerInspector({ children, title, source, server, ima
           {TAGS[tag].label}
         </span>
       )}
-      {!tag && server && <ServerIcon name={server.name} src={server.iconUrl} size={32} className="ml-2 rounded-[10px]" />}
+      {!tag && server && <ServerIcon name={server.name} src={server.iconUrl} size={32} className={cn('ml-2 rounded-[10px]', !server.iconUrl && 'bg-dc-background-base-low')} style={{ fontSize: 12 }} />}
       {!tag && image && <img className="ml-2 size-8 shrink-0 object-contain" src={image} alt="" />}
     </div>
   );

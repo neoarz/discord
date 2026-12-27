@@ -13,7 +13,7 @@ export interface SystemMessageNitroCardProps {
 
 export function SystemMessageNitroCard({ children, onGetNitro }: SystemMessageNitroCardProps) {
   return (
-    <div data-discord-system-message="" data-discord-group="" className="relative mt-[17px] rounded-r-[4px] py-0.5 pr-6 pl-[72px] hover:bg-dc-message-background-hover [[data-discord-system-message]+&]:mt-0">
+    <div data-discord-system-message="" data-discord-group="" className="relative mt-[17px] rounded-r-[4px] py-0.5 pr-6 pl-[72px] bg-linear-to-r from-dc-premium-tier-2-purple-for-gradients/8 to-dc-premium-tier-2-pink-for-gradients/8 before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-linear-to-t before:from-dc-premium-tier-2-purple-for-gradients before:via-dc-premium-tier-2-purple-for-gradients-2 before:to-dc-premium-tier-2-pink-for-gradients hover:from-dc-premium-tier-2-purple-for-gradients/20 hover:to-dc-premium-tier-2-pink-for-gradients/20 [[data-discord-system-message]+&]:mt-0">
       <span className="absolute inset-y-0 left-0 flex w-[72px] items-center justify-center text-dc-premium-nitro-pink-light"><Icon name="bell" size={24} /></span>
       <div className="w-fit pt-3">
         <div className="flex rounded-[8px] bg-dc-background-mod-normal p-4 text-[14px]/[18px] font-medium text-dc-text dc-light:bg-dc-background-base-low">
@@ -63,11 +63,11 @@ export function SystemMessageTrialCard({ userName, own, expired, hasNitro, expir
         {own ? `You sent ${userName} a Nitro Trial` : (
           <>{userName} sent you a Nitro Trial. <SystemMessageLink onClick={() => onAction?.('learn-more')}>Learn more</SystemMessageLink></>
         )}
-        <div className="mt-4 flex h-[200px] w-[580px] max-w-full items-center gap-6 rounded-[16px] bg-dc-background-mod-subtle px-6 py-7">
+        <div className="mt-4 flex h-[256px] w-[628px] max-w-full items-center gap-6 rounded-[16px] bg-dc-background-mod-subtle px-6 py-7">
           <img className="h-[84px] w-36 shrink-0" src={nitroTrialImage} alt="" />
           <div className="flex min-w-0 flex-col gap-6">
-            <div className="flex flex-col gap-1">
-              <div className="text-[14px]/[18px] font-semibold">{title}</div>
+            <div className="flex flex-col gap-3">
+              <div className="text-[16px]/[22px] font-semibold">{title}</div>
               <div className="text-dc-text-subtle">{description}</div>
             </div>
             <div className="flex items-center gap-6">

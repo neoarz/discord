@@ -12,14 +12,14 @@ For the picture of a server, use a [Server Icon](/components/server-icon). For s
 | `offline` | A gray ring |
 | `streaming` | A purple dot with a play sign |
 
-The dot is cut out of the picture, so it looks right on any background.
+Set `aria-label` to the name of the person, and the avatar adds their status for screen readers. Without it they skip the picture. It becomes a button when you pass `onClick`.
 
 ## The Dot Alone
 
 `AvatarStatus` draws only the dot, for example in a menu where people choose their status.
 
 ```tsx
-import { AvatarStatus } from '@/components/discord/avatar';
+import { AvatarStatus } from 'discord/avatar';
 
 <AvatarStatus status="idle" size={10} />
 ```
@@ -35,3 +35,5 @@ A green ring is for someone who talks, a blurple one for someone who plays a sou
 ### decoration: Decorations
 
 The decoration is larger than the picture, so leave some space around the avatar.
+
+The decorations of Discord come twice: `discord/assets/decorations/fox-hat` stands still and `discord/assets/decorations/fox-hat-moving` moves. Set `user.decoration` to the still picture and `user.movingDecoration` to the moving one for lists and messages.

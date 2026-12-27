@@ -32,7 +32,7 @@ export function ChatSafetyBanner({ title, image = safetyShieldImage, actions, on
       </div>
       {actions && <div className="flex items-center justify-end gap-2 [@media(max-width:860px)]:order-4 [@media(max-width:860px)]:w-full [@media(max-width:500px)]:grow">{actions}</div>}
       <button type="button" aria-label="Dismiss" className="dc-focus-ring cursor-pointer rounded-[4px] text-dc-text opacity-50 transition-opacity duration-200 hover:opacity-100 [@media(max-width:860px)]:ml-auto [@media(max-width:860px)]:self-start" onClick={onClose}>
-        <Icon name="x-small" size={24} />
+        <Icon name="x-small" size={24} className="opacity-50 transition-opacity duration-200 hover:opacity-100" />
       </button>
     </div>
   );

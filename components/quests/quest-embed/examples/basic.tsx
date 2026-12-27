@@ -8,7 +8,7 @@ export default function QuestEmbedBasic() {
         <QuestEmbed
           name="Fortnite"
           reward="700 Orbs"
-          description="Play Fortnite for 15 minutes with your Discord client open to unlock 700 Orbs."
+          description="Play Fortnite for 15 minutes with your Discord client open and win 700 Orbs."
           promoter="Epic Games"
           endsAt="1/8"
           image="/images/games/fortnite-art.webp"

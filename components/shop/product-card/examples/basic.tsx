@@ -1,9 +1,9 @@
 import { Avatar } from '#components/avatar';
 import { ProductCard } from '#components/product-card';
-import catEarsImage from '#assets/decorations/cat-ears.png';
-import foxHatImage from '#assets/decorations/fox-hat.png';
-import headsetImage from '#assets/decorations/headset.png';
-import cityscapeImage from '#assets/nameplates/cityscape.png';
+import catEarsImage from '#assets/decorations/cat-ears-moving.webp';
+import foxHatImage from '#assets/decorations/fox-hat-moving.webp';
+import headsetImage from '#assets/decorations/headset-moving.webp';
+import cityscapeImage from '#assets/nameplates/cityscape-moving.webp';
 
 const VARIANTS = [
   { label: 'Red', color: '#c0392b' },
@@ -19,7 +19,7 @@ export default function ProductCardBasic() {
       <ProductCard name="Fox Hat" price="$4.99" badge="New">
         <Avatar src="/avatars/neo.webp" size={96} decoration={foxHatImage} />
       </ProductCard>
-      <ProductCard name="Night Bundle" price="$9.99" fullPrice="$12.99" bundle wishlisted>
+      <ProductCard name="Night Bundle" price="$9.99" fullPrice="$12.99" bundle itemCount={3} wishlisted>
         <img className="absolute inset-0 size-full object-cover" src="/images/media/city.webp" alt="" />
       </ProductCard>
       <ProductCard name="Cityscape" orbPrice={1400} insufficientOrbs>
@@ -28,7 +28,7 @@ export default function ProductCardBasic() {
       <ProductCard name="Fox Hat" price="$4.99" hovered>
         <Avatar src="/avatars/neo.webp" size={96} decoration={foxHatImage} />
       </ProductCard>
-      <ProductCard name="Night Bundle" price="$9.99" fullPrice="$12.99" bundle hovered>
+      <ProductCard name="Night Bundle" price="$9.99" fullPrice="$12.99" bundle itemCount={3} hovered>
         <img className="absolute inset-0 size-full object-cover" src="/images/media/city.webp" alt="" />
       </ProductCard>
       <ProductCard name="Headset" price="$3.99" fullPrice="$4.99" variants={VARIANTS}>

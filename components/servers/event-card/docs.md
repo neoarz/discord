@@ -24,8 +24,10 @@ Which buttons the card has depends on the event and on what you may do. `onSelec
 | `interested` | Interested | The event is not `live` and you are not `visiting` |
 | `join` | Join, Listen In or Go To Channel | The event is `live` and not `external` |
 | `join-server` | Join Server | `visiting` is set |
-| `start`, `end` | Start or End Event | `editable` is set |
-| `edit` | Three dots | `editable` is set |
+| `start` | Start | `editable` and `canStart` before the event starts, unless canceled |
+| `end` | End Event | A live external event with `editable` |
+| `edit` | Three dots | Every list card |
+| `confirm-age` | Confirm age | A Stage with `ageNotice="confirm"` |
 | `location` | The name of the channel | The event is not `external` and not `locked` |
 
 The card does not change by itself. Set `interested` or `joined` again after the action. `copy-link` does not copy anything either; it only shows "Copied" for a second.
@@ -44,7 +46,7 @@ Set `recurrence` for the line under the time, and `occurrences` for the list of 
 />
 ```
 
-`onSelectOccurrence` is called with the date you click, and `onMoreOccurrence` with the one whose three dots you click. The card does not load more dates by itself: add them to `occurrences` in `onExpand`.
+`onSelectOccurrence` is called with the date you click, and `onMoreOccurrence` with the one whose three dots you click. The card does not load more dates by itself: add them to `occurrences` in `onExpand`. Set `expandable={false}` after the last date.
 
 ## Event Card Occurrence States
 

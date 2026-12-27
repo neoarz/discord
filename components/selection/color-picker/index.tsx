@@ -1,4 +1,4 @@
-import { useRef, useState, type ComponentProps, type RefObject } from 'react';
+import { useEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type RefObject } from 'react';
 import { cn } from '#utils';
 import { CustomColorPicker } from '#components/custom-color-picker';
 import { Icon } from '#components/icon';
@@ -10,6 +10,17 @@ const ROLE_COLORS = [
   '#11806a', '#1f8b4c', '#206694', '#71368a', '#ad1457', '#c27c0e', '#a84300', '#992d22', '#979c9f', '#546e7a',
 ];
 const ROLE_DEFAULT = '#99aab5';
+
+function moveSwatch(event: KeyboardEvent<HTMLDivElement>) {
+  const { key, currentTarget, target } = event;
+  if (key !== 'ArrowLeft' && key !== 'ArrowRight') return;
+  if (!(target instanceof HTMLButtonElement) || !target.hasAttribute('data-swatch')) return;
+  const swatches = [...currentTarget.querySelectorAll<HTMLButtonElement>('button[data-swatch]:enabled')];
+  const index = swatches.indexOf(target);
+  event.preventDefault();
+  event.stopPropagation();
+  swatches.at((index + (key === 'ArrowLeft' ? -1 : 1)) % swatches.length)?.focus();
+}
 
 const SWATCH = 'dc-focus-ring relative flex cursor-pointer outline-offset-2 items-center justify-center rounded-[8px] border disabled:cursor-not-allowed disabled:opacity-30';
 
@@ -60,16 +71,17 @@ export function ColorPicker({ color, defaultColor = ROLE_DEFAULT, defaultValue =
 
   return (
     <CloseOnLeave role="group" className={cn('font-dc', className)} isOpened={isOpened} onClose={() => setIsOpened(false)} {...props}>
-      <div className="flex flex-wrap gap-2.5">
+      <div className="flex flex-wrap gap-2.5" onKeyDown={moveSwatch}>
         {!singleRow && (
           <>
             <Tooltip label="Default" side="bottom">
-              <button type="button" aria-label="Default" aria-pressed={isDefault} disabled={disabled} className={cn(SWATCH, LARGE, 'border-transparent', getMarkColor(defaultColor))} style={{ backgroundColor: defaultColor }} onClick={() => change(defaultColor)}>
+              <button data-swatch type="button" aria-label="Default" aria-pressed={isDefault} disabled={disabled} className={cn(SWATCH, LARGE, 'border-transparent', getMarkColor(defaultColor))} style={{ backgroundColor: defaultColor }} onClick={() => change(defaultColor)}>
                 {isDefault && <Icon name="checkmark-large" size={26} />}
               </button>
             </Tooltip>
             <Tooltip label="Custom Color" side="bottom">
               <button
+                data-swatch
                 ref={customRef}
                 type="button"
                 aria-label="Custom Color"
@@ -87,13 +99,16 @@ export function ColorPicker({ color, defaultColor = ROLE_DEFAULT, defaultValue =
         )}
         <div className="flex min-w-0 flex-col gap-2.5">
           {rows.map((row, index) => (
-            <div key={index} className={cn('flex', singleRow ? 'gap-2' : 'h-5 flex-wrap gap-2.5 overflow-clip [overflow-clip-margin:6px]')}>
+            <div key={index} role={singleRow ? 'listbox' : undefined} aria-label={singleRow ? 'Pick a Color' : undefined} aria-orientation={singleRow ? 'horizontal' : undefined} className={cn('flex', singleRow ? 'gap-2' : 'h-5 flex-wrap gap-2.5 overflow-clip [overflow-clip-margin:6px]')}>
               {row.map((swatch) => (
                 <button
                   key={swatch}
+                  data-swatch
                   type="button"
                   aria-label={swatch}
-                  aria-pressed={swatch.toLowerCase() === current}
+                  role={singleRow ? 'option' : undefined}
+                  aria-selected={singleRow ? swatch.toLowerCase() === current : undefined}
+                  aria-pressed={singleRow ? undefined : swatch.toLowerCase() === current}
                   disabled={disabled}
                   className={cn(SWATCH, 'size-5 shrink-0 border-transparent', getMarkColor(swatch))}
                   style={{ backgroundColor: swatch }}
@@ -114,7 +129,8 @@ export function ColorPicker({ color, defaultColor = ROLE_DEFAULT, defaultValue =
 
 function ColorPickerPopover({ anchor, color, onChange }: { anchor: RefObject<HTMLElement | null>; color: string; onChange: (color: string) => void }) {
   const ref = useRef<HTMLDivElement>(null);
-  useSelectPopover(ref, anchor, undefined, false);
+  useSelectPopover(ref, anchor, undefined, false, 8);
+  useEffect(() => ref.current?.querySelector<HTMLInputElement>('input:not([type=range])')?.focus(), []);
   return (
     <div ref={ref} popover="manual" tabIndex={-1} className="fixed inset-auto m-0 overflow-visible border-0 bg-transparent p-0">
       <CustomColorPicker color={color} onChange={onChange} />
@@ -170,7 +186,10 @@ export function ColorPickerGradient({ value, defaultValue = ['#9e6bff', '#9fc1ff
   }
 
   return (
-    <div role="group" className={cn('flex gap-2.5 font-dc', className)} {...props}>
+    <div role="group" className={cn('flex gap-2.5 font-dc', className)} {...props} onKeyDown={(event) => {
+      props.onKeyDown?.(event);
+      if (!event.defaultPrevented) moveSwatch(event);
+    }}>
       <div className="relative h-[50px] w-[154px] shrink-0">
         <div className="size-full rounded-[4px]" style={{ background: `linear-gradient(90deg, ${start}, ${end})` }} />
         <div className="pointer-events-none absolute inset-0 flex items-center justify-between px-2">
@@ -186,6 +205,7 @@ export function ColorPickerGradient({ value, defaultValue = ['#9e6bff', '#9fc1ff
               return (
                 <button
                   key={name}
+                  data-swatch
                   type="button"
                   aria-label={name}
                   aria-pressed={isSelected}
@@ -212,7 +232,7 @@ function GradientColorButton({ label, color, disabled, onChange }: { label: stri
   return (
     <CloseOnLeave className="pointer-events-auto" isOpened={isOpened} onClose={() => setIsOpened(false)}>
       <Tooltip label={label} side="bottom">
-        <button ref={ref} type="button" aria-label={label} aria-expanded={isOpened} disabled={disabled} className={cn('dc-focus-ring flex size-[34px] cursor-pointer items-center justify-center rounded-full disabled:cursor-not-allowed disabled:opacity-30', isDark ? 'bg-white text-white' : 'bg-black text-black')} onClick={() => setIsOpened(!isOpened)}>
+        <button data-swatch ref={ref} type="button" aria-label={label} aria-expanded={isOpened} disabled={disabled} className={cn('dc-focus-ring flex size-[34px] cursor-pointer items-center justify-center rounded-full disabled:cursor-not-allowed disabled:opacity-30', isDark ? 'bg-white text-white' : 'bg-black text-black')} onClick={() => setIsOpened(!isOpened)}>
           <span className="flex size-8 items-center justify-center rounded-full shadow-[0_0_2px_rgb(0_0_0/0.05),0_0_13px_rgb(0_0_0/0.15)]" style={{ backgroundColor: color }}><Icon name="eye-dropper" size={14} /></span>
         </button>
       </Tooltip>
@@ -228,6 +248,7 @@ function CloseOnLeave({ isOpened, onClose, ...props }: ComponentProps<'div'> & {
       onKeyDown={(event) => {
         if (event.key !== 'Escape' || !isOpened) return;
         event.stopPropagation();
+        event.currentTarget.querySelector<HTMLButtonElement>('[aria-expanded=true]')?.focus();
         onClose();
       }}
       {...props}

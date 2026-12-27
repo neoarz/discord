@@ -5,14 +5,20 @@ An App File Upload is the field for files in a form that an app opens. Place it 
 The field reads the dropped or chosen files, but it does not keep them. Add them to `files` in `onSelect`, and take one out in `onRemove`.
 
 ```tsx
-const [files, setFiles] = useState([]);
-// Later, in what the component returns:
-<AppFileUpload
-  maxFiles={3}
-  files={files}
-  onSelect={(added) => setFiles([...files, ...added.map(({ name }) => ({ name }))])}
-  onRemove={(index) => setFiles(files.toSpliced(index, 1))}
-/>
+import { useState } from 'react';
+import { AppFileUpload, type AppFileUploadFile } from 'discord/app-file-upload';
+
+function Upload() {
+  const [files, setFiles] = useState<AppFileUploadFile[]>([]);
+  return (
+    <AppFileUpload
+      maxFiles={3}
+      files={files}
+      onSelect={(added) => setFiles([...files, ...added.map(({ name, type }) => ({ name, contentType: type }))])}
+      onRemove={(index) => setFiles(files.toSpliced(index, 1))}
+    />
+  );
+}
 ```
 
 When the files do not fit `maxFiles` or `fileTypes`, only `onReject` is called.

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { cn } from '#utils';
-import { AttachmentImageError } from '#components/attachment';
+import { AttachmentImageError, AttachmentLoading } from '#components/attachment';
 import { Icon } from '#components/icon';
 import { Tooltip } from '#components/tooltip';
 
@@ -27,22 +27,25 @@ export interface GifProps {
   className?: string;
 }
 
-export function Gif({ src, description = 'GIF', width = 400, height, playing = true, defaultFavorite, hovered, onOpen, onFavoriteChange, className }: GifProps) {
+export function Gif({ src, description, width = 400, height, playing = true, defaultFavorite, hovered, onOpen, onFavoriteChange, className }: GifProps) {
+  const [loadedSrc, setLoadedSrc] = useState<string>();
   const [failedSrc, setFailedSrc] = useState<string>();
-  if (failedSrc === src) return <AttachmentImageError width={width} height={height} alt={description} className={className} />;
+  if (failedSrc === src) return <AttachmentImageError width={width} height={height} alt={description ?? 'Image'} className={className} />;
   return (
-    <div data-discord-hovered={hovered || undefined} className={cn('group/gif relative w-fit overflow-hidden rounded-[8px]', className)} style={{ maxWidth: `min(100%, ${Math.min(550, width)}px)` }}>
+    <div data-discord-hovered={hovered || undefined} className={cn('group/gif relative w-fit overflow-hidden rounded-[8px]', loadedSrc !== src && 'bg-black/4', className)} style={{ maxWidth: `min(100%, ${Math.min(550, width)}px)` }}>
       <img
         className="block max-h-[350px] max-w-full cursor-pointer object-cover"
         src={src}
         width={height ? Math.min(width, 350 * width / height) : undefined}
         style={{ aspectRatio: height ? width / height : undefined }}
-        alt={description}
-        onClick={onOpen}
+        alt={description ?? 'Image'}
+        onLoad={() => setLoadedSrc(src)}
         onError={() => setFailedSrc(src)}
       />
+      {onOpen && <button type="button" aria-label={description || 'Image'} className="dc-focus-ring absolute inset-0 cursor-pointer rounded-[8px] outline-offset-[-3px]" onClick={onOpen} />}
+      {loadedSrc !== src && <AttachmentLoading key={src} />}
       {!playing && <GifTag className="absolute top-1.5 left-1.5 group-focus-within/gif:opacity-0 group-dc-hover/gif:opacity-0" />}
-      <span className="absolute top-1.5 left-1.5 -translate-y-4 opacity-0 group-focus-within/gif:translate-y-0 group-focus-within/gif:opacity-100 group-dc-hover/gif:translate-y-0 group-dc-hover/gif:opacity-100 motion-safe:transition-[translate,opacity] motion-safe:duration-[200ms,100ms]"><GifFavoriteButton defaultFavorite={defaultFavorite} onChange={onFavoriteChange} /></span>
+      <span className="absolute top-1.5 left-1.5 -translate-y-4 opacity-0 group-focus-within/gif:translate-y-0 group-focus-within/gif:opacity-100 group-dc-hover/gif:translate-y-0 group-dc-hover/gif:opacity-100 motion-safe:transition-[translate,opacity] motion-safe:duration-[200ms,100ms]"><GifFavoriteButton key={src} defaultFavorite={defaultFavorite} onChange={onFavoriteChange} /></span>
     </div>
   );
 }

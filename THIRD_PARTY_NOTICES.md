@@ -4,7 +4,7 @@ The [license](LICENSE) of this repository covers its own code only.
 
 ## Discord
 
-The gg sans and gg mono fonts and all icons, badges, stickers and other artwork in `assets` belong to Discord Inc. No license for them is granted here.
+The gg sans and gg mono fonts and all icons, badges, stickers and other artwork in `assets` and `public/images` belong to Discord Inc. The logos of payment methods and connections, and the pictures of games and GIFs, belong to their owners. No license for any of them is granted here.
 
 ## Docs site only
 

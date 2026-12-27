@@ -25,7 +25,7 @@ Set the fields that fit what the tab opens:
 | A person or group | `avatar` |
 | A page, such as Friends | `icon` |
 
-A tab has room for one thing at its end. Mentions come first, then `typing`, then `unread`, then `duration`. The selected tab only shows `duration`. While you point at a tab, a button takes this place: "Close Tab", which calls `onClose`, or "Tab actions" in a `pinned` tab, which calls `onMore`. When only one tab is open, it cannot be closed.
+A tab has room for one thing at its end. Mentions come first, then `typing`, then `unread`, then `duration`. The selected tab only shows `duration`. While you point at a tab, a button takes this place: "Close Tab", which calls `onClose`, or "Tab actions" in a `pinned` tab, which calls `onMore`. A middle click calls `onClose` even on a pinned tab. The only tab cannot be closed.
 
 The tooltips name the shortcuts for a new tab and for closing one. The component does not listen for these keys.
 

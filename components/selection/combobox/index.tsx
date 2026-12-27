@@ -1,6 +1,6 @@
 import { useId, useRef, useState, type ComponentProps, type KeyboardEvent } from 'react';
 import { cn } from '#utils';
-import { SelectBox, SelectList, SelectOptionContent, SelectTag, nextOption, selectValue, type SelectOption } from '#components/select';
+import { SelectBox, SelectList, SelectOptionContent, SelectTags, SelectValues, focusSelectTag, nextOption, selectValue, type SelectOption } from '#components/select';
 import { TEXT_INPUT_FIELD_CLASS } from '#components/text-input';
 import { rankOptions } from './combobox-ranking';
 
@@ -35,13 +35,14 @@ export interface ComboboxProps extends Omit<ComponentProps<'input'>, 'value' | '
   onQueryChange?: (query: string) => void;
 }
 
-export function Combobox({ options = [], value, defaultValue = [], defaultQuery = '', multiple = false, placeholder = 'Select...', clearable, wrapTags, showTags = true, showArrow, loading, maxVisible, open, disabled, onChange, onQueryChange, className, ...props }: ComboboxProps) {
+export function Combobox({ options = [], value, defaultValue = [], defaultQuery = '', multiple = false, placeholder = 'Select...', clearable, wrapTags, showTags = true, showArrow, loading, maxVisible, open, disabled, name, form, autoComplete, onBlur, onFocus, onClick, onKeyDown, onChange, onQueryChange, className, ...props }: ComboboxProps) {
   const [picked, setPicked] = useState<readonly string[]>([defaultValue].flat());
   const [query, setQuery] = useState(defaultQuery);
   const [isFiltered, setIsFiltered] = useState(defaultQuery !== '');
   const [isOpened, setIsOpened] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [highlight, setHighlight] = useState<string>();
+  const [usesMouse, setUsesMouse] = useState(true);
   const boxRef = useRef<HTMLDivElement>(null);
   const listId = useId();
   const values = value === undefined ? picked : [value].flat();
@@ -50,6 +51,9 @@ export function Combobox({ options = [], value, defaultValue = [], defaultQuery 
   const single = !multiple && !isFocused && query === '' ? selected[0] : undefined;
   const tags = multiple && showTags ? selected : [];
   const isOpen = open || (isOpened && !disabled);
+  const current = highlight ?? (multiple ? undefined : values[0]);
+  const index = found.findIndex((option) => selectValue(option) === current);
+  const activeIndex = index < 0 ? null : index;
   const activeOption = isOpened && !loading ? found[activeIndex ?? -1] : undefined;
 
   function change(next: readonly string[]) {
@@ -64,7 +68,7 @@ export function Combobox({ options = [], value, defaultValue = [], defaultQuery 
 
   function close() {
     setIsOpened(false);
-    setActiveIndex(null);
+    setHighlight(undefined);
     if (multiple) resetQuery();
   }
 
@@ -107,9 +111,12 @@ export function Combobox({ options = [], value, defaultValue = [], defaultQuery 
     }
   }
 
-  function handleKeyDown(event: KeyboardEvent) {
+  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+    onKeyDown?.(event);
+    if (event.defaultPrevented || props.readOnly) return;
     const { key } = event;
-    if (props.readOnly) return;
+    setUsesMouse(false);
     if (key === 'Escape' && isOpened) {
       event.stopPropagation();
       close();
@@ -117,22 +124,27 @@ export function Combobox({ options = [], value, defaultValue = [], defaultQuery 
       event.stopPropagation();
       clear();
     } else if (key === 'Enter') {
+      event.stopPropagation();
       if (isOpened) pick(activeOption);
       else setIsOpened(true);
     } else if (key === 'Backspace' && query === '' && tags.length > 0) {
-      change(values.slice(0, -1));
+      event.stopPropagation();
+      focusSelectTag(boxRef, -1);
     } else if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp'].includes(key) || (isOpened && (key === 'Home' || key === 'End'))) {
-      if (isOpened) setActiveIndex(nextOption(key, activeIndex, found.length));
+      if (isOpened || (activeIndex === null && (key === 'ArrowUp' || key === 'PageUp'))) {
+        const next = found[nextOption(key, activeIndex, found.length) ?? -1];
+        setHighlight(next && selectValue(next));
+      }
       setIsOpened(true);
     } else return;
     event.preventDefault();
   }
 
   return (
-    <div className={cn('w-full min-w-0 font-dc text-[16px]/[20px]', className)}>
+    <div className={cn('w-full min-w-0 font-dc text-[16px]/[20px]', className)} onPointerDown={() => setUsesMouse(true)} onPointerMove={() => setUsesMouse(true)}>
       <SelectBox ref={boxRef} isOpen={isOpen} disabled={disabled} readOnly={props.readOnly} invalid={props['aria-invalid'] === true} showArrow={showArrow} onClear={clearable && selected.length > 0 ? clear : undefined} onToggle={toggle}>
         <div className={cn('relative flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none]', tags.length > 0 && 'p-1', wrapTags && 'flex-wrap')}>
-          {tags.map((option) => <SelectTag key={selectValue(option)} option={option} disabled={disabled} onRemove={() => pick({ ...option, disabled: false })} />)}
+          <SelectTags box={boxRef} tags={tags} wrap={wrapTags} disabled={disabled} fixed={disabled || props.readOnly} onRemove={pick} />
           {single && <SelectOptionContent option={single} showDescription={false} className="pointer-events-none absolute inset-y-0 right-0 left-1 text-dc-text-strong" />}
           <input
             role="combobox"
@@ -140,6 +152,8 @@ export function Combobox({ options = [], value, defaultValue = [], defaultQuery 
             aria-haspopup="listbox"
             aria-autocomplete="list"
             aria-expanded={isOpen}
+            aria-busy={loading}
+            form={form}
             aria-controls={isOpen ? listId : undefined}
             aria-activedescendant={activeOption ? `${listId}-${activeIndex}` : undefined}
             autoComplete="off"
@@ -151,24 +165,31 @@ export function Combobox({ options = [], value, defaultValue = [], defaultQuery 
               setQuery(event.currentTarget.value);
               setIsFiltered(event.currentTarget.value !== '');
               onQueryChange?.(event.currentTarget.value);
-              setActiveIndex(null);
+              setHighlight(undefined);
               setIsOpened(true);
             }}
-            onFocus={startEditing}
-            onClick={() => {
+            onFocus={(event) => {
+              startEditing();
+              onFocus?.(event);
+            }}
+            onClick={(event) => {
+              onClick?.(event);
+              if (event.defaultPrevented) return;
               startEditing();
               setIsOpened(!props.readOnly);
             }}
-            onBlur={() => {
+            onBlur={(event) => {
               setIsFocused(false);
               hide();
+              onBlur?.(event);
             }}
             onKeyDown={handleKeyDown}
             {...props}
           />
         </div>
       </SelectBox>
-      {isOpen && <SelectList id={listId} anchor={open ? undefined : boxRef} options={found} emptyText={isFiltered ? `No results for ‘${query}’` : undefined} selected={values} activeIndex={activeIndex} multiple={multiple} loading={loading} maxVisible={maxVisible} onPick={pick} />}
+      <SelectValues name={name} form={form} disabled={disabled} autoComplete={autoComplete} options={options} multiple={multiple} values={values} onChange={change} />
+      {isOpen && <SelectList id={listId} tabIndex={-1} usesMouse={usesMouse} anchor={open ? undefined : boxRef} options={found} emptyText={isFiltered ? `No results for ‘${query}’` : undefined} selected={values} activeIndex={activeIndex} multiple={multiple} loading={loading} maxVisible={maxVisible} onPick={pick} />}
     </div>
   );
 }

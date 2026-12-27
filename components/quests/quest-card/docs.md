@@ -15,9 +15,9 @@ A `buttonLabel` takes the place of these texts. It also makes the button of an a
 
 With `linkLabel`, there is a second button before it, which calls `onLinkClick`. An accepted quest without a `buttonLabel` then shows only that one.
 
-## More Orbs with Nitro
+## More Orbs
 
-`bonus` draws a pill after the reward. It says "Unlock 1.2x", or with `nitro` only "1.2x" while the card glows. A click on it calls `onAction` with `bonus`.
+`bonus` draws a pill after the reward. It says "Unlock 1.2x", or with `nitro` only "1.2x" while the card glows. With `xboxGamePass` the pill is blue, with no wheel or glow. A click on it calls `onAction` with `bonus`.
 
 ## Examples
 
@@ -27,4 +27,4 @@ With `linkLabel`, there is a second button before it, which calls `onLinkClick`.
 
 ### problems: Progress Problems
 
-An `error` with a button for the details, and a `hint`. Discord shows them only until the quest makes progress.
+An `error` with a button for the details, and a `hint`. Set `progressing` while the quest is making progress to hide both. A saved percentage alone keeps the message visible. A finished quest hides it.

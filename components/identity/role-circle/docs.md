@@ -9,7 +9,7 @@ A Role Circle stands before the name of a role, as in a [Role Pill](/components/
 
 `RoleCircleOutlined` grows with the text around it and has an outline, so that a dark color stays visible.
 
-Both draw nothing without a `color`. For a role that has none, pass the gray `#99aab5`, as Role Pill does.
+Both draw nothing without a `color`. For a role that has none, pass the gray `#c4c9ce`, as Role Pill does.
 
 ## Examples
 

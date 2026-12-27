@@ -11,8 +11,10 @@ const TYPE_ENDINGS: Readonly<Record<string, readonly string[]>> = {
 };
 
 export interface AppFileUploadFile {
-  /** The name of the file. Its ending sets the icon. */
+  /** The name of the file. Its ending helps choose the icon. */
   readonly name: string;
+  /** The media type from File.type. It picks the icon for pictures, videos and Photoshop files. */
+  readonly contentType?: string;
   /** The URL of a small picture, for an image. */
   readonly src?: string;
 }
@@ -133,13 +135,13 @@ interface AppFileUploadRowProps {
   onRemove: () => void;
 }
 
-function AppFileUploadRow({ file: { name, src }, large, onRemove }: AppFileUploadRowProps) {
+function AppFileUploadRow({ file: { name, src, contentType }, large, onRemove }: AppFileUploadRowProps) {
   const size = large ? 'size-12' : 'size-8';
   return (
     <div className={cn('group/file relative flex min-w-0 items-center gap-3 rounded-[8px] border border-dc-border-subtle bg-dc-background-surface-higher p-2 font-dc text-dc-text', large && 'bg-dc-background-surface-highest')}>
-      {src ? <img className={cn('shrink-0 rounded-[4px] object-cover', size)} src={src} alt="" /> : <span className={cn('flex shrink-0 justify-center [&>svg]:h-full [&>svg]:w-auto', size)}><FileIcon name={name} /></span>}
+      {src ? <img className={cn('shrink-0 rounded-[4px] object-cover', size)} src={src} alt="" /> : <span className={cn('flex shrink-0 justify-center [&>svg]:h-full [&>svg]:w-auto', size)}><FileIcon name={name} contentType={contentType} /></span>}
       <span className={cn('line-clamp-2 min-w-0 font-medium wrap-anywhere', large ? 'text-[16px]/[20px]' : 'text-[12px]/[16px]')}>{name}</span>
-      <span className="absolute -top-1.5 -right-1.5 flex overflow-hidden rounded-[8px] bg-dc-background-surface-high opacity-0 shadow-dc-low outline outline-dc-border-subtle transition-opacity duration-100 ease-in-out group-focus-within/file:opacity-100 group-hover/file:opacity-100">
+      <span className="absolute -top-1.5 -right-1.5 flex overflow-hidden rounded-[8px] bg-dc-background-surface-high opacity-0 shadow-[var(--dc-shadow-border),var(--dc-shadow-low)] motion-safe:hover:shadow-[var(--dc-shadow-border),var(--dc-shadow-medium)] outline outline-dc-border-subtle transition-opacity duration-100 ease-in-out group-focus-within/file:opacity-100 group-hover/file:opacity-100">
         <Tooltip label="Remove">
           <button type="button" aria-label={`Remove ${name}`} className="cursor-pointer p-1.5 text-dc-control-critical-secondary-text outline-none hover:bg-dc-interactive-background-hover focus-visible:bg-dc-interactive-background-hover active:bg-dc-interactive-background-active active:pt-[7px] active:pb-[5px]" onClick={onRemove}>
             <Icon name="trash" size={16} className="block" />

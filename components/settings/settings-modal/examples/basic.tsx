@@ -18,7 +18,7 @@ const SECTIONS: readonly SettingsModalSection[] = [
     title: 'Experience',
     items: [
       { label: 'Voice & Video', icon: 'microphone' },
-      { label: 'Appearance', icon: 'paint-palette', subItems: ['Theme', 'Messages', 'Chat Box'] },
+      { label: 'Appearance', icon: 'paint-palette', subItems: ['Messages', 'Chat Box'] },
       { label: 'Accessibility', icon: 'accessibility' },
     ],
   },
@@ -32,7 +32,7 @@ const SECTIONS: readonly SettingsModalSection[] = [
 export default function SettingsModalBasic() {
   return (
     <div className="w-[640px] shrink-0">
-      <SettingsModal user={{ name: 'neo', avatar: '/avatars/neo.webp' }} sections={SECTIONS} selected="Appearance" defaultSubItem="Messages" className="h-[680px]">
+      <SettingsModal user={{ name: 'neo', avatar: '/avatars/neo.webp' }} sections={SECTIONS} selected="Appearance" className="h-[680px]">
         <SettingsPanel title="Appearance">
           <SettingsCategory title="Messages">
             <SettingsCategoryFieldSet title="Show images, videos, and lolcats...">

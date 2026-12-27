@@ -3,7 +3,7 @@ import { SystemMessage, SystemMessageAction, SystemMessageLink } from '#componen
 export default function SystemMessageCall() {
   return (
     <div className="w-[560px] pb-4">
-      <SystemMessage type="call" time="11:20 AM"><SystemMessageLink color="#3bc487">sam</SystemMessageLink> started a call. <SystemMessageAction>Join the call</SystemMessageAction></SystemMessage>
+      <SystemMessage type="call" time="11:20 AM"><SystemMessageLink color="#3bc487">sam</SystemMessageLink> started a call.<SystemMessageAction>Join the call</SystemMessageAction></SystemMessage>
       <SystemMessage type="call" time="11:21 AM"><SystemMessageLink color="#3bc487">sam</SystemMessageLink> started a call that lasted 42 minutes.</SystemMessage>
       <SystemMessage type="missed-call" time="11:22 AM">You missed a call from <SystemMessageLink>neo</SystemMessageLink> that lasted a few seconds.</SystemMessage>
       <SystemMessage type="voice" time="11:23 AM"><SystemMessageLink color="#3bc487">sam</SystemMessageLink> started <SystemMessageLink>a voice hangout</SystemMessageLink>.</SystemMessage>

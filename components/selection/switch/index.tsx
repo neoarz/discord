@@ -1,4 +1,4 @@
-import { useState, type ComponentProps, type ReactNode } from 'react';
+import { useId, useState, type ComponentProps, type ReactNode } from 'react';
 import { cn } from '#utils';
 
 export interface SwitchProps extends Omit<ComponentProps<'input'>, 'type'> {
@@ -20,6 +20,8 @@ const ICON_ANIMATIONS = [
 
 /** A native checkbox drawn as a switch: use `defaultChecked`, or `checked` with `onChange`. Children are the label on its left. */
 export function Switch({ description, showIcons, children, className, onChange, ...props }: SwitchProps) {
+  const labelId = useId();
+  const descriptionId = useId();
   const [isTouched, setIsTouched] = useState(false);
   const hasLabel = Boolean(children) || children === 0;
   const hasText = hasLabel || Boolean(description);
@@ -27,14 +29,16 @@ export function Switch({ description, showIcons, children, className, onChange, 
     <label className={cn('group/switch relative cursor-pointer has-disabled:cursor-not-allowed', hasText ? 'flex w-full justify-between gap-6 font-dc' : 'block w-fit', hasText && !description && 'items-center', className)}>
       {hasText && (
         <span className="flex min-w-0 flex-col gap-1 group-has-disabled/switch:opacity-50">
-          {hasLabel && <span className="text-[16px]/[20px] font-medium text-dc-text-strong">{children}</span>}
-          {description && <span className="max-w-[70ch] text-[14px]/[18px] text-dc-text-subtle">{description}</span>}
+          {hasLabel && <span id={labelId} className="text-[16px]/[20px] font-medium text-dc-text-strong">{children}</span>}
+          {description && <span id={descriptionId} className="max-w-[70ch] text-[14px]/[18px] text-dc-text-subtle">{description}</span>}
         </span>
       )}
       <input
         type="checkbox"
         role="switch"
         className="peer sr-only"
+        aria-labelledby={hasLabel && !props['aria-label'] ? labelId : undefined}
+        aria-describedby={description ? descriptionId : undefined}
         {...props}
         onChange={(event) => {
           setIsTouched(true);
@@ -45,7 +49,7 @@ export function Switch({ description, showIcons, children, className, onChange, 
         className={cn(
           'relative block h-6 w-12 shrink-0 rounded-[16px] border border-dc-switch-border bg-dc-switch-background peer-disabled:opacity-50',
           'peer-checked:border-dc-checkbox-border-selected peer-checked:bg-dc-background-brand peer-focus-visible:outline-4 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-dc-focus-ring',
-          'peer-enabled:peer-not-checked:group-hover/switch:border-dc-switch-border-hover peer-enabled:peer-checked:group-hover/switch:bg-dc-control-primary-background-hover',
+          'peer-enabled:peer-not-checked:group-hover/switch:border-dc-switch-border-hover peer-enabled:peer-checked:group-hover/switch:bg-dc-control-primary-background-hover peer-enabled:peer-checked:group-active/switch:bg-dc-switch-background-active',
           isTouched && 'animate-[dc-switch-off_0.3s_linear] group-has-checked/switch:animate-[dc-switch-on_0.3s_linear]',
         )}
       >

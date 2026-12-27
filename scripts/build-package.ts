@@ -9,7 +9,7 @@ const HIGHLIGHTER = '@discord/arborium-rt-wasm';
 
 /** A component of `components/buttons/button` is installed as `discord/button`, so its group is left out. */
 function targetOf(source: string): string {
-  const file = path.relative(COMPILED, source);
+  const file = path.relative(COMPILED, source).replaceAll('\\', '/');
   return file.startsWith('components/') ? file.split('/').slice(2).join('/') : path.basename(file);
 }
 

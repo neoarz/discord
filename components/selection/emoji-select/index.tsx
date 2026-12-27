@@ -43,12 +43,14 @@ export function EmojiSelect({ emoji, name, variant = 'button', label = variant =
     );
   }
   return (
-    <div data-discord-hovered={hovered || undefined} onMouseEnter={pickFace} className={cn('group/emoji relative flex h-10 min-w-[16ch] items-center gap-2 rounded-[8px] border border-dc-input-border bg-dc-input-background px-3 font-dc text-[16px]/[20px]', disabled && 'opacity-50', className)}>
-      <button type="button" aria-label={label} disabled={disabled} className={cn(button, 'absolute -inset-px rounded-[8px]')} {...props} />
-      {emoji ? <Emoji value={emoji} className="size-[19.25px] shrink-0" /> : <EmptyFace face={face} />}
-      <span className={cn('min-w-0 flex-1 truncate', emoji ? 'text-dc-text' : 'text-dc-text-muted')}>{emoji ? `:${name ?? findName(emoji) ?? 'emoji'}:` : label}</span>
+    <div data-discord-hovered={hovered || undefined} className={cn('group/field relative flex h-10 min-w-[16ch] items-center gap-2 rounded-[8px] border border-dc-input-border bg-dc-input-background px-3 font-dc text-[16px]/[20px]', disabled && 'opacity-50', className)}>
+      <button type="button" aria-label={label} disabled={disabled} className={cn(button, 'absolute -inset-px rounded-[8px]')} {...props}>
+        {!emoji && <span data-discord-hovered={hovered || undefined} onMouseEnter={pickFace} className="group/emoji absolute top-1/2 left-[13px] -translate-y-1/2"><EmptyFace face={face} /></span>}
+      </button>
+      {emoji && <Emoji value={emoji} className="pointer-events-none size-[19.25px] shrink-0" />}
+      <span className={cn('pointer-events-none min-w-0 flex-1 truncate', emoji ? 'text-dc-text' : 'pl-[26px] text-dc-text-muted')}>{emoji ? `:${name ?? findName(emoji) ?? 'emoji'}:` : label}</span>
       {emoji && onRemove && (
-        <button type="button" aria-label="Remove" disabled={disabled} className={cn(button, 'relative rounded-[4px] text-dc-icon-subtle opacity-0 group-dc-hover/emoji:opacity-100 enabled:hover:text-dc-icon-strong focus-visible:opacity-100')} onClick={onRemove}>
+        <button type="button" aria-label="Remove" disabled={disabled} className={cn(button, 'relative rounded-[4px] text-dc-icon-subtle opacity-0 group-dc-hover/field:opacity-100 enabled:hover:text-dc-icon-strong focus-visible:opacity-100')} onClick={(event) => { event.stopPropagation(); onRemove(); }}>
           <Icon name="circle-x" size={16} />
         </button>
       )}
@@ -67,7 +69,7 @@ const SMILE = 50;
 function EmptyFace({ face }: { face: number }) {
   const position = `${-(face % 20) * 18}px ${-Math.floor(face / 20) * 18}px`;
   return (
-    <span className="relative size-[18px] shrink-0 transition-[scale] duration-150 group-dc-hover/emoji:scale-[1.14]">
+    <span className="relative block size-[18px] shrink-0 transition-[scale] duration-150 group-dc-hover/emoji:scale-[1.14]">
       <span className={cn(FACE, "bg-(image:--dc-image-emoji-button) opacity-0 group-dc-hover/emoji:opacity-100")} style={{ backgroundPosition: position }} />
       <span className={cn(FACE, "bg-dc-interactive-text mask-(image:--dc-image-emoji-button-mask) group-dc-hover/emoji:opacity-0")} style={{ maskPosition: position }} />
     </span>

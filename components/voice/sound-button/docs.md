@@ -6,7 +6,7 @@ It is 148 pixels wide. Place several in a grid.
 
 - `locked` is for a sound that needs Nitro. The button can still be clicked, so `onClick` can open an offer
 - `unavailable` is for a sound that the server lost. The button cannot be clicked, and the tooltip says "Requires higher Server Boost Level"
-- `disabled` only dims the name and stops clicks
+- `disabled` dims the name and stops clicks, as while you are muted. You can still preview the sound and star it
 
 ## Examples
 

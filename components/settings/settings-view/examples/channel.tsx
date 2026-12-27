@@ -24,7 +24,7 @@ export default function SettingsViewChannel() {
   return (
     <div className="h-[420px] w-[640px] shrink-0">
       <SettingsView title={TITLE} tabs={TABS} selected="overview">
-        <SettingsViewHeader title="Overview" />
+        <SettingsViewHeader title="Overview" className="[&_h2]:font-medium" />
         <Field label="Channel Name"><TextInput defaultValue="general" /></Field>
       </SettingsView>
     </div>

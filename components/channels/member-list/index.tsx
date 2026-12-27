@@ -1,4 +1,4 @@
-import type { ComponentProps, KeyboardEvent, ReactNode } from 'react';
+import { useState, type ComponentProps, type KeyboardEvent, type ReactNode } from 'react';
 import { cn, moveFocus } from '#utils';
 import { AppTag } from '#components/app-tag';
 import { Avatar, type Status, type User } from '#components/avatar';
@@ -46,7 +46,9 @@ export interface MemberListItemProps {
   activity?: ReactNode;
   /** A small green icon before the activity, such as `game-controller`. */
   activityIcon?: IconName;
-  /** Draws the crown of the server owner. `lostPermission` hides it. */
+  /** Use the name effect and owner label of a group conversation. */
+  group?: boolean;
+  /** Draws the crown of the owner. `lostPermission` hides it. */
   owner?: boolean;
   /** Draws the Boost gem. Its tooltip shows this date, such as `Mar 3, 2025`. */
   boostingSince?: string;
@@ -57,7 +59,7 @@ export interface MemberListItemProps {
   /** Draws a phone in place of the dot, for someone who is `online` there. */
   mobile?: boolean;
   /** A Nameplate behind the row. */
-  nameplate?: Pick<NameplateProps, 'color' | 'image' | 'nameWidth'>;
+  nameplate?: Pick<NameplateProps, 'color' | 'image' | 'movingImage' | 'nameWidth'>;
   /** Draws the row as if the profile of the member is open. */
   selected?: boolean;
   /** Draws it as if the pointer is over it, for screenshots. */
@@ -68,8 +70,16 @@ export interface MemberListItemProps {
   children?: ReactNode;
 }
 
-export function MemberListItem({ user, status = 'online', activity, activityIcon, owner, boostingSince, lostPermission, typing, mobile, nameplate, selected, hovered, onClick, children }: MemberListItemProps) {
-  const name = <span className={cn('truncate font-medium', lostPermission && 'line-through')} ><DisplayName roleColor={user.color} {...user.nameStyle} className={cn(!user.nameStyle?.effect && 'text-inherit')}>{user.name}</DisplayName></span>;
+export function MemberListItem({ user, status = 'online', activity, activityIcon, group, owner, boostingSince, lostPermission, typing, mobile, nameplate, selected, hovered, onClick, children }: MemberListItemProps) {
+  const [over, setOver] = useState(false);
+  const ownerLabel = group ? 'Group Owner' : 'Server Owner';
+  const name = (
+    <span className={cn('truncate font-medium', lostPermission && 'line-through')}>
+      {group && user.nameStyle
+        ? <DisplayName {...user.nameStyle} animated={over || hovered}>{user.name}</DisplayName>
+        : <DisplayName roleColor={user.color} font={user.nameStyle?.font} glowing={over || hovered} className="text-inherit">{user.name}</DisplayName>}
+    </span>
+  );
 
   function openWithKeyboard(event: KeyboardEvent<HTMLDivElement>) {
     if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
@@ -83,19 +93,21 @@ export function MemberListItem({ user, status = 'online', activity, activityIcon
       tabIndex={0}
       onClick={onClick}
       onKeyDown={openWithKeyboard}
+      onMouseEnter={() => setOver(true)}
+      onMouseLeave={() => setOver(false)}
       data-discord-member=""
       data-discord-hovered={hovered || undefined}
       className={cn('group/member dc-focus-ring mx-2 cursor-pointer rounded-[8px] py-px -outline-offset-4', status === 'offline' && !selected && 'opacity-30 dc-hover:opacity-100')}
     >
       <div className={cn('relative isolate flex min-h-10 items-center rounded-[8px] px-2 py-1 text-dc-channels group-dc-hover/member:bg-dc-interactive-background-hover group-dc-hover/member:text-dc-interactive-text-hover group-active/member:text-dc-interactive-text-active group-active/member:bg-dc-interactive-background-active', nameplate && 'pr-8', selected && 'bg-dc-interactive-background-selected text-dc-interactive-text-active group-dc-hover/member:bg-dc-interactive-background-selected')}>
-        {nameplate && <Nameplate {...nameplate} type="list" selected={selected} hovered={hovered} />}
-        <Avatar src={user.avatar} status={status === 'offline' ? undefined : status} typing={typing} mobile={mobile} decoration={user.decoration} showStatusTooltip className="mr-3" />
+        {nameplate && <Nameplate {...nameplate} type="list" selected={selected} hovered={over || hovered} />}
+        <Avatar aria-label={user.name} src={user.avatar} status={status === 'offline' ? undefined : status} typing={typing} mobile={mobile} decoration={user.decoration} movingDecoration={over || hovered || selected ? user.movingDecoration : undefined} showStatusTooltip className="mr-3" />
         <div className="min-w-0">
           <div className="flex items-center">
             {lostPermission ? <Tooltip label={lostPermission}>{name}</Tooltip> : name}
             {children && <span className="my-px ml-1 flex shrink-0">{children}</span>}
             {user.app && <AppTag verified={user.app === 'verified'} size="sm" />}
-            {owner && !lostPermission && <Tooltip label="Server Owner"><Icon name="crown" size={14} role="img" aria-hidden={undefined} aria-label="Server Owner" className="ml-1 shrink-0 text-dc-text-feedback-warning" /></Tooltip>}
+            {owner && !lostPermission && <Tooltip label={ownerLabel}><Icon name="crown" size={14} role="img" aria-hidden={undefined} aria-label={ownerLabel} className="ml-1 shrink-0 text-dc-text-feedback-warning" /></Tooltip>}
             {boostingSince && <Tooltip label={`Server boosting since ${boostingSince}`}><Icon name="boost-gem" size={14} role="img" aria-hidden={undefined} aria-label={`Server boosting since ${boostingSince}`} className="relative -top-px ml-[3px] shrink-0 text-dc-guild-boosting-pink" /></Tooltip>}
           </div>
           {activity && (

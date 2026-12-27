@@ -15,7 +15,7 @@ It draws only the tabs, not what they open. Show the right view when `onSelect` 
 
 ## Headers and Separators
 
-A vertical bar can have headings and lines between its tabs. They are items of `tabs` with their own `type`.
+A vertical bar can have headings and lines between its tabs. They are items of `tabs` with their own `type`. Give a command such as Delete Server its own `onClick`. It gets a separate Tab stop and keeps the current page selected.
 
 ```tsx
 <TabBar
@@ -24,7 +24,7 @@ A vertical bar can have headings and lines between its tabs. They are items of `
     { type: 'header', label: 'Game Night' },
     { value: 'profile', label: 'Server Profile' },
     { type: 'separator' },
-    { value: 'delete', label: 'Delete Server', icon: 'trash', variant: 'danger' },
+    { value: 'delete', label: 'Delete Server', icon: 'trash', variant: 'danger', onClick: confirmDelete },
   ]}
 />
 ```
@@ -35,4 +35,4 @@ A vertical bar can have headings and lines between its tabs. They are items of `
 
 ### vertical: Settings Sidebar
 
-A column with headings, lines, icons and a red tab at the end.
+A column with headings, lines, icons and a red button at the end.

@@ -9,7 +9,7 @@ const kim = { name: 'kim', avatar: '/avatars/5.png' };
 export default function ChannelListVoice() {
   return (
     <ChannelList className="pb-4">
-      <ChannelListCategory name="Voice Channels" editable>
+      <ChannelListCategory name="Voice Channels" voiceUsers={[kim]} editable>
         <ChannelListItem name="Lounge" type="voice" connected subtext="Building a castle" duration="5:23" />
         <ChannelListVoiceUser user={neo} speaking><ServerTag name="GAME" badge="leaf" /></ChannelListVoiceUser>
         <ChannelListVoiceUser user={sam} muted deafened />

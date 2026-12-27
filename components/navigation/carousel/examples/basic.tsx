@@ -9,10 +9,5 @@ const SLIDES = [
 ));
 
 export default function CarouselBasic() {
-  return (
-    <div className="grid w-[352px] gap-6">
-      <Carousel aria-label="Events" slides={SLIDES} />
-      <Carousel aria-label="Events" slides={SLIDES} controls="over" defaultSelected={1} />
-    </div>
-  );
+  return <Carousel className="w-[352px]" aria-label="Events" slides={SLIDES} />;
 }

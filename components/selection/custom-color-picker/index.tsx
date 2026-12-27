@@ -8,11 +8,12 @@ interface Hsv {
   readonly brightness: number;
 }
 
-const HEX = /^#?([0-9a-f]{6})$/i;
+const HEX = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
 
 function toHsv(hex: string): Hsv | undefined {
-  const digits = HEX.exec(hex.trim())?.[1];
-  if (!digits) return undefined;
+  const code = HEX.exec(hex.trim())?.[1];
+  if (!code) return undefined;
+  const digits = code.length === 3 ? code.replace(/./g, '$&$&') : code;
   const [red = 0, green = 0, blue = 0] = [0, 2, 4].map((start) => parseInt(digits.slice(start, start + 2), 16) / 255);
   const brightness = Math.max(red, green, blue);
   const range = brightness - Math.min(red, green, blue);
@@ -40,29 +41,55 @@ export interface CustomColorPickerProps extends Omit<ComponentProps<'div'>, 'col
   defaultColor?: string;
   /** Hex codes for a row of swatches under the code field. */
   suggestedColors?: readonly string[];
-  /** Called with the new hex code while someone drags, types a full code or clicks a swatch. */
+  /** Reports each move during a drag instead of waiting for release. */
+  eagerUpdate?: boolean;
+  /** Called with the hex code after a drag, a full code or a swatch click. */
   onChange?: (color: string) => void;
   /** Called by the eyedropper button in the code field, shown only when this is set. Picking the color is up to you. */
   onPickFromScreen?: () => void;
 }
 
-export function CustomColorPicker({ color, defaultColor = '#5865f2', suggestedColors = [], onChange, onPickFromScreen, className, ...props }: CustomColorPickerProps) {
+export function CustomColorPicker({ color, defaultColor = '#5865f2', suggestedColors = [], eagerUpdate = false, onChange, onPickFromScreen, className, ...props }: CustomColorPickerProps) {
   const [picked, setPicked] = useState<Hsv>(() => toHsv(defaultColor) ?? { hue: 0, saturation: 0, brightness: 0 });
   const [draft, setDraft] = useState<string>();
-  const outside = color === undefined || color.toLowerCase() === toHex(picked) ? undefined : toHsv(color);
+  const [dragging, setDragging] = useState(false);
+  const [previous, setPrevious] = useState(color);
+  if (previous !== color) {
+    setPrevious(color);
+    if (color?.toLowerCase() !== toHex(picked)) setDraft(undefined);
+    if (color && color.toLowerCase() !== toHex(picked)) {
+      setPicked(toHsv(color) ?? picked);
+      setDragging(false);
+    }
+  }
+  const outside = dragging || color === undefined || color.toLowerCase() === toHex(picked) ? undefined : toHsv(color);
   const current = outside ?? picked;
   const hex = toHex(current);
 
-  function change(next: Hsv) {
+  function change(next: Hsv, preview = false) {
     setPicked(next);
-    onChange?.(toHex(next));
+    if (!preview || eagerUpdate) onChange?.(toHex(next));
   }
 
-  function moveOnField({ currentTarget, clientX, clientY, buttons, pointerId, type }: PointerEvent<HTMLElement>) {
+  function startDrag({ currentTarget, pointerId }: PointerEvent<HTMLElement>) {
+    currentTarget.setPointerCapture(pointerId);
+    setDraft(undefined);
+    setDragging(true);
+    setPicked(current);
+  }
+
+  function finishDrag() {
+    if (dragging && !eagerUpdate) onChange?.(hex);
+    setDragging(false);
+  }
+
+  function moveOnField(event: PointerEvent<HTMLElement>) {
+    const { currentTarget, clientX, clientY, buttons, pointerId, type } = event;
     if (buttons !== 1) return;
-    if (type === 'pointerdown') currentTarget.setPointerCapture(pointerId);
+    if (type === 'pointerdown') startDrag(event);
+    else if (!currentTarget.hasPointerCapture(pointerId)) return;
     const { left, top, width, height } = currentTarget.getBoundingClientRect();
-    change({ ...current, saturation: clamp((clientX - left) / width), brightness: 1 - clamp((clientY - top) / height) });
+    change({ ...current, saturation: clamp((clientX - left) / width), brightness: 1 - clamp((clientY - top) / height) }, true);
   }
 
   function handleKeyDown(event: KeyboardEvent) {
@@ -84,6 +111,8 @@ export function CustomColorPicker({ color, defaultColor = '#5865f2', suggestedCo
           className="dc-focus-ring relative h-[150px] cursor-crosshair touch-none rounded-[3px] bg-(--picker-hue) bg-[linear-gradient(to_top,#000,transparent),linear-gradient(to_right,#fff,transparent)]"
           onPointerDown={moveOnField}
           onPointerMove={moveOnField}
+          onPointerUp={finishDrag}
+          onPointerCancel={() => setDragging(false)}
           onKeyDown={handleKeyDown}
         >
           <span className="absolute size-1 -translate-1/2 rounded-full shadow-[0_0_0_1.5px_#fff,inset_0_0_1px_1px_rgb(0_0_0/0.3),0_0_1px_2px_rgb(0_0_0/0.4)]" style={{ left: `${current.saturation * 100}%`, top: `${(1 - current.brightness) * 100}%` }} />
@@ -96,7 +125,10 @@ export function CustomColorPicker({ color, defaultColor = '#5865f2', suggestedCo
             max={359}
             value={Math.round(current.hue)}
             className="peer absolute inset-0 m-0 size-full cursor-crosshair opacity-0"
-            onChange={({ currentTarget }) => change({ ...current, hue: currentTarget.valueAsNumber })}
+            onPointerDown={startDrag}
+            onPointerUp={finishDrag}
+            onPointerCancel={() => setDragging(false)}
+            onChange={({ currentTarget }) => change({ ...current, hue: currentTarget.valueAsNumber }, dragging)}
           />
           <span className="pointer-events-none absolute -top-[3px] h-4 w-2 -translate-x-0.5 rounded-[3px] bg-white shadow-[0_0_2px_rgb(0_0_0/0.6)] outline-dc-focus-ring peer-focus-visible:outline-2" style={{ left: `${(current.hue / 360) * 100}%` }} />
         </div>

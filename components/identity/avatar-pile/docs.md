@@ -1,5 +1,7 @@
 An Avatar Pile shows who is somewhere, such as the people in a voice channel, in little space. Discord draws one in the [Server List](/components/server-list) and the [Quick Switcher](/components/quick-switcher).
 
+Pass `showNames` for tooltips. The Quick Switcher and Unread Bar use `look="compact"`, with 4 pixels of overlap.
+
 For one person, use an [Avatar](/components/avatar).
 
 ## Free Places
@@ -20,7 +22,7 @@ The last circle holds a number when there are more people than pictures.
 | `count` below `max` | How many are missing from `users`, such as `+2` |
 | `count` of `max` or more | `max` with a plus sign, such as `4+` |
 
-With exactly `max` people in `users`, all of them are drawn. A higher `count` then adds the number as one more circle.
+At `max={0}` only the count is drawn. With exactly `max` people in `users`, all of them are drawn. A higher `count` then adds the number as one more circle.
 
 <Info>
 The names of the `users` must be different. They are used as keys.

@@ -9,14 +9,14 @@ It only shows the tiles. It does not change the colors of the page.
 
 ## The Custom Theme Tile
 
-The first tile is for a theme people make themselves. It always calls `onSelect` with `Custom Theme`. Without `custom` it does not become selected, so use the call to open your editor.
+The first tile is for a theme people make themselves. It always calls `onSelect` with `Custom Theme`. Use the call to open your editor. A check appears only when a custom theme is active and `custom` supplies its colors.
 
 ## Themes in Other Places
 
 `COLOR_THEME_PICKER_THEMES` holds Discord's themes. `colorThemePickerBackground` gives the CSS background of one, with the shade Discord puts over it.
 
 ```tsx
-import { COLOR_THEME_PICKER_THEMES, colorThemePickerBackground } from '@/components/discord/color-theme-picker';
+import { COLOR_THEME_PICKER_THEMES, colorThemePickerBackground } from 'discord/color-theme-picker';
 
 {COLOR_THEME_PICKER_THEMES.map((theme) => (
   <div key={theme.name} className="size-12" style={{ background: colorThemePickerBackground(theme) }} />

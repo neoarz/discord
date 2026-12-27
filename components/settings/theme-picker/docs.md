@@ -10,7 +10,9 @@ The picker remembers the selected theme itself: set the first one with `defaultV
 | `ash` | Ash | Dark gray |
 | `dark` | Dark | Almost black |
 | `onyx` | Onyx | Black |
-| `system` | Sync with computer | The color of the current theme, with an arrow |
+| `system` | Sync with computer | Light or dark to match the computer, with an arrow |
+
+Use `systemTheme` to show a different preference on the Sync with computer tile. The left and right arrows move focus. Press Enter or Space to choose a new theme.
 
 ## Tiles of Your Own
 

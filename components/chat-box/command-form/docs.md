@@ -5,7 +5,7 @@ A `CommandFormBar` explains the command or the option you are filling in. Pass i
 ## Name, Options and Bar
 
 ```tsx
-<ChatBox bars={<CommandFormBar title="message" description="What to remind them about" />}>
+<ChatBox command={{ icon: <img src="/avatars/bored.webp" alt="bored" />, showEmoji: true }} bars={<CommandFormBar title="message" description="What to remind them about" />}>
   <CommandForm
     name="remind"
     options={[
@@ -16,6 +16,8 @@ A `CommandFormBar` explains the command or the option you are filling in. Pass i
   />
 </ChatBox>
 ```
+
+Pass the app icon in `command`. Set `showEmoji` while filling in an option, except for files.
 
 It is a drawing of the form. You cannot type in the options, so set each `value` yourself.
 

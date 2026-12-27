@@ -68,6 +68,6 @@ With `open` and `multiple`. The selected option is a tag in the field.
 
 ### people-and-roles: People and Roles
 
-A click on a tag removes it.
+A click on a tag removes it. From an empty search box, press Left to focus the last tag. Move between tags with Left and Right, and remove one with Backspace or Delete.
 
 ### channels: Channels

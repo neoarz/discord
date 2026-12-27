@@ -31,7 +31,7 @@ To hide only the picture, set `spoiler` or `sensitive`. Both blur it: the first 
 
 ## Tags Alone
 
-`ForumPostTags` draws only the row of tags, with the same `tags`, `pinned` and `filteredTags`. Set `raised` to place it on top of a picture.
+`ForumPostTags` draws only the row of tags, with the same `tags` and `pinned`. Set `raised` to place it on top of a picture.
 
 ```tsx
 <ForumPostTags tags={[{ name: 'Strategy' }]} pinned />

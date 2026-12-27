@@ -7,7 +7,7 @@ Each icon is a tile from the [Theme Picker](/components/theme-picker), with its 
 Pass `icons` to change the list. Discord's own are exported, so you can add to them.
 
 ```tsx
-import { APP_ICON_PICKER_ICONS, AppIconPicker } from '@/components/discord/app-icon-picker';
+import { APP_ICON_PICKER_ICONS, AppIconPicker } from 'discord/app-icon-picker';
 
 <AppIconPicker icons={[...APP_ICON_PICKER_ICONS, { name: 'Game Night', image: '/images/servers/game-night.webp' }]} />
 ```

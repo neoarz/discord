@@ -12,7 +12,7 @@ The initials get smaller when there are more of them. Icons of 16, 20, 24, 30, 5
 Punctuation stays, as in Discord: `Game Night!` becomes `GN!`. Use `serverInitials` when you need the letters without the icon.
 
 ```tsx
-import { serverInitials } from '@/components/discord/server-icon';
+import { serverInitials } from 'discord/server-icon';
 
 serverInitials('Game Night!'); // GN!
 ```

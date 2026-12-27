@@ -39,18 +39,18 @@ export function UnsavedChangesBar({ saving, emphasized, error, disabled, showRes
     <div
       role="status"
       className={cn(
-        'overflow-hidden rounded-[8px] border border-dc-border-subtle bg-dc-background-surface-highest py-2.5 pr-2.5 pl-4 font-dc shadow-[0_2px_10px_0_var(--dc-opacity-black-20)] transition-colors duration-200 dc-light:shadow-[0_2px_10px_0_var(--dc-opacity-black-8)]',
+        'overflow-hidden rounded-[8px] border border-dc-border-subtle bg-dc-background-surface-highest py-2.5 pr-2.5 pl-4 font-dc transition-colors duration-200',
         emphasized && 'border-dc-border-feedback-critical bg-dc-notice-background-critical',
         className,
       )}
     >
       <div className="flex items-center justify-between">
-        <span className="min-w-0 truncate text-[16px]/[20px] font-medium text-white dc-light:text-dc-text">{error ?? children}</span>
+        <span className="min-w-0 truncate text-[16px]/[20px] text-white dc-light:text-dc-text">{error ?? children}</span>
         <span className="flex shrink-0 justify-end gap-2.5">
           {showReset && <Button variant="secondary" size="sm" className="border-0 bg-transparent px-0 text-dc-brand-360 dc-light:text-dc-text enabled:hover:bg-transparent enabled:hover:underline enabled:active:bg-transparent" onClick={onReset}>{resetLabel}</Button>}
           {showSave && (
             <Tooltip label={saveTooltip}>
-              <span className="inline-flex"><Button variant={saveVariant} size="sm" loading={saving} disabled={disabled} onClick={onSave}>{saveLabel}</Button></span>
+              <span className="inline-flex"><Button variant={saveVariant} size="sm" loading={saving && !disabled} disabled={disabled} onClick={onSave}>{saveLabel}</Button></span>
             </Tooltip>
           )}
         </span>

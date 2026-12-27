@@ -4,7 +4,7 @@ import { ExpressionPicker } from '#components/expression-picker';
 const PICTURES = ['cassette', 'banana', 'plant', 'crane', 'snail', 'duck', 'donut', 'disco', 'cat', 'capybara'];
 const EMOJI: readonly EmojiPickerEmoji[] = Array.from({ length: 40 }, (_, index) => {
   const picture = PICTURES[index % PICTURES.length];
-  return { value: `/images/emoji/${picture}.png`, name: `${picture}_${index}`, locked: true };
+  return { value: `/images/emoji/${picture}.png`, name: `${picture}_${index}` };
 });
 const SERVERS = ['Music', 'Art Club', 'Book Club', 'Chess Club', 'Game Night', 'Movie Club'];
 

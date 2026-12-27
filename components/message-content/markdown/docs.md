@@ -147,7 +147,9 @@ You can also use your own pictures and [icons](/components/icon). Discord does n
 | Name | Used for | Not formatted |
 |---|---|---|
 | `message` | A message from a person | Emoji in links with your own words |
+| `automod` | A message stopped by AutoMod | Bare URLs, masked links, headings, lists and game mentions |
 | `app-message` | A message from an app | Everything works |
+| `text-display` | Text in an app component | Keeps shared game server links |
 | `embed` | The description of an embed | Everything works |
 | `embed-field` | The value of an embed field | Headings |
 | `embed-title` | The title of an embed, and the names of its fields | Headings, lists, small text, code blocks, links with your own words, and mentions of people and roles |
@@ -156,7 +158,7 @@ You can also use your own pictures and [icons](/components/icon). Discord does n
 | `reply` | The line above a reply | Quotes. Code blocks look like inline code |
 | `thread-preview` | The last message of a thread | The same as `reply`, and headings and lists |
 | `preview` | The last message in a list of conversations | The same as `thread-preview`, and all links |
-| `event` | The description of an event | Quotes and code blocks |
+| `event` | The description of an event | Quotes, code blocks and game mentions |
 | `bio` | The text on a profile | Headings, lists, code blocks, links with your own words, and mentions of people and roles |
 | `topic` | The topic of a channel | Headings, lists, small text, quotes and all code |
 | `voice-status` | The status of a voice channel | The same as `topic`, and web links and mentions of people, roles and channels |

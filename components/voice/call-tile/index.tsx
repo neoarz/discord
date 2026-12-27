@@ -18,9 +18,11 @@ const CONNECTIONS = {
 const TILE_COLOR = '#121214';
 
 export interface CallTileProps extends CallTileFrameProps {
+  /** The person is the main tile of the call. Draws a camera or phone over this copy. */
+  selected?: boolean;
   /** The person. The name stands in the corner and the avatar in the middle. */
   user: User;
-  /** The URL of a picture of what the camera shows. It takes the place of the avatar, unless `blocked`, `ignored` or `unstable` is set. */
+  /** The URL of a picture of what the camera shows. It takes the place of the avatar, unless `selected`, `blocked`, `ignored` or `unstable` is set. */
   image?: string;
   /** Any CSS color behind the avatar. Without one, it is the main color of the picture, as in Discord. */
   color?: string;
@@ -52,7 +54,7 @@ export interface CallTileProps extends CallTileFrameProps {
   unstable?: boolean | 'icon';
   /** The connection is not good. `bad` draws a yellow sign in the corner for a person who has trouble, and `lost` a signal when it is yours. */
   connection?: keyof typeof CONNECTIONS;
-  /** The number of an error. Says "Failed to start camera" in place of the picture. */
+  /** The number of an error. Says "Failed to start camera" in place of the picture, unless `selected` is set. */
   cameraError?: number;
   /** Called by the button "Try again", shown with `cameraError`. */
   onRetryCamera?: () => void;
@@ -64,7 +66,7 @@ export interface CallTileProps extends CallTileFrameProps {
   onGift?: () => void;
 }
 
-export function CallTile({ user, image, color, speaking, muted, deafened, serverMuted, serverDeafened, soundboardMuted, ringing, playingSound, blocked, ignored, guest, platform, unstable, connection, cameraError, onRetryCamera, game, onGift, size = 'md', className, ...props }: CallTileProps) {
+export function CallTile({ user, image, selected, color, speaking, muted, deafened, serverMuted, serverDeafened, soundboardMuted, ringing, playingSound, blocked, ignored, guest, platform, unstable, connection, cameraError, onRetryCamera, game, onGift, size = 'md', className, ...props }: CallTileProps) {
   const icons = [
     { icon: 'headphones-deny', shown: serverDeafened },
     { icon: 'microphone-deny', shown: serverMuted },
@@ -72,21 +74,24 @@ export function CallTile({ user, image, color, speaking, muted, deafened, server
     { icon: 'microphone-slash', shown: muted },
     { icon: 'soundboard-deny', shown: soundboardMuted },
   ] as const satisfies readonly { icon: IconName; shown?: boolean }[];
-  const showsAvatar = !image || blocked || ignored || Boolean(unstable);
+  const showsAvatar = !image || selected || blocked || ignored || Boolean(unstable);
   const picture = useAvatarColor(user.avatar, showsAvatar && !color);
+  const failed = cameraError !== undefined && !selected;
+  const showsNotice = !props.idle && unstable !== 'icon';
   const icon = icons.find(({ shown }) => shown)?.icon;
   return (
     <CallTileFrame
       aria-label={`Call tile, ${user.name}`}
       size={size}
-      className={cn(ringing && 'opacity-30 after:absolute after:-inset-[3px] after:rounded-[12px] after:border-[3px] after:border-dc-interactive-text-active motion-safe:after:animate-dc-outgoing-call', className)}
+      selectedIcon={selected ? (image || cameraError !== undefined ? 'video' : 'phone') : undefined}
+      className={cn(ringing && 'opacity-30 after:pointer-events-none after:absolute after:-inset-[3px] after:rounded-[12px] after:border-[3px] after:border-dc-interactive-text-active motion-safe:after:animate-dc-outgoing-call', className)}
       title={(
         <>
           {icon && <Icon name={icon} size={16} className="shrink-0" />}
           {blocked && <span className="rounded-full bg-white p-0.5"><Icon name="deny" size={12} className="text-dc-red-400" /></span>}
-          {ignored && <Icon name="eye-slash" size={12} className="m-0.5 shrink-0" />}
-          {platform && <Icon name={PLATFORM_ICONS[platform]} size={16} className="shrink-0" />}
-          <CallTileName user={user}>{guest && ' (Guest)'}</CallTileName>
+          {ignored && <Icon name="eye-slash" size={12} className="m-0.5 shrink-0 text-dc-interactive-icon" />}
+          {!props.idle && platform && <Icon name={PLATFORM_ICONS[platform]} size={16} className="shrink-0" />}
+          {!props.idle && <CallTileName user={user}>{guest && ' (Guest)'}</CallTileName>}
         </>
       )}
       game={game}
@@ -100,22 +105,22 @@ export function CallTile({ user, image, color, speaking, muted, deafened, server
             : <span className="rounded-full bg-dc-control-overlay-secondary-background p-1.5"><Icon name="connection-unknown" size={20} className="text-dc-icon-feedback-warning" /></span>}
         </Tooltip>
       )}
-      center={cameraError !== undefined && (
+      center={failed && (
         <CallTileMessage image={cameraFailedImage} title="Failed to start camera" errorCode={cameraError} action="Try again" onAction={onRetryCamera}>
           Having issues with video calls? <CallTileHelpLink article="360045138471">Let us try to help.</CallTileHelpLink>
         </CallTileMessage>
       )}
       {...props}
     >
-      {cameraError === undefined && (!showsAvatar ? <img src={image} alt="" className="size-full object-contain" /> : (
+      {!failed && (!showsAvatar ? <img src={image} alt="" className="size-full object-contain" /> : (
         <span data-discord-pending={picture.isPending || undefined} className={cn('flex size-full items-center justify-center', (blocked || ignored) && 'opacity-50')} style={{ background: color ?? picture.color ?? TILE_COLOR }}>
           <Avatar src={user.avatar} size={80} className="@max-[124px]:size-10!" decoration={user.decoration} />
         </span>
       ))}
       {unstable && (
-        <span className={cn('absolute flex max-w-full items-center gap-1 bg-dc-control-overlay-secondary-background text-[14px]/[18px] text-dc-control-overlay-secondary-text', size === 'sm' ? 'top-1 left-1' : 'top-3 left-3', unstable === 'icon' ? 'ml-2 rounded-full @max-[195px]:ml-1' : 'rounded-[8px] pr-3')}>
-          <Icon name="video-slash" size={20} className={cn('box-content shrink-0 p-1.5 @max-[195px]:size-4 @max-[195px]:p-1', unstable !== 'icon' && 'ml-2 @max-[195px]:ml-1')} />
-          {unstable !== 'icon' && <span className="truncate">Unstable internet connection</span>}
+        <span className={cn('absolute flex max-w-full items-center gap-1 bg-dc-control-overlay-secondary-background text-[14px]/[18px] text-dc-control-overlay-secondary-text', size === 'sm' ? 'top-1 left-1' : 'top-3 left-3', showsNotice ? 'rounded-[8px] pr-3' : 'ml-2 rounded-full @max-[195px]:ml-1')}>
+          <Icon name="video-slash" size={20} className={cn('box-content shrink-0 p-1.5 @max-[195px]:size-4 @max-[195px]:p-1', showsNotice && 'ml-2 @max-[195px]:ml-1')} />
+          {showsNotice && <span className="truncate text-dc-text">Unstable internet connection</span>}
         </span>
       )}
     </CallTileFrame>

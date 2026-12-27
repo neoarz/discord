@@ -23,7 +23,7 @@ For `actions`, use a [Button](/components/button) with `size="sm"`.
 
 ### actions: Actions and a Close Button
 
-With a close button, the action is always under the text.
+With a close button, the action is always under the text. Set `hidden` in `onClose` to fade out the notice and collapse its row.
 
 ### streamer-mode: Narrow Notice
 

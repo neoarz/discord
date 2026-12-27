@@ -4,12 +4,12 @@ import { Icon } from '#components/icon';
 import { Tooltip } from '#components/tooltip';
 import { VideoPlayer, type VideoPlayerProps } from '#components/video-player';
 
-export interface ClipProps extends Omit<VideoPlayerProps, 'children'>, ClipHeaderProps {}
+export interface ClipProps extends Omit<VideoPlayerProps, 'children' | 'clip'>, ClipHeaderProps {}
 
 export function Clip({ title, gameName, gameIcon, date, users, onGameOpen, onUserOpen, className, ...props }: ClipProps) {
   return (
-    <VideoPlayer width={550} height={309} className={cn('max-w-[min(100%,660px)] [&>img]:bg-black', className)} downloadable={false} {...props}>
-      <ClipHeader {...{ title, gameName, gameIcon, date, users, onGameOpen, onUserOpen }} className="absolute inset-x-0 top-0 z-1 rounded-[6px]" />
+    <VideoPlayer width={550} height={309} className={cn('max-w-[min(100%,660px)] [&>img]:bg-black', className)} clip {...props}>
+      <ClipHeader {...{ title, gameName, gameIcon, date, users, onGameOpen, onUserOpen }} className="absolute inset-x-0 top-0 z-1 rounded-[3px]" />
     </VideoPlayer>
   );
 }
@@ -34,10 +34,11 @@ export interface ClipHeaderProps {
 }
 
 const MOST_AVATARS = 4;
-const FADE_CLASS = 'transition-opacity duration-200 ease-[ease] group-data-discord-playing/video:not-group-dc-hover/video:opacity-0';
+const FADE_CLASS = 'transition-opacity duration-200 ease-[ease] group-data-discord-hidden/video:opacity-0';
 
 export function ClipHeader({ title, gameName, gameIcon, date, users = [], onGameOpen, onUserOpen, className }: ClipHeaderProps) {
   const hiddenCount = users.length - MOST_AVATARS;
+  const overflowLabel = `${hiddenCount} more ${hiddenCount === 1 ? 'participant' : 'participants'}`;
   const game = (
     <>
       {gameIcon && <img className="size-4 shrink-0 rounded-[4px] object-cover" src={gameIcon} alt="" />}
@@ -46,7 +47,7 @@ export function ClipHeader({ title, gameName, gameIcon, date, users = [], onGame
   );
   return (
     <div data-discord-theme="onyx" className={cn('relative flex items-start justify-between gap-3 overflow-hidden p-3 pb-[30px] text-white select-none isolate', className)}>
-      <span className="absolute inset-0 -z-1 bg-[linear-gradient(180deg,#070709,#070709cc_30%,transparent)] transition-opacity duration-200 ease-[ease] group-data-discord-playing/video:not-group-dc-hover/video:opacity-50" />
+      <span className="absolute inset-0 -z-1 bg-[linear-gradient(180deg,#070709,#070709cc_30%,transparent)] transition-opacity duration-200 ease-[ease] group-data-discord-hidden/video:opacity-50" />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="flex items-center gap-1 text-[16px]/[20px] font-semibold">
           <Tooltip label="Clips is an experimental feature and isn't currently available everywhere on Discord."><Icon name="clips" size={16} className="shrink-0" /></Tooltip>
@@ -63,11 +64,11 @@ export function ClipHeader({ title, gameName, gameIcon, date, users = [], onGame
       {users.length > 0 && (
         <span role="group" aria-label="Participants" className="flex shrink-0 items-center">
           {users.slice(0, MOST_AVATARS).map((user, index) => (
-            <Tooltip key={user.name} label={user.name}><button type="button" className={cn('dc-focus-ring cursor-pointer rounded-full', index < users.length - 1 && '-mr-1.5')} onClick={() => onUserOpen?.(user)}><img className="size-6 rounded-full object-cover" src={user.avatar} alt={user.name} /></button></Tooltip>
+            <Tooltip key={index} label={user.name}><button type="button" className={cn('dc-focus-ring cursor-pointer rounded-full', index < users.length - 1 && '-mr-1.5')} onClick={() => onUserOpen?.(user)}><img className="size-6 rounded-full object-cover" src={user.avatar} alt={user.name} /></button></Tooltip>
           ))}
           {hiddenCount > 0 && (
-            <Tooltip label={`${hiddenCount} more ${hiddenCount === 1 ? 'participant' : 'participants'}`}>
-              <button type="button" className="dc-focus-ring ml-2 flex h-6 min-w-6 cursor-pointer items-center justify-center rounded-[16px] bg-dc-background-base-lowest px-2 text-[12px]/[16px] font-medium text-dc-interactive-text" onClick={() => onUserOpen?.()}>+{hiddenCount}</button>
+            <Tooltip label={overflowLabel}>
+              <button type="button" aria-label={overflowLabel} className="dc-focus-ring ml-2 flex h-6 min-w-6 cursor-pointer items-center justify-center rounded-[16px] bg-dc-background-base-lowest px-2 text-[12px]/[16px] font-medium text-dc-interactive-text" onClick={() => onUserOpen?.()}>+{hiddenCount}</button>
             </Tooltip>
           )}
         </span>

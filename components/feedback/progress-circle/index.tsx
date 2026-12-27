@@ -18,13 +18,14 @@ export interface ProgressCircleProps extends ComponentProps<'div'> {
 
 /** A ring that fills up. Children are drawn in its middle, and `text-dc-...` colors it. */
 export function ProgressCircle({ value, size = 48, strokeWidth = 4, trackColor = 'var(--dc-background-mod-normal)', backgroundColor, label, className, style, children, ...props }: ProgressCircleProps) {
+  const progress = Math.min(Math.max(value, 0), 100);
   const circle = { cx: 50, cy: 50, r: (100 - strokeWidth) / 2, strokeWidth, fill: 'none', strokeLinecap: 'round', pathLength: 100 } as const;
   return (
-    <div role="progressbar" aria-label={label} aria-valuenow={value} className={cn('relative shrink-0 text-dc-progressbar-indicator-background', className)} style={{ width: size, height: size, ...style }} {...props}>
+    <div role="progressbar" aria-label={label} aria-valuenow={Math.round(progress)} className={cn('relative shrink-0 text-dc-progressbar-indicator-background', className)} style={{ width: size, height: size, ...style }} {...props}>
       {backgroundColor && <span className="absolute inset-0 rounded-full backdrop-blur-[2px]" style={{ backgroundColor }} />}
       <svg className="relative size-full -rotate-90" viewBox="0 0 100 100" aria-hidden>
         <circle {...circle} stroke={trackColor} />
-        {value > 0 && <circle {...circle} stroke="currentColor" strokeDasharray={100} strokeDashoffset={100 - Math.min(value, 100)} />}
+        {progress > 0 && <circle {...circle} stroke="currentColor" strokeDasharray={100} strokeDashoffset={100 - progress} />}
       </svg>
       {children != null && children !== false && <div className="absolute top-1/2 left-1/2 z-2 flex -translate-1/2 items-center justify-center">{children}</div>}
     </div>

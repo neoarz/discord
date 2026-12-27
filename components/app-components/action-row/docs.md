@@ -2,6 +2,8 @@ An Action Row puts the buttons of an app next to each other. It sets the space b
 
 Place it in a [Message](/components/message), a [Container](/components/container) or a [Collapsible](/components/collapsible), with [Buttons](/components/button) inside. Use `size="sm"` for the buttons. Inside an Action Row, a button with `loading` shows the dots that Discord draws until the app answers.
 
+Set `error` to show a failed interaction below the buttons.
+
 ## What Fits in a Row
 
 Discord allows up to 5 buttons in one Action Row, so start a new row for the sixth. Further actions can go in an [App Overflow Menu](/components/app-overflow-menu).

@@ -50,14 +50,17 @@ export interface FileIconProps {
   contentType?: string;
   /** Its width: 24, 30 or 72 pixels. The height is a third more. */
   size?: keyof typeof SIZES;
+  /** Expose the file type to screen readers and as the hover title, as in an attachment. */
+  showType?: boolean;
   /** Classes for the picture. */
   className?: string;
 }
 
-export function FileIcon({ name, contentType = '', size = 'md', className }: FileIconProps) {
+export function FileIcon({ name, contentType = '', size = 'md', showType, className }: FileIconProps) {
   const kind = (CONTENT_KINDS.find(([pattern]) => pattern.test(contentType)) ?? NAME_KINDS.find(([pattern]) => pattern.test(name.toLowerCase())))?.[1] ?? 'unknown';
   return (
-    <svg className={cn('shrink-0', className)} width={SIZES[size]} height={(SIZES[size] * 4) / 3} viewBox="0 0 72 96" fill="none" aria-hidden>
+    <svg className={cn('shrink-0', className)} width={SIZES[size]} height={(SIZES[size] * 4) / 3} viewBox="0 0 72 96" fill="none" role={showType ? 'img' : undefined} aria-label={showType ? `Attachment file type: ${kind}` : undefined} aria-hidden={!showType}>
+      {showType && <title>{kind}</title>}
       <path fill="#d3d6fd" d={PAGE} />
       <path fill="#939bf9" d={CORNER} />
       {SYMBOLS[kind].map((path) => <path key={path} fill="#5865f2" fillRule="evenodd" d={path} />)}

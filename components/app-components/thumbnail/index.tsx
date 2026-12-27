@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { cn } from '#utils';
-import { AttachmentAltButton } from '#components/attachment';
+import { AttachmentAltButton, AttachmentImageError } from '#components/attachment';
 import { Icon } from '#components/icon';
 import { Spoiler } from '#components/spoiler';
 import { Tooltip } from '#components/tooltip';
@@ -14,7 +14,7 @@ const CONTAINER_EDGES = 34;
 const LEADING_GAP = 12;
 
 export interface ThumbnailProps {
-  /** The URL of the picture. If it does not load, an icon takes its place. */
+  /** The URL of the picture. An empty string shows the icon for a missing picture. */
   src: string;
   /** The alt text, for screen readers. */
   description?: string;
@@ -33,33 +33,40 @@ export interface ThumbnailProps {
 export function Thumbnail({ src, description = '', showAlt, size = 'auto-lg', spoiler, className, onOpen }: ThumbnailProps) {
   const ref = useRef<HTMLSpanElement>(null);
   const [isWide, setIsWide] = useState(false);
-  const [missing, setMissing] = useState<string>();
+  const [failed, setFailed] = useState<string>();
 
   useLayoutEffect(() => {
+    if (size !== 'auto-md' && size !== 'auto-lg') return;
     const thumbnail = ref.current;
     const container = thumbnail?.closest('[data-discord-container]');
     const section = thumbnail?.closest('[data-discord-section]');
-    const message = (container ?? section ?? thumbnail)?.parentElement;
+    const message = thumbnail?.closest('[data-discord-app-components]')?.parentElement ?? (container ?? section ?? thumbnail)?.parentElement;
     if (!message) return;
     const leading = section?.querySelector<HTMLElement>(':scope > [data-discord-thumbnail]');
     const measure = () => {
+      const style = getComputedStyle(message);
+      const width = message.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
       const besideLeading = leading && leading !== thumbnail ? leading.offsetWidth + LEADING_GAP : 0;
-      const room = message.clientWidth - (container ? CONTAINER_EDGES : 0) - besideLeading;
-      setIsWide(message.clientWidth > NARROW_MESSAGE && room >= LEAST_ROOM);
+      const room = width - (container ? CONTAINER_EDGES : 0) - besideLeading;
+      setIsWide(width > NARROW_MESSAGE && room >= LEAST_ROOM);
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(message);
     if (leading) observer.observe(leading);
     return () => observer.disconnect();
-  }, []);
+  });
 
   const box = SIZES[size === 'auto-md' || size === 'auto-lg' ? RESPONSIVE[size][isWide ? 1 : 0] : size];
-  const picture = missing === src ? (
+  const picture = !src ? (
     <ThumbnailNotFound className={cn('rounded-[8px]', box)} />
+  ) : failed === src ? (
+    <AttachmentImageError className="size-full! text-center" alt={description || 'Image'} />
   ) : (
     <>
-      <img className={cn('block cursor-zoom-in rounded-[8px] object-cover', box)} src={src} alt={description} onClick={onOpen} onError={() => setMissing(src)} />
+      <button type="button" aria-label={description || 'Image'} className={cn('dc-focus-ring block cursor-zoom-in rounded-[8px]', box)} onClick={onOpen}>
+        <img className="block size-full rounded-[8px] object-cover" src={src} alt={description} onError={() => setFailed(src)} />
+      </button>
       {showAlt && description && <AttachmentAltButton size="sm">{description}</AttachmentAltButton>}
     </>
   );

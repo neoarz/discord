@@ -55,7 +55,6 @@ export function TooltipContent({ title, image, imageSize = 48, size = 'md', chil
 
 export function TooltipBubble({ children, side = 'top', shortcut, compact, className, style }: TooltipBubbleProps) {
   const { origin, caret } = SIDES[side];
-  const isVertical = side === 'top' || side === 'bottom';
   const caretId = useId();
   return (
     <span
@@ -63,16 +62,16 @@ export function TooltipBubble({ children, side = 'top', shortcut, compact, class
       className={cn(
         'relative block w-max max-w-[200px] rounded-[8px] bg-dc-background-surface-high px-3 py-2 text-center font-dc text-[14px]/[1.2857142857142858] font-medium whitespace-normal text-dc-text shadow-[inset_0_0_0_1px_var(--dc-border-subtle),var(--dc-shadow-high)]',
         'has-data-discord-tooltip-content:max-w-[272px] has-data-[discord-tooltip-content=lg]:max-w-[372px] has-data-[discord-tooltip-content=lg]:p-4',
-        compact && 'max-w-[190px] text-left text-[14px]/[16px]',
+        compact && 'max-w-[190px] border border-dc-border-subtle p-0 text-left text-[14px]/[16px] wrap-break-word shadow-dc-high',
         origin,
         className,
       )}
       style={style}
     >
-      <span className="block overflow-hidden">{children}</span>
+      <span className={cn('block overflow-hidden', compact && 'px-3 py-2')}>{children}</span>
       {shortcut && <KeyCombo shortcut={shortcut} className="mt-1 justify-center" />}
       {compact ? (
-        <svg className={cn('absolute', caret, isVertical ? '-translate-y-px' : 'm-0', side === 'bottom' && 'translate-y-px', side === 'left' && '-ml-[4px]', side === 'right' && '-mr-[4px]')} width="10" height="5" viewBox="0 0 10 5" fill="none" aria-hidden>
+        <svg className={cn('absolute', caret, side === 'left' && '-ml-[2.5px]', side === 'right' && '-mr-[2.5px]')} width="10" height="5" viewBox="0 0 10 5" fill="none" aria-hidden>
           <path className="fill-dc-background-surface-high stroke-dc-border-subtle" d="M0 0L5 5L10 0" />
         </svg>
       ) : (
@@ -91,6 +90,8 @@ export function TooltipBubble({ children, side = 'top', shortcut, compact, class
 export interface TooltipProps extends Pick<TooltipBubbleProps, 'compact'> {
   /** What the bubble says. An empty string shows no tooltip. */
   label: ReactNode;
+  /** Leave a decorative label out of the trigger's accessible description. */
+  ariaHidden?: boolean;
   /** The element it belongs to. Use exactly one. */
   children: ReactNode;
   /** The side it opens on. It takes the opposite side when it does not fit. */
@@ -156,7 +157,23 @@ function fits({ side, left, top }: Position, width: number, height: number): boo
   return left >= EDGE && left + width <= window.innerWidth - EDGE;
 }
 
-export function Tooltip({ label, children, side = 'top', shortcut, open, delay = 0, rich, whenTruncated, compact = whenTruncated, className }: TooltipProps) {
+export function Tooltip({ label, children, ariaHidden, side = 'top', shortcut, open, delay = 0, rich, whenTruncated, compact = whenTruncated, className }: TooltipProps) {
+  const id = useId();
+  const trigger = useRef<HTMLSpanElement>(null);
+  const describe = !ariaHidden && label != null && label !== '' && label !== false;
+  useLayoutEffect(() => {
+    const target = trigger.current?.firstElementChild;
+    if (!target || !describe || target.getAttribute('aria-hidden') === 'true') return;
+    if (!shortcut && typeof label === 'string' && (target.getAttribute('aria-label') ?? target.textContent) === label) return;
+    const original = target.getAttribute('aria-describedby');
+    target.setAttribute('aria-describedby', original ? `${original} ${id}` : id);
+    return () => {
+      const rest = target.getAttribute('aria-describedby')?.split(' ').filter((part) => part !== id).join(' ');
+      if (rest) target.setAttribute('aria-describedby', rest);
+      else target.removeAttribute('aria-describedby');
+    };
+  }, [children, describe, id, label, shortcut]);
+
   const [isHovered, setIsHovered] = useState(false);
   const [isLeaving, setIsLeaving] = useState(false);
   const isVisible = open || isHovered;
@@ -203,6 +220,7 @@ export function Tooltip({ label, children, side = 'top', shortcut, open, delay =
 
   return (
     <span
+      ref={trigger}
       className="contents"
       onMouseEnter={({ currentTarget }) => show(currentTarget)}
       onMouseLeave={leave}
@@ -215,6 +233,7 @@ export function Tooltip({ label, children, side = 'top', shortcut, open, delay =
       {label != null && label !== '' && (isVisible || isLeaving) && (
         <Floating side={side} rich={rich} compact={compact} shortcut={shortcut} leaving={!isVisible} className={className} setIsHovered={setIsHovered}>{label}</Floating>
       )}
+      {describe && <span hidden id={id}>{label}{shortcut && <KeyCombo shortcut={shortcut} />}</span>}
     </span>
   );
 }

@@ -35,7 +35,7 @@ export function UnreadBar({ type = 'unread', side = 'top', count = 1, users = []
       >
         {icon && <Icon name={icon} size={14} className="mr-1" />}
         {labels[type]}
-        {type === 'voice' && users.length > 0 && <AvatarPile className="ml-1" size={16} max={4} users={users.slice(0, 4)} />}
+        {type === 'voice' && users.length > 0 && <AvatarPile look="compact" className="ml-1" size={16} max={4} users={users.slice(0, 4)} />}
       </button>
     </div>
   );

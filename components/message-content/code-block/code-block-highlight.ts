@@ -44,10 +44,14 @@ function loadGrammar(language: string): Promise<Grammar | null> {
   return grammar;
 }
 
+export function languageName(language: string): string {
+  const name = language.toLowerCase();
+  return ALIASES[name] ?? name;
+}
+
 /** Colored HTML, or null when Discord does not know the language. */
 export async function highlight(code: string, language: string): Promise<string | null> {
-  const name = language.toLowerCase();
-  const grammar = await loadGrammar(ALIASES[name] ?? name);
+  const grammar = await loadGrammar(languageName(language));
   if (!grammar) return null;
   const run = () => {
     const session = grammar.createSession();

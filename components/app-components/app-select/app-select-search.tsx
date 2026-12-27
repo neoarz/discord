@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from 'react';
 import { cn } from '#utils';
 import { AppSelectError, type AppSelectProps } from '#components/app-select';
 import { Avatar, type Status } from '#components/avatar';
@@ -55,13 +55,28 @@ export function AppSelectSearch({ options, value, defaultValue = [], multiple = 
   const listRef = useRef<HTMLDivElement>(null);
 
   const values = value === undefined ? picked : [value].flat();
-  const selected = options.filter((option) => values.includes(optionValue(option)));
+  // Selected people and roles can outlive a page of search results.
+  const [saved, setSaved] = useState<readonly AppSelectSearchOption[]>([]);
+  const selected = values.flatMap((key) => options.find((option) => optionValue(option) === key) ?? saved.find((option) => optionValue(option) === key) ?? []);
+  if (saved.length !== selected.length || selected.some((option, index) => option !== saved[index])) setSaved(selected);
+  const [focusedTag, setFocusedTag] = useState<string>();
   const [single] = multiple ? [] : selected;
   const isShown = open || (isOpened && !disabled);
-  const shown = options.filter((option) => matches(option, query));
-  const highlightedIndex = shown.findIndex((option) => optionValue(option) === highlighted);
+  const shown = optionsLoading ? [] : options.filter((option) => matches(option, query));
+  const highlightedIndex = shown.length ? Math.max(0, shown.findIndex((option) => optionValue(option) === highlighted)) : -1;
   const optionId = (index: number) => `${id}-option-${index}`;
   useAppSelectPopover(fieldRef, listRef, isShown && !open);
+
+  if (disabled && isOpened) close();
+  if (optionsLoading && highlighted !== undefined) setHighlighted(undefined);
+
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    const row = list?.children[highlightedIndex];
+    if (!isOpened || !list || !(row instanceof HTMLElement)) return;
+    if (row.offsetTop < list.scrollTop) list.scrollTop = row.offsetTop;
+    else if (row.offsetTop + row.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = row.offsetTop + row.offsetHeight - list.clientHeight;
+  }, [highlightedIndex, isOpened, options]);
 
   useEffect(() => {
     if (!isOpened) return;
@@ -84,7 +99,7 @@ export function AppSelectSearch({ options, value, defaultValue = [], multiple = 
   function search(text: string) {
     openList();
     setQuery(text);
-    setHighlighted(options.filter((option) => matches(option, text)).map(optionValue)[0]);
+    setHighlighted(undefined);
     onSearch?.(text);
   }
 
@@ -106,16 +121,20 @@ export function AppSelectSearch({ options, value, defaultValue = [], multiple = 
   }
 
   function move(step: number) {
+    if (!shown.length) return;
     const next = (highlightedIndex + step + shown.length) % shown.length;
     setHighlighted(shown.map(optionValue)[next]);
-    listRef.current?.children[next]?.scrollIntoView({ block: 'nearest' });
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.key === 'Backspace' && multiple && !query) fieldRef.current?.querySelector<HTMLElement>('[data-tag]:last-of-type')?.focus();
-    if (event.key === 'Enter' && isOpened && highlighted !== undefined && highlightedIndex >= 0) {
+    if ((event.key === 'Backspace' || event.key === 'ArrowLeft') && multiple && !query && selected.length) {
       event.preventDefault();
-      pick(highlighted);
+      fieldRef.current?.querySelector<HTMLElement>('[data-tag]:last-of-type')?.focus();
+    }
+    if (event.key === 'Enter' && isOpened) {
+      event.preventDefault();
+      const option = shown[highlightedIndex];
+      if (option) pick(optionValue(option));
     }
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
     event.preventDefault();
@@ -131,10 +150,27 @@ export function AppSelectSearch({ options, value, defaultValue = [], multiple = 
     close();
   }
 
-  const isPlaceholderShown = selected.length === 0 || (multiple && isShown);
+  function handleTagKey(event: KeyboardEvent<HTMLButtonElement>, index: number, key: string) {
+    const back = event.key === 'Backspace' || event.key === 'ArrowLeft';
+    if (!back && event.key !== 'Delete' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    event.stopPropagation();
+    const tags = fieldRef.current?.querySelectorAll<HTMLElement>('[data-tag]');
+    if (!tags) return;
+    const step = back ? -1 : 1;
+    if (event.key === 'Backspace' || event.key === 'Delete') {
+      (tags[index + step] ?? tags[index - step] ?? inputRef.current)?.focus();
+      change(values.filter((other) => other !== key));
+    } else {
+      tags[(index + step + tags.length) % tags.length]?.focus();
+    }
+  }
+
+  const inputWidth = selected.length && !isShown ? 'Select'.length : placeholder.length;
   return (
     <div
       ref={ref}
+      data-discord-app-controls
       onKeyDown={closeOnEscape}
       onBlur={({ currentTarget, relatedTarget }) => relatedTarget && !currentTarget.contains(relatedTarget) && close()}
       className={cn('relative w-[400px] max-w-full min-w-0 text-[16px]/[20px] in-data-discord-app-field:w-full', className)}
@@ -151,7 +187,21 @@ export function AppSelectSearch({ options, value, defaultValue = [], multiple = 
       >
         <div className={cn('min-w-0 flex-1', multiple ? 'pb-1.5 pl-1.5' : 'flex items-center gap-2 py-2 pl-3')}>
           {single && <OptionPicture option={single} size={ROW_ICON} />}
-          {multiple && selected.map((option) => <SelectedTag key={optionValue(option)} option={option} disabled={disabled} onRemove={() => pick(optionValue(option))} />)}
+          {multiple && selected.map((option, index) => {
+            const key = optionValue(option);
+            return (
+              <SelectedTag
+                key={key}
+                option={option}
+                disabled={disabled}
+                tabIndex={(focusedTag === undefined ? index === 0 : focusedTag === key) ? 0 : -1}
+                onFocus={() => setFocusedTag(key)}
+                onBlur={() => setFocusedTag(undefined)}
+                onKeyDown={(event) => handleTagKey(event, index, key)}
+                onRemove={() => pick(key)}
+              />
+            );
+          })}
           <input
             ref={inputRef}
             role="combobox"
@@ -161,13 +211,13 @@ export function AppSelectSearch({ options, value, defaultValue = [], multiple = 
             aria-expanded={isShown}
             aria-controls={`${id}-list`}
             aria-activedescendant={isShown && highlightedIndex >= 0 ? optionId(highlightedIndex) : undefined}
-            aria-busy={loading}
+            aria-busy={loading || optionsLoading}
             disabled={disabled}
             autoComplete="off"
-            placeholder={isPlaceholderShown ? placeholder : undefined}
+            placeholder={selected.length || query?.trim() ? undefined : placeholder}
             value={query ?? (isOpened ? '' : (single?.label ?? ''))}
-            className={cn('cursor-pointer border-0 bg-transparent p-0 font-normal text-inherit outline-none placeholder:text-dc-input-placeholder-text placeholder:opacity-100 disabled:cursor-not-allowed', multiple ? 'mt-1 ml-1 h-8 max-w-full' : 'min-w-0 flex-1 truncate', multiple && !isPlaceholderShown && 'w-0 opacity-0')}
-            style={multiple && isPlaceholderShown ? { width: `${Math.max(placeholder.length, query?.length ?? 0)}ch` } : undefined}
+            className={cn('cursor-pointer border-0 bg-transparent p-0 font-normal text-inherit outline-none placeholder:text-dc-input-placeholder-text placeholder:opacity-100 disabled:cursor-not-allowed', multiple ? 'mt-1 ml-1 h-8 max-w-full' : 'min-w-0 flex-1 truncate', multiple && selected.length > 0 && !isShown && 'opacity-0')}
+            style={multiple ? { width: `${Math.max(inputWidth, query?.length ?? 0)}ch` } : undefined}
             onChange={({ currentTarget }) => search(currentTarget.value)}
             onKeyDown={handleKeyDown}
           />
@@ -244,20 +294,20 @@ function OptionPicture({ option: { avatar, status, roleColor, roleIcon, channelT
   return <Icon name="shield-user" size={size} className="shrink-0" style={{ color: roleColor ?? '#99aab5' }} />;
 }
 
-function SelectedTag({ option, disabled, onRemove }: { option: AppSelectSearchOption; disabled?: boolean; onRemove: () => void }) {
+interface SelectedTagProps extends Pick<ComponentProps<'button'>, 'disabled' | 'tabIndex' | 'onFocus' | 'onBlur' | 'onKeyDown'> {
+  option: AppSelectSearchOption;
+  onRemove: () => void;
+}
+
+function SelectedTag({ option, onRemove, ...props }: SelectedTagProps) {
   return (
     <button
       type="button"
       data-tag
-      disabled={disabled}
+      {...props}
       className="dc-focus-ring mt-1 mr-1.5 inline-flex max-w-full cursor-pointer items-center rounded-[4px] border border-dc-border-muted bg-dc-background-base-low px-2 py-1 align-middle text-[14px]/[20px] font-medium text-dc-interactive-text-active disabled:cursor-not-allowed"
       onClick={(event) => {
         event.stopPropagation();
-        onRemove();
-      }}
-      onKeyDown={(event) => {
-        if (event.key !== 'Backspace' && event.key !== 'Delete') return;
-        event.preventDefault();
         onRemove();
       }}
     >

@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { cn } from '#utils';
 import { Button } from '#components/button';
 import { Icon } from '#components/icon';
@@ -19,9 +20,10 @@ export interface ChatUnreadBarProps {
 }
 
 export function ChatUnreadBar({ messageCount, estimated, since, onJump, onRead }: ChatUnreadBarProps) {
+  const description = useId();
   return (
     <div className={cn('absolute top-0 right-4 left-2 z-3 flex h-[34px] items-center rounded-b-[8px] border border-dc-border-subtle bg-dc-brand-500 px-4 text-[14px]/[18px] font-medium text-white active:pt-px active:shadow-none!', HARD_SHADOW)}>
-      <button type="button" className="dc-focus-ring h-full min-w-0 flex-auto cursor-pointer truncate pr-3 pl-1 text-left" onClick={onJump}>{messageCount}{estimated && '+'} new {messageCount === 1 && !estimated ? 'message' : 'messages'} since {since}</button>
+      <button type="button" className="dc-focus-ring h-full min-w-0 flex-auto cursor-pointer truncate pr-3 pl-1 text-left" aria-label="Jump to last unread message" aria-describedby={description} onClick={onJump}><span id={description}>{messageCount}{estimated && '+'} new {messageCount === 1 && !estimated ? 'message' : 'messages'} since {since}</span></button>
       <div className="flex overflow-hidden">
         <button type="button" className="dc-focus-ring flex cursor-pointer items-center overflow-hidden rounded-[8px] px-2 py-1 font-semibold hover:bg-dc-control-secondary-background-hover" onClick={onRead}>
           <span className="truncate">Mark As Read</span>
@@ -43,7 +45,7 @@ export interface ChatBarProps {
   type?: keyof typeof BARS;
   /** Shows moving dots in place of the button. */
   loading?: boolean;
-  /** Called by the button. */
+  /** Called by a click anywhere on the bar. */
   onAction?: () => void;
   /** Classes for the bar. */
   className?: string;
@@ -54,7 +56,12 @@ export function ChatBar({ type = 'older', loading, onAction, className }: ChatBa
   const isError = type === 'error';
   return (
     <div
+      onClick={(event) => {
+        event.stopPropagation();
+        if (!loading) onAction?.();
+      }}
       className={cn(
+        !loading && 'cursor-pointer',
         'absolute inset-x-0 bottom-7 z-2 mx-auto mb-2 flex min-h-11 w-max min-w-[284px] items-center rounded-[16px] border border-dc-border-normal bg-dc-background-surface-highest px-3 py-2 text-[14px]/[18px] font-medium text-dc-text shadow-dc-medium active:mb-[7px]',
         isError && 'bottom-21 border-dc-border-feedback-critical bg-dc-notice-background-critical px-2 py-1 text-dc-notice-text-critical active:-mb-px',
         className,
@@ -62,8 +69,8 @@ export function ChatBar({ type = 'older', loading, onAction, className }: ChatBa
     >
       <span className="min-w-0 flex-1 truncate pr-3 pl-1">{text}</span>
       {loading && <Spinner type="pulsing-ellipsis" className={cn('mr-3', isError ? 'text-dc-notice-text-critical' : 'text-white')} />}
-      {!loading && isError && <button type="button" className="dc-focus-ring cursor-pointer rounded-[8px] bg-dc-control-secondary-background px-2 py-1 font-semibold hover:bg-dc-control-secondary-background-hover" onClick={onAction}>{action}</button>}
-      {!loading && !isError && <Button variant="primary" size="sm" onClick={onAction}>{action}</Button>}
+      {!loading && isError && <button type="button" className="dc-focus-ring cursor-pointer rounded-[8px] bg-dc-control-secondary-background px-2 py-1 font-semibold hover:bg-dc-control-secondary-background-hover">{action}</button>}
+      {!loading && !isError && <Button variant="primary" size="sm">{action}</Button>}
     </div>
   );
 }

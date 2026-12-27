@@ -14,7 +14,9 @@ Tags are plain labels at first. They can be selected when you set `value`, `defa
 ```
 
 - Without `multiple`, a new selection replaces the old one. A click on the selected tag removes the selection
-- The arrow keys move between tags
+- The arrow keys move between tags. Home and End go to the first and last enabled tag
+- With `multiple`, hold Shift while you click or press an arrow key to select everything from the tag you selected last. Command+A on Mac or Ctrl+A on Windows selects all, and Escape clears the selection
+- With `removable`, Tab moves from a tag to its remove button
 - With `removable`, Delete and Backspace remove the tag. If it is selected, all selected tags are removed
 
 ## Examples

@@ -14,12 +14,14 @@ Place ChannelHeaderButtons inside it. They go to the right, and so does a [Messa
 | Header | Fields |
 |---|---|
 | A channel | `icon` of the channel, and its `topic` |
-| A person or group | `avatar`, and `status` for a person |
+| A person | `avatar`, `status` and `activity` |
+| A group | `group` with the members, and `avatar` for a custom picture |
+| An announcement channel | `icon="announcements"` and `onFollow` |
 | A thread | `parentName`, the channel it belongs to |
 | A post in a forum | `parentName` with `icon="forum"` |
 | A page, such as Friends | `page` with its `icon`, and tabs as `controls` |
 
-A thread gets its own icon before its name. A post does not.
+A thread gets its own icon before its name. Use `privateThread` for the lock. A post does not.
 
 A click on the name, the topic or the parent channel calls `onAction` with the part that was clicked. Discord opens the channel, its topic or the profile of a person there.
 

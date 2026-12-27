@@ -1,6 +1,6 @@
 A Container groups the parts of an app's message in one box, with a color on its left edge if you want. It is the newer way for an app to send a card. The older one is an [Embed](/components/embed).
 
-Place it in a [Message](/components/message). It is as wide as its content, up to 600 pixels. Use `className="w-full"` to fill the message.
+Place it in a [Message](/components/message). Containers in the same message stretch to the width of the widest component, up to 600 pixels.
 
 ## What Goes Inside
 

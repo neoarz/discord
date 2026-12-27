@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Link } from 'react-router';
 import type { Page } from '~/page';
 import { cn } from '#utils';
@@ -12,10 +12,15 @@ export const THICK = '[text-shadow:-0.2px_0_0_currentColor,0.2px_0_0_currentColo
 export interface NavbarProps {
   page: Page;
   onSearch: () => void;
+  sidebarOpen: boolean;
   onOpenSidebar: () => void;
 }
 
-export function Navbar({ page, onSearch, onOpenSidebar }: NavbarProps) {
+const subscribe = () => () => {};
+const shortcut = () => /Mac|iPhone|iPad|iPod/.test(navigator.platform) ? '⌘K' : 'Ctrl K';
+
+export function Navbar({ page, onSearch, sidebarOpen, onOpenSidebar }: NavbarProps) {
+  const searchShortcut = useSyncExternalStore(subscribe, shortcut, () => 'Ctrl K');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const current = tabOf(page);
@@ -44,7 +49,7 @@ export function Navbar({ page, onSearch, onOpenSidebar }: NavbarProps) {
         </div>
         <button type="button" onClick={onSearch} className="group/search hidden h-9 flex-1 cursor-pointer items-center justify-between gap-2 rounded-lg pr-3 pl-3.5 text-sm leading-6 ring-1 lg:flex bg-docs-background text-white/50 brightness-110 ring-docs-600/30 hover:brightness-125 hover:ring-docs-800">
           <span className="flex items-center gap-2"><LineIcon name="search" className="size-4 text-docs-400 group-hover/search:text-docs-200" />Search...</span>
-          <span className="text-xs font-semibold">⌘K</span>
+          <span className="text-xs font-semibold">{searchShortcut}</span>
         </button>
         <nav aria-label="Site" className="hidden flex-1 items-center justify-end gap-6 text-sm lg:flex">
           <Link prefetch="intent" to="/installation" className={LINK}>Installation</Link>
@@ -72,7 +77,7 @@ export function Navbar({ page, onSearch, onOpenSidebar }: NavbarProps) {
           );
         })}
       </nav>
-      <button type="button" onClick={onOpenSidebar} className="flex h-14 w-full items-center px-5 text-left text-sm leading-6 lg:hidden">
+      <button type="button" aria-label={`Pages, ${page.group}, ${page.title}`} aria-expanded={sidebarOpen} aria-controls="docs-pages" onClick={onOpenSidebar} className="flex h-14 w-full items-center px-5 text-left text-sm leading-6 lg:hidden">
         <LineIcon name="menu" strokeWidth={2} className="size-4" />
         <span className="ml-4 flex shrink-0 items-center gap-3">{page.group}<LineIcon name="chevron-right" strokeWidth={2} className="size-3 text-docs-400" /></span>
         <span className="ml-3 min-w-0 flex-1 truncate font-semibold text-docs-200">{page.title}</span>

@@ -7,7 +7,7 @@ A Nitro Tooltip is the large tooltip of a badge on a profile. It shows the pictu
 Use `NitroTooltipContent` as the `label` of a [Tooltip](/components/tooltip), and remove the space and the width limit of its bubble.
 
 ```tsx
-<Tooltip className="max-w-none p-0" label={<NitroTooltipContent title="Gold" image="/badges/gold.png" />}>
+<Tooltip delay={300} className="max-w-none p-0" label={<NitroTooltipContent title="Gold" image="/badges/gold.png" />}>
   <img src="/badges/gold.png" alt="Gold" />
 </Tooltip>
 ```

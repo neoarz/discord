@@ -2,6 +2,8 @@ Apps use a Section for a line with its own button, such as a setting with "Edit"
 
 Place it in a [Message](/components/message), a [Container](/components/container) or a [Collapsible](/components/collapsible). In a Message, it is as wide as its text and what stands beside it, up to 600 pixels. In a Container it fills the width.
 
+Set `error` to show a failed interaction below the section.
+
 ## Beside the Text
 
 The `accessory` goes on the right: one [Button](/components/button) with `size="sm"`, one [App Overflow Menu](/components/app-overflow-menu), or one [Thumbnail](/components/thumbnail). When the text is taller than the accessory, it flows around it. The `leading` field takes a second Thumbnail, on the left.

@@ -20,13 +20,13 @@ export default function UserProfileSidebarBasic() {
         friendship="friend"
         customStatus={{ emoji: '🍜', text: 'Lunch, back at two' }}
         badges={[{ label: 'Completed a Quest', image: questImage }]}
+        widgets={<UserProfileGameCollection size="md" games={games} />}
         activity={{ label: 'Playing', title: 'Minecraft', details: ['Survival'], image: '/images/games/minecraft.webp', elapsed: '1:23:45' }}
         about={'I run **Game Night** every Friday.\nAsk me about board games.'}
         memberSince={{ date: 'Mar 3, 2021' }}
         mutualFriends={[alex, neo]}
         mutualServerCount={3}
       >
-        <UserProfileGameCollection size="md" games={games} />
         <UserProfileWishlist items={[{ name: 'Cat Ears', image: catEarsImage }, { name: 'Fox Hat', image: foxHatImage }, { name: 'Headset', image: headsetImage }, { name: 'Ghosts', image: ghostsImage }]} />
       </UserProfileSidebar>
     </div>

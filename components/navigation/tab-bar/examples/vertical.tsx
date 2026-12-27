@@ -10,7 +10,7 @@ const SECTIONS = [
   { value: 'members', label: 'Members', icon: 'group' },
   { value: 'roles', label: 'Roles', icon: 'shield-user', disabled: true },
   { type: 'separator' },
-  { value: 'delete', label: 'Delete Server', icon: 'trash', variant: 'danger' },
+  { value: 'delete', label: 'Delete Server', icon: 'trash', variant: 'danger', onClick: () => {} },
 ] as const;
 
 export default function TabBarVertical() {

@@ -1,4 +1,4 @@
-A Text Display is text that an app places between its other components. It understands the same [Markdown](/components/markdown) as a message, with headings, mentions and emoji.
+A Text Display is text that an app places between its other components. It understands the same [Markdown](/components/markdown) as a message, with headings, mentions and emoji. Set `webhook` for a webhook message to allow emoji in the words of a link.
 
 Place it in a [Message](/components/message), a [Container](/components/container) or a [Collapsible](/components/collapsible). Its text is smaller in a Container. For text with a button or a picture beside it, use a [Section](/components/section).
 

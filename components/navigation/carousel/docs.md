@@ -6,4 +6,6 @@ Without `selected`, the Carousel keeps the slide itself. It does not move on by 
 
 ## Examples
 
-### basic: Controls Under and Over
+### basic: Controls Below the Slides
+
+Discord puts the controls below the slides. The optional `controls="over"` layout is specific to this library.

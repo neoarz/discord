@@ -1,5 +1,6 @@
 import { DirectMessageList, DirectMessageListGroup, DirectMessageListItem, DirectMessageListLink } from '#components/direct-message-list';
 import koiPondImage from '#assets/nameplates/koi-pond.png';
+import koiPondMoving from '#assets/nameplates/koi-pond-moving.webp';
 
 const neo = { name: 'neo', avatar: '/avatars/neo.webp' };
 const sam = { name: 'sam', avatar: '/avatars/1.png' };
@@ -20,8 +21,8 @@ export default function DirectMessageListStates() {
         <DirectMessageListGroup name="alex, sam" users={[alex, sam]} memberCount={3} typing />
         <DirectMessageListItem user={{ name: 'bored', avatar: '/avatars/bored.webp', app: 'verified' }} status="online" showAppTag mentionCount={3} unread />
         <DirectMessageListItem user={sam} status="online" typing serverTag={{ name: 'GAME', badge: 'leaf' }} />
-        <DirectMessageListItem user={neo} status="online" selected nameplate={{ color: 'cobalt', image: koiPondImage }} />
-        <DirectMessageListItem user={neo} status="online" hovered nameplate={{ color: 'cobalt', image: koiPondImage }} />
+        <DirectMessageListItem user={neo} status="online" selected nameplate={{ color: 'cobalt', image: koiPondImage, movingImage: koiPondMoving }} />
+        <DirectMessageListItem user={neo} status="online" hovered nameplate={{ color: 'cobalt', image: koiPondImage, movingImage: koiPondMoving }} />
         <DirectMessageListItem user={alex} status="online" onWave={() => {}} />
         <DirectMessageListItem user={{ name: 'Discord', avatar: '/avatars/0.png' }} official />
       </DirectMessageList>

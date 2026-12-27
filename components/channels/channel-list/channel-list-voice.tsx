@@ -25,7 +25,7 @@ export interface ChannelListVoiceUserProps {
   soundboardMuted?: boolean;
   /** They play a sound from the soundboard. The ring is blurple in place of green. */
   playingSound?: boolean;
-  /** Draws a dot left of the picture, for a priority speaker. It is green while they speak. */
+  /** Draws a dot left of the picture, for a priority speaker. */
   priority?: boolean;
   /** Writes "(Guest)" in green after the name. */
   guest?: boolean;
@@ -87,7 +87,7 @@ export function ChannelListVoiceUser({ user, speaking, playingSound, priority, g
         )}
         onClick={onClick}
       >
-        {priority && <Tooltip label="Priority Speaker"><span className={cn('absolute top-1/2 -left-4 size-1.5 -translate-y-1/2 rounded-full bg-dc-text-muted', speaking && 'bg-dc-green-360')} /></Tooltip>}
+        {priority && <Tooltip label="Priority Speaker"><span className="absolute top-1/2 -left-4 size-1.5 -translate-y-1/2 rounded-full bg-dc-text-muted" /></Tooltip>}
         <Avatar src={user.avatar} size={size === 'lg' ? 30 : 24} className={cn('rounded-full', ringing && RINGING_CLASS, (speaking || playingSound) && RING_CLASS, playingSound ? 'after:shadow-[inset_0_0_0_2px_var(--dc-brand-500),inset_0_0_0_3px_var(--dc-background-base-lower)]' : speaking && 'after:shadow-[inset_0_0_0_2px_var(--dc-status-speaking),inset_0_0_0_3px_var(--dc-background-base-lower)]')} />
         <span className="flex min-w-0 flex-1 items-center overflow-hidden">
           <DisplayName {...user.nameStyle} effect={undefined} className={cn('max-w-full shrink-0 truncate text-inherit', ringing && RINGING_CLASS)}>{user.name}</DisplayName>

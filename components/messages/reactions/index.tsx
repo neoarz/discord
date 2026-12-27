@@ -1,5 +1,5 @@
 import { Fragment, useState, type ReactNode } from 'react';
-import { cn } from '#utils';
+import { cn, isImageUrl } from '#utils';
 import { Button } from '#components/button';
 import { Emoji } from '#components/emoji';
 import { Icon } from '#components/icon';
@@ -29,7 +29,7 @@ export interface ReactionsProps {
   reactions: readonly Reaction[];
   /** Shows the button at the end that adds another emoji. */
   showAddButton?: boolean;
-  /** You can see who reacted, but not react. It also hides the add button. */
+  /** Disables reactions and hides the tooltip and the add button. */
   readOnly?: boolean;
   /** Adds a button such as `+3` for emoji that are not shown, as under a forum post. */
   hiddenCount?: number;
@@ -79,6 +79,7 @@ export function Reactions({ reactions, showAddButton = true, readOnly, hiddenCou
   if (shown.length === 0) return null;
 
   function toggle(reaction: Reaction) {
+    if (readOnly) return;
     if (reaction.superColor && !hasNitro) {
       onUnlockNitro?.();
       return;
@@ -89,6 +90,7 @@ export function Reactions({ reactions, showAddButton = true, readOnly, hiddenCou
   }
 
   function add(emoji: string) {
+    if (readOnly) return;
     setAdded([...added.filter((other) => other !== emoji), emoji]);
     if (shown.some((reaction) => keyOf(reaction) === emoji && reaction.selected)) return;
     setToggled({ ...toggled, [emoji]: true });
@@ -104,7 +106,7 @@ export function Reactions({ reactions, showAddButton = true, readOnly, hiddenCou
   );
 
   return (
-    <div data-discord-reactions="" className={cn('-mb-2 flex flex-wrap items-center pt-0.5 pb-1.5', className)}>
+    <div data-discord-reactions="" onClick={(event) => event.stopPropagation()} className={cn('-mb-2 flex flex-wrap items-center pt-0.5 pb-1.5', className)}>
       {shown.map((reaction) => (
         <ReactionChip
           key={keyOf(reaction)}
@@ -140,12 +142,17 @@ interface ChipProps extends Pick<ReactionsProps, 'readOnly' | 'hasNitro' | 'onUn
 function ReactionChip(props: ChipProps) {
   const { reaction, readOnly, onToggle } = props;
   const { emoji, count, selected, name, superColor } = reaction;
+  const emojiName = (name ?? (isImageUrl(emoji) ? '' : emoji)).replace(/[:_]/g, ' ').trim();
+  const kind = superColor ? 'super reaction' : 'reaction';
+  const action = selected ? `remove your ${kind}` : superColor ? 'super react' : 'react';
+  const label = [emojiName, count !== undefined && `${count} ${kind}${count === 1 ? '' : 's'}`, `press to ${action}`].filter(Boolean).join(', ');
   const chip = (
     <button
       type="button"
+      aria-label={label}
       aria-pressed={selected}
       aria-disabled={readOnly}
-      onClick={() => !readOnly && onToggle()}
+      onClick={onToggle}
       style={superColor ? superReactionStyle(superColor) : undefined}
       className={cn(
         CHIP_CLASS,
@@ -157,27 +164,25 @@ function ReactionChip(props: ChipProps) {
         superColor && selected && SUPER_SELECTED_CLASS,
       )}
     >
-      <Emoji value={emoji} className="my-0.5 size-5" />
+      <Emoji value={emoji} className="my-0.5 size-5 [&:is(span)]:text-[20px]/[20px] [&:is(span)]:text-dc-text [&:is(span)]:[font-variant-emoji:emoji]" />
       {count !== undefined && <span className="ml-1.5 text-center text-[16px]/[16px]" style={{ minWidth: DIGIT_WIDTH * String(count).length }}>{count}</span>}
     </button>
   );
-  if (!name || count === undefined) return chip;
-  return <Tooltip rich className="p-0" delay={superColor ? SUPER_TOOLTIP_DELAY_MS : TOOLTIP_DELAY_MS} label={<ReactionTooltip {...props} name={name} count={count} />}>{chip}</Tooltip>;
+  if (readOnly || !name || count === undefined) return chip;
+  return <Tooltip rich ariaHidden className="max-w-[320px] p-0" delay={superColor ? SUPER_TOOLTIP_DELAY_MS : TOOLTIP_DELAY_MS} label={<ReactionTooltip {...props} name={name} count={count} />}>{chip}</Tooltip>;
 }
 
-function ReactionTooltip({ reaction, name, count, readOnly, hasNitro, onToggle, onView, onUnlockNitro }: ChipProps & { name: string; count: number }) {
+function ReactionTooltip({ reaction, name, count, hasNitro, onToggle, onView, onUnlockNitro }: ChipProps & { name: string; count: number }) {
   const { emoji, superColor, selected, details } = reaction;
-  const isClickable = Boolean(superColor) || !readOnly;
-  const Row = isClickable ? 'button' : 'span';
   return (
     <span className="block p-4 text-start">
-      <Row type={isClickable ? 'button' : undefined} className={cn('flex items-center text-start wrap-break-word hyphens-auto', isClickable && 'group/reactors cursor-pointer dc-focus-ring')} onClick={isClickable ? onView : undefined}>
+      <button type="button" className="dc-focus-ring group/reactors flex cursor-pointer items-center text-start wrap-break-word hyphens-auto" onClick={onView}>
         <Emoji value={emoji} className="size-8 shrink-0" />
-        <Reactors reaction={reaction} name={name} count={count} isLink={isClickable} />
-      </Row>
+        <Reactors reaction={reaction} name={name} count={count} />
+      </button>
       {superColor && (
         <span className="mt-3 flex items-center border-t border-dc-border-subtle pt-2 font-normal">
-          {(selected || hasNitro) && <Icon name="nitro-wheel" size={24} className="mr-[5px]" />}
+          {hasNitro && <Icon name="nitro-wheel" size={24} className="mr-[5px]" />}
           {selected ? (
             <span className="ml-3">You've sent this Super Reaction</span>
           ) : hasNitro ? (
@@ -214,15 +219,15 @@ function EmojiDetails({ children }: { children: ReactNode }) {
   );
 }
 
-function Reactors({ reaction, name, count, isLink }: { reaction: Reaction; name: string; count: number; isLink: boolean }) {
+function Reactors({ reaction, name, count }: { reaction: Reaction; name: string; count: number }) {
   const { userNames = [], superColor } = reaction;
   const others = Math.max(0, count - userNames.length);
   const noun = userNames.length === 0 ? ['person', 'people'] : ['other', 'others'];
   const rest = `${others} ${others === 1 ? noun[0] : noun[1]}`;
-  const hasLink = isLink && (userNames.length > 0 || others > 1);
+  const hasLink = userNames.length > 0 || others > 1;
   const people: ReactNode[] = [...userNames];
   if (others > 0) people.push(hasLink ? <span className="text-dc-text-link group-hover/reactors:underline">{rest}</span> : rest);
-  const superVerb = userNames.length === 0 && isLink ? 'super reaction sent by' : 'Super reacted by';
+  const superVerb = userNames.length === 0 ? 'super reaction sent by' : 'Super reacted by';
   return (
     <span className="ml-3 font-normal">
       :{name}: {superColor ? superVerb : 'reacted by'}{' '}

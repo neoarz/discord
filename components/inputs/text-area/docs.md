@@ -4,7 +4,7 @@ Place it inside a [Field](/components/field) in Discord's own windows, or an [Ap
 
 ## Height
 
-It is 3 lines tall unless you set `rows`, and longer text scrolls. With `autosize` it grows with the text, and `rows` is where it starts.
+It is 3 lines tall unless you set `rows`, and longer text scrolls. With `autosize` it grows with the text, from `rows` to `maxRows`, which defaults to 15.
 
 ## App Form Limits
 

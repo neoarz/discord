@@ -10,6 +10,8 @@ import automodHoverImage from '#assets/automod-hover.gif';
 import automodImage from '#assets/automod.png';
 
 export interface SystemMessageAutomodLineProps {
+  /** Hides the AutoMod picture and uses the compact gutter. */
+  compact?: boolean;
   /** The words after the AutoMod name, such as `safety alert!`. */
   title?: ReactNode;
   /** The time after the title, such as `11:20 AM`. */
@@ -35,6 +37,8 @@ export interface SystemMessageAutomodLineProps {
   completed?: readonly SystemMessageAutomodResult[];
   /** Makes the stopped message lighter, as while its menu is open. Needs a `message`. */
   selected?: boolean;
+  /** Makes a click on the stopped message jump to the original. */
+  onJump?: () => void;
   /** Called when you click a link under the message, with its words. Needs a `message`. */
   onAction?: (action: string) => void;
 }
@@ -54,49 +58,70 @@ export interface SystemMessageAutomodResult {
 
 const MESSAGE_ACTIONS = ['Actions', 'Report Issues', "Delete User's Message"] as const;
 
-export function SystemMessageAutomodLine({ title, time, children, message, ...stopped }: SystemMessageAutomodLineProps) {
+export function SystemMessageAutomodLine({ compact, title, time, children, message, ...stopped }: SystemMessageAutomodLineProps) {
   const [hovered, setHovered] = useState(false);
   return (
     <div
       data-discord-system-message=""
       data-discord-group=""
-      className="relative mt-[17px] rounded-r-[4px] py-1.5 pr-6 pl-[72px] text-[16px]/[24px] font-(--dc-weight-body) text-dc-text hover:bg-dc-message-background-hover"
+      className={cn(
+        'relative mt-[17px] rounded-r-[4px] pr-6 pl-[72px] text-[16px]/[22px] font-(--dc-weight-body) text-dc-text hover:bg-dc-message-background-hover [[data-discord-system-message]+&]:mt-0',
+        message ? 'py-1.5' : 'py-1',
+        compact && 'mt-px pl-[1.05rem]',
+      )}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      <img className="absolute left-4 size-10 rounded-full" src={hovered ? automodHoverImage : automodImage} alt="" />
-      <div className="flex min-h-6 flex-wrap items-center text-[16px]/[24px] whitespace-pre text-dc-text-strong">
-        <span className="mr-1 font-semibold text-dc-text-brand">AutoMod</span>
-        <AppTag type="official" className="top-0 mt-0 mr-1 ml-0" />
-        {title}
-        {time && <time className="ml-2 inline-block h-5 text-[12px]/[22px] font-medium text-dc-chat-text-muted">{time}</time>}
+      {!compact && <img className="absolute left-4 size-10 rounded-full" src={hovered ? automodHoverImage : automodImage} alt="" />}
+      <div className="w-fit max-w-full">
+        <div className="flex min-h-[22px] flex-wrap items-center whitespace-pre text-dc-text-strong">
+          <span className="mr-1 font-semibold text-dc-text-brand">AutoMod</span>
+          <AppTag type="official" size="sm" className="mr-1 ml-0" />
+          {title}
+          {time && <time className={cn('ml-1 inline-block h-5 font-medium', compact ? 'text-[11px]/[22px] text-dc-text-muted' : 'text-[12px]/[22px] text-dc-chat-text-muted')}>{time}</time>}
+        </div>
+        {children}
+        {message && <StoppedMessage compact={compact} {...message} {...stopped} />}
       </div>
-      {children}
-      {message && <StoppedMessage {...message} {...stopped} />}
     </div>
   );
 }
 
-type StoppedMessageProps = NonNullable<SystemMessageAutomodLineProps['message']> & Pick<SystemMessageAutomodLineProps, 'details' | 'decision' | 'actions' | 'completed' | 'selected' | 'onAction'>;
+type StoppedMessageProps = NonNullable<SystemMessageAutomodLineProps['message']> & Pick<SystemMessageAutomodLineProps, 'compact' | 'details' | 'decision' | 'actions' | 'completed' | 'selected' | 'onJump' | 'onAction'>;
 
-function StoppedMessage({ user, content, keyword, details = [], decision, actions = MESSAGE_ACTIONS, completed = [], selected, onAction }: StoppedMessageProps) {
+function StoppedMessage({ compact, user, content, keyword, details = [], decision, actions = MESSAGE_ACTIONS, completed = [], selected, onJump, onAction }: StoppedMessageProps) {
   return (
     <>
-      <div className={cn('mt-1 cursor-pointer rounded-t-[8px] bg-dc-background-base-lower p-3', selected && 'bg-dc-background-mod-normal')}>
+      <div
+        role={onJump ? 'button' : undefined}
+        tabIndex={onJump ? 0 : undefined}
+        className={cn('mt-1 rounded-t-[8px] bg-dc-background-base-lower p-3', compact && 'ml-[3.3rem]', onJump && 'dc-focus-ring cursor-pointer', selected && 'bg-dc-background-mod-normal')}
+        onClick={onJump && ((event) => {
+          event.stopPropagation();
+          event.preventDefault();
+          onJump();
+        })}
+        onKeyDown={onJump && ((event) => {
+          if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
+          event.stopPropagation();
+          event.preventDefault();
+          onJump();
+        })}
+      >
         <div className="relative -ml-2 min-h-11 py-0.5 pr-6 pl-[72px]">
           <img className="absolute left-4 mt-0.5 size-10 rounded-full object-cover" src={user.avatar} alt="" />
           <div className="text-[16px]/[22px] font-(--dc-weight-link) text-dc-text-strong"><DisplayName roleColor={user.color} {...user.nameStyle}>{user.name}</DisplayName></div>
           <div className="min-w-0 text-[16px]/[22px] whitespace-break-spaces wrap-break-word"><MarkedText content={content} keyword={keyword} /></div>
-          {details.length > 0 && <div className="flex items-center py-0.5 text-[12px]/[16px] font-medium text-dc-text-muted"><Dotted items={details} className="mx-2" /></div>}
+          {details.length > 0 && <div className="flex items-center text-[12px]/[16px] font-medium text-dc-text-muted"><Dotted items={details} className="mx-2" /></div>}
           {decision && <div className="mt-1 rounded-[4px] bg-dc-background-mod-normal px-2 pt-1 pb-1.5 text-[12px]/[16px] font-medium">{decision}</div>}
         </div>
       </div>
-      <div className="rounded-b-[8px] bg-dc-background-base-lowest px-[18px] pt-0.5 pb-1">
+      <div className={cn('rounded-b-[8px] bg-dc-background-base-lowest px-[18px] pt-0.5 pb-1', compact && 'ml-[3.3rem]')}>
         <div className="-ml-2 flex items-center">
           <Actions items={actions} onAction={onAction} />
           {completed.length > 0 && (
             <div className="ml-auto flex">
-              {completed.map(({ type, label }) => <Tooltip key={type} label={label}><Icon name={RESULTS[type].icon} size={16} className={cn('box-border pl-1.5', RESULTS[type].className)} /></Tooltip>)}
+              {completed.map(({ type, label }) => <Tooltip key={type} label={label}><Icon name={RESULTS[type].icon} size={16} className={cn('box-content pl-1.5', RESULTS[type].className)} /></Tooltip>)}
             </div>
           )}
         </div>
@@ -106,14 +131,15 @@ function StoppedMessage({ user, content, keyword, details = [], decision, action
 }
 
 function MarkedText({ content, keyword }: { content: string; keyword: string | undefined }) {
-  if (!keyword) return <MarkdownInline type="message">{content}</MarkdownInline>;
+  if (!keyword) return <MarkdownInline type="automod">{content}</MarkdownInline>;
   const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return content.split(new RegExp(`(?<!\\S)(${escaped})(?!\\S)`)).map((part, index) => (
-    index % 2 === 1 ? <span key={index} className="bg-dc-yellow-300/30">{part}</span> : part && <MarkdownInline key={index} type="message">{part}</MarkdownInline>
+    index % 2 === 1 ? <span key={index} className="bg-dc-yellow-300/30">{part}</span> : part && <MarkdownInline key={index} type="automod">{part}</MarkdownInline>
   ));
 }
 
 const ALERTS = {
+  raid: { icon: 'circle-error', className: 'text-dc-text-feedback-critical' },
   danger: { icon: 'chat-warning', className: 'text-dc-text-feedback-critical' },
   success: { icon: 'settings-info', className: 'text-dc-text-feedback-positive' },
   info: { icon: 'circle-error', className: 'text-dc-text' },
@@ -122,7 +148,7 @@ const ALERTS = {
 export interface SystemMessageAlertCardProps {
   /** The first line, in the color of the `variant`. */
   title: string;
-  /** `danger` is red, `success` is green and `info` has the color of normal text. Each has its own icon. */
+  /** `raid` marks unusual DM or mention activity. `danger` is red, `success` is green and `info` has the color of normal text. Each has its own icon. */
   variant?: keyof typeof ALERTS;
   /** The small line under the title, with dots between the parts. A part can be a SystemMessageEnabledBy. */
   details?: readonly ReactNode[];
@@ -141,7 +167,7 @@ export function SystemMessageAlertCard({ title, variant = 'danger', details = []
       <div className="flex flex-col gap-2 p-3">
         <div className="flex flex-col items-start gap-0.5">
           <div className={cn('flex items-center gap-1 text-[16px]/[20px] font-semibold', className)}><Icon name={icon} size={16} />{title}</div>
-          {details.length > 0 && <div className="flex items-center gap-2 text-[12px]/[16px] font-medium"><Dotted items={details} /></div>}
+          {details.length > 0 && <div className="flex items-center gap-1 text-[12px]/[16px] font-medium"><Dotted items={details} /></div>}
         </div>
         <div className="text-[16px]/[20px] text-dc-text-muted">{children}</div>
       </div>
@@ -177,9 +203,9 @@ export function SystemMessageEnabledBy({ user, onClick }: SystemMessageEnabledBy
   return (
     <span className="flex items-center gap-1">
       Enabled by
-      <button type="button" className="dc-focus-ring flex cursor-pointer items-center rounded-[4px] whitespace-pre" onClick={onClick}>
+      <button type="button" className="dc-focus-ring flex cursor-pointer items-center gap-[3px] rounded-[4px] whitespace-pre" onClick={onClick}>
         <img className="size-4 rounded-full object-cover" src={user.avatar} alt="" />
-        {' '}<DisplayName roleColor={user.color} {...user.nameStyle}>{`@${user.name}`}</DisplayName>
+        <DisplayName roleColor={user.color} {...user.nameStyle}>{`@${user.name}`}</DisplayName>
       </button>
     </span>
   );

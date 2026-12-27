@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react';
+import { useSyncExternalStore, type ComponentProps } from 'react';
 import { cn } from '#utils';
 import type { DisplayNameStyle } from '#components/display-name';
 import { Tooltip } from '#components/tooltip';
@@ -28,6 +28,8 @@ export interface User {
   readonly app?: boolean | 'verified';
   /** The URL of the decoration that lies over their picture. */
   readonly decoration?: string;
+  /** The moving version of the decoration, shown while you point at the row or message. */
+  readonly movingDecoration?: string;
 }
 
 export const AVATAR_STATUS_LABELS = { online: 'Online', idle: 'Idle', dnd: 'Do Not Disturb', offline: 'Offline', streaming: 'Streaming' } as const satisfies Record<Status, string>;
@@ -84,24 +86,65 @@ export interface AvatarProps extends Omit<ComponentProps<'span'>, 'children'> {
   speaking?: boolean | 'soundboard';
   /** The URL of a picture that lies over the avatar and is a fifth larger. The status dot stays visible. */
   decoration?: string;
+  /** The moving version of `decoration`. Pass it while the picture should move. With reduced motion the still picture stays. */
+  movingDecoration?: string;
   /** Shows the name of the status in a tooltip when you point at the dot. */
   showStatusTooltip?: boolean;
 }
 
-export function Avatar({ src, size = 32, status, mobile, vr, typing, speaking, decoration, showStatusTooltip, className, style, ...props }: AvatarProps) {
+function subscribeToMotion(update: () => void) {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  reduced.addEventListener('change', update);
+  window.addEventListener('focus', update);
+  window.addEventListener('blur', update);
+  return () => {
+    reduced.removeEventListener('change', update);
+    window.removeEventListener('focus', update);
+    window.removeEventListener('blur', update);
+  };
+}
+
+const skipMotion = () => () => {};
+
+export function useAnimatedImage(still?: string, moving?: string) {
+  const animate = useSyncExternalStore(
+    moving ? subscribeToMotion : skipMotion,
+    () => !!moving && document.hasFocus() && !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    () => false,
+  );
+  return animate ? moving : still;
+}
+
+export function Avatar({ src, size = 32, status, mobile, vr, typing, speaking, decoration, movingDecoration, showStatusTooltip, className, style, onClick, onKeyDown, 'aria-label': label, ...props }: AvatarProps) {
   const { dot, gap, offset } = GEOMETRY.find(({ maxSize }) => size <= maxSize) ?? SMALLEST;
   const shape = statusShape(status, { mobile, vr, typing });
   const [width, height] = [dot * STATUS_SCALE[shape][0], dot * STATUS_SCALE[shape][1]];
   const right = offset - (shape === 'typing' ? (width - dot) / 2 : 0);
   const hole = { x: size - right - width - gap, y: size - offset - height - gap, width: width + gap * 2, height: height + gap * 2, radius: shape === 'mobile' ? (height + gap * 2) / 5 : dot / 2 + gap };
   const cutout = (scale: number) => (status ? cutoutMask(size, scale, hole) : undefined);
+  const image = useAnimatedImage(decoration, movingDecoration);
+  const statusName = status === 'online' && vr ? 'Online via VR' : status === 'online' && mobile ? 'Online via mobile' : status && AVATAR_STATUS_LABELS[status];
   const dotGraphic = status && <AvatarStatus status={status} mobile={mobile} vr={vr} typing={typing} size={dot} className="absolute" style={{ right, bottom: offset }} />;
   return (
-    <span className={cn('relative block shrink-0', className)} style={{ width: size, height: size, ...style }} {...props}>
-      <img className="dc-picture size-full rounded-full object-cover" style={{ mask: cutout(1) }} src={src} alt=" " />
+    <span
+      role={onClick ? 'button' : label ? 'img' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      aria-label={label && statusName ? `${label}, ${statusName}` : label}
+      className={cn('relative block shrink-0', onClick && 'dc-focus-ring cursor-pointer rounded-full', className)}
+      style={{ width: size, height: size, ...style }}
+      onClick={onClick}
+      onKeyDown={onClick ? (event) => {
+        onKeyDown?.(event);
+        if (event.defaultPrevented || (event.key !== 'Enter' && event.key !== ' ')) return;
+        event.preventDefault();
+        event.currentTarget.click();
+      } : onKeyDown}
+      {...props}
+    >
+      <img className="dc-picture size-full rounded-full object-cover" style={{ mask: cutout(1) }} src={src} alt="" />
       {speaking && <span className={cn('absolute inset-0 rounded-full', speaking === 'soundboard' ? 'shadow-[inset_0_0_0_2px_var(--dc-brand-500),inset_0_0_0_3px_var(--dc-background-base-lower)]' : 'shadow-[inset_0_0_0_2px_var(--dc-status-speaking),inset_0_0_0_3px_var(--dc-background-base-lower)]')} style={{ mask: cutout(1) }} />}
-      {decoration && <span aria-hidden className="pointer-events-none absolute -inset-[10%] bg-cover" style={{ backgroundImage: `url("${decoration}")`, mask: cutout(DECORATION_SCALE) }} />}
-      {status && showStatusTooltip ? <Tooltip label={shape === 'mobile' ? 'Online via mobile' : shape === 'vr' ? 'Online via VR' : AVATAR_STATUS_LABELS[status]}>{dotGraphic}</Tooltip> : dotGraphic}
+      {image && <span aria-hidden className="pointer-events-none absolute -inset-[10%] bg-cover" style={{ backgroundImage: `url("${image}")`, mask: cutout(DECORATION_SCALE) }} />}
+      {status && showStatusTooltip ? <Tooltip label={AVATAR_STATUS_LABELS[status]}>{dotGraphic}</Tooltip> : dotGraphic}
     </span>
   );
 }

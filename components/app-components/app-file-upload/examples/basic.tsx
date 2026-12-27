@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { AppField } from '#components/app-field';
-import { AppFileUpload } from '#components/app-file-upload';
+import { AppFileUpload, type AppFileUploadFile } from '#components/app-file-upload';
 
 export default function AppFileUploadBasic() {
-  const [files, setFiles] = useState([{ name: 'party.jpg', src: '/images/media/party.webp' }, { name: 'rules.pdf', src: undefined }]);
+  const [files, setFiles] = useState<AppFileUploadFile[]>([{ name: 'party.jpg', src: '/images/media/party.webp' }, { name: 'rules.pdf' }]);
   return (
     <div className="grid w-[464px] gap-6 p-4">
       <AppField label="Your map" required>
@@ -13,7 +13,7 @@ export default function AppFileUploadBasic() {
         <AppFileUpload
           maxFiles={4}
           files={files}
-          onSelect={(added) => setFiles([...files, ...added.map(({ name }) => ({ name, src: undefined }))])}
+          onSelect={(added) => setFiles([...files, ...added.map(({ name, type }) => ({ name, contentType: type }))])}
           onRemove={(index) => setFiles(files.toSpliced(index, 1))}
         />
       </AppField>

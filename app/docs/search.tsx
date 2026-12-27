@@ -25,12 +25,12 @@ function findEntries(entries: readonly SearchEntry[], query: string): readonly S
   const rank = ({ title, type, keywords }: SearchEntry) => {
     const name = title.toLowerCase();
     if (type === 'page' && name === phrase) return -2;
-    if (type === 'page' && keywords.split(' ').includes(phrase)) return -1;
+    if (type === 'page' && keywords.includes(phrase)) return -1;
     return (name.startsWith(phrase) ? 0 : name.includes(words[0] ?? '') ? 1 : 2) + (type === 'page' ? 0 : 3);
   };
   const isCommon = ({ title, isCommon: isEverywhere }: SearchEntry) => isEverywhere && words.every((word) => title.toLowerCase().includes(word));
   return entries
-    .filter((entry) => !isCommon(entry) && words.every((word) => [entry.title, ...entry.trail, entry.keywords].join(' ').toLowerCase().includes(word)))
+    .filter((entry) => !isCommon(entry) && words.every((word) => [entry.title, ...entry.trail, ...entry.keywords].join(' ').toLowerCase().includes(word)))
     .toSorted((a, b) => rank(a) - rank(b))
     .slice(0, MOST_RESULTS);
 }
@@ -94,7 +94,8 @@ export function Search({ onClose }: { onClose: () => void }) {
               role="combobox"
               aria-label="Search"
               aria-expanded={results.length > 0}
-              aria-controls="docs-search-results"
+              aria-controls={results.length > 0 ? 'docs-search-results' : undefined}
+              aria-activedescendant={results[selected] ? `docs-result-${selected}` : undefined}
               value={query}
               placeholder="Search..."
               className="size-full bg-transparent pl-[36.3px] text-base leading-6 font-medium tracking-[-0.2px] outline-none text-white placeholder:text-docs-600"
@@ -109,12 +110,12 @@ export function Search({ onClose }: { onClose: () => void }) {
           <>
             <ul ref={listRef} id="docs-search-results" role="listbox" aria-label="Results" className="max-h-[min(20rem,calc(100vh-12rem))] overflow-y-auto px-1.5 pt-1.5 [scrollbar-width:none]">
               {results.map((entry, index) => (
-                <li key={entry.path} role="option" aria-selected={index === selected} className={cn('flex cursor-pointer items-start gap-2 rounded-[0.875rem] px-2 py-1.5 last:mb-2', index === selected && 'bg-white/5')} onMouseMove={() => setSelected(index)} onClick={() => open(entry)}>
+                <li key={entry.path} id={`docs-result-${index}`} role="option" aria-selected={index === selected} className={cn('flex cursor-pointer items-start gap-2 rounded-[0.875rem] px-2 py-1.5 last:mb-2', index === selected && 'bg-white/5')} onMouseMove={() => setSelected(index)} onClick={() => open(entry)}>
                   <span className="flex h-5 items-center text-docs-400"><LineIcon name={entry.type} className="size-4" /></span>
                   <span className="flex min-w-0 flex-col gap-0.5">
                     <span className="truncate text-sm font-medium tracking-[-0.1px] text-white"><Highlighted text={entry.title} query={query} /></span>
                     <span className="flex min-w-0 items-center gap-1 text-xs text-docs-400">
-                      {entry.trail.map((step, position) => <span key={step} className="flex min-w-0 items-center gap-1">{position > 0 && <LineIcon name="separator" strokeWidth={2} className="size-2.5" />}<span className="truncate"><Highlighted text={step} query={query} /></span></span>)}
+                      {entry.trail.map((step, position) => <span key={position} className="flex min-w-0 items-center gap-1">{position > 0 && <LineIcon name="separator" strokeWidth={2} className="size-2.5" />}<span className="truncate"><Highlighted text={step} query={query} /></span></span>)}
                     </span>
                   </span>
                 </li>
@@ -129,7 +130,7 @@ export function Search({ onClose }: { onClose: () => void }) {
             </div>
           </>
         )}
-        {entries && query.trim() !== '' && results.length === 0 && <p className="px-4 pt-3 pb-6 text-center text-sm text-docs-400">No results found</p>}
+        {entries && query.trim() !== '' && results.length === 0 && <p role="status" className="px-4 pt-3 pb-6 text-center text-sm text-docs-400">No results found</p>}
       </div>
     </dialog>
   );

@@ -48,7 +48,7 @@ export function ChannelListNotice({ title, status = 'live', time = 'Starting soo
             <span className="text-[12px]/[16px] font-semibold text-dc-text-feedback-positive">{HEADINGS[status]}</span>
             {close}
           </div>
-          <h3 className="-mt-1 line-clamp-2 text-[14px]/[18px] font-semibold text-dc-text-strong">{title}</h3>
+          <h3 className="line-clamp-2 text-[16px]/[20px] font-semibold text-dc-text-strong">{title}</h3>
         </>
       )}
       {isUpcoming && <div className={line}><Icon name="calendar" size={16} className="shrink-0" /><span className="truncate text-dc-text">{time}</span></div>}

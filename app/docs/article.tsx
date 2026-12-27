@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { toId } from '~/groups';
 import { loadExampleCode } from '~/example-code';
@@ -17,7 +17,7 @@ export function Article({ page, theme }: { page: Page; theme: DocsTheme }) {
   return (
     <main className="min-w-0 flex-1 px-5 pt-6 lg:pt-10 lg:pl-24">
       <div className="mx-auto flex max-w-5xl flex-row-reverse gap-x-12">
-        <TableOfContents key={page.path} page={page} />
+        {page.sections.length > 0 && <TableOfContents key={page.path} page={page} />}
         <div className="w-full min-w-0 text-docs-400">
           <header>
             <p className="mt-0.5 mb-2.5 text-sm text-docs-400">{page.group}</p>
@@ -188,8 +188,18 @@ function shortTitle(title: string, page: Page): string {
 function TableOfContents({ page }: { page: Page }) {
   const { sections } = page;
   const current = useCurrentHeading(sections.map(({ title }) => toId(title)));
+  const listRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const list = listRef.current;
+    const link = list?.querySelector('[aria-current=location]');
+    if (!list || !link || !list.clientHeight) return;
+    const bounds = list.getBoundingClientRect();
+    const item = link.getBoundingClientRect();
+    if (item.top < bounds.top || item.bottom > bounds.bottom) list.scrollTop += item.top - bounds.top - list.clientHeight / 2;
+  }, [current]);
+
   return (
-    <nav aria-label="On this page" className="sticky top-[9.5rem] hidden max-h-[calc(100vh-9.5rem)] w-[19rem] shrink-0 self-start overflow-y-auto pb-4 pl-10 text-sm leading-6 [scrollbar-width:none] xl:block">
+    <nav ref={listRef} aria-label="On this page" className="sticky top-[9.5rem] hidden max-h-[calc(100vh-9.5rem)] w-[19rem] shrink-0 self-start overflow-y-auto pb-4 pl-10 text-sm leading-6 [scrollbar-width:none] xl:block">
       <h2 className="flex items-center font-semibold text-docs-300"><LineIcon name="contents" strokeWidth={2} className="mr-2 size-3" />On this page</h2>
       <ul>
         {sections.map(({ title, level }) => {

@@ -16,6 +16,8 @@ Place it in the `above` field of a [User Panel](/components/user-panel), so that
 />
 ```
 
+Pass the other people in the call as `users` to show their pictures between the connection and the actions. If they do not fit, Show All Users expands the list.
+
 ## Voice Panel Statuses
 
 | Name | Text | Color |

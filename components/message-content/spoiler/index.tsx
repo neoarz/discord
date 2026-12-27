@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type MouseEvent, type ReactNode } from 'react';
 import { cn } from '#utils';
 import { Button } from '#components/button';
 import { Icon } from '#components/icon';
@@ -25,13 +25,19 @@ export function Spoiler({ type = 'spoiler', grouped, defaultRevealed = false, ho
   const [isRevealed, setIsRevealed] = useState(defaultRevealed);
   const isSensitive = type !== 'spoiler';
 
-  function setRevealed(revealed: boolean) {
+  function setRevealed(event: MouseEvent, revealed: boolean) {
+    event.preventDefault();
+    event.stopPropagation();
     setIsRevealed(revealed);
     onRevealedChange?.(revealed);
   }
 
   return (
     <div
+      aria-label={isSensitive && !isRevealed ? type === 'sensitive' ? 'Content Warning: This may contain sensitive content' : 'May contain sensitive content' : undefined}
+      aria-expanded={isSensitive ? isRevealed : undefined}
+      role={isSensitive ? isRevealed ? 'presentation' : 'button' : undefined}
+      tabIndex={isSensitive && !isRevealed ? 0 : undefined}
       data-discord-hovered={hovered || undefined}
       className={cn(
         'group/spoiler relative w-fit max-w-full min-w-0 rounded-[8px]',
@@ -58,13 +64,13 @@ export function Spoiler({ type = 'spoiler', grouped, defaultRevealed = false, ho
           )}
           {type === 'sensitive' && (
             <span className="absolute right-1 bottom-1 z-1">
-              <Button variant="overlay-secondary" size="sm" icon={isRevealed ? 'eye' : 'eye-slash'} label="Reveal sensitive content" aria-pressed={isRevealed} onClick={() => setRevealed(!isRevealed)} />
+              <Button variant="overlay-secondary" size="sm" icon={isRevealed ? 'eye' : 'eye-slash'} label="Reveal sensitive content" aria-pressed={isRevealed} onClick={(event) => setRevealed(event, !isRevealed)} />
             </span>
           )}
         </>
       ) : (
         !isRevealed && (
-          <button type="button" aria-label="Spoiler" aria-expanded={false} className="dc-focus-ring absolute inset-0 z-1 flex cursor-pointer items-center justify-center rounded-[8px]" onClick={() => setRevealed(true)}>
+          <button type="button" aria-label="Spoiler" aria-expanded={false} className="dc-focus-ring absolute inset-0 z-1 flex cursor-pointer items-center justify-center rounded-[8px]" onClick={(event) => setRevealed(event, true)}>
             <span className="rounded-[20px] bg-black/60 px-3 py-2 text-[15px]/[15px] font-semibold tracking-[.5px] text-[#e3e3e6] uppercase group-dc-hover/spoiler:bg-black/88 group-dc-hover/spoiler:text-white group-has-[article]/spoiler:ml-1">Spoiler</span>
           </button>
         )

@@ -33,21 +33,27 @@ export function QuestReward({ image, size = 64, learnMore, hovered, className, o
       style={{ width: size, height: size }}
     >
       {image === 'nitro' ? (
-        <span role="img" aria-label="Quest reward" className="flex size-full justify-center rounded-[inherit] bg-[linear-gradient(135deg,var(--dc-premium-tier-1-dark-blue-for-gradients)_20%,var(--dc-premium-perk-pink))]">
-          <Icon name="nitro-wheel" className="mt-0.5 mr-[10%] h-auto w-[70%] text-white drop-shadow-[0_1px_2px_#0006]" />
-        </span>
+        <NitroReward />
       ) : (
         <img className="size-full rounded-[inherit] object-cover" src={image ?? ORBS} alt="Quest reward" />
       )}
       {learnMore && (
         <>
-          <span className="absolute inset-0 flex flex-col items-center justify-center rounded-[inherit] bg-black/50 text-center text-[12px]/[16px] text-dc-text-overlay-light opacity-0 transition-opacity duration-125 group-focus-visible/reward:opacity-100 group-dc-hover/reward:opacity-100">
+          <span className="absolute inset-0 flex flex-col items-center justify-center rounded-[inherit] bg-black/50 text-center text-[12px]/[var(--dc-learn-more-leading,16px)] text-dc-text-overlay-light opacity-0 transition-opacity duration-125 group-focus-visible/reward:opacity-100 group-dc-hover/reward:opacity-100">
             {learnMore === 'text' ? <><span>Learn</span><span>More</span></> : <Icon name="circle-information" size={12} className="text-white" />}
           </span>
           <span className="pointer-events-none absolute inset-0 rounded-[inherit] border border-dc-opacity-white-16" />
         </>
       )}
     </Root>
+  );
+}
+
+function NitroReward({ className }: { className?: string }) {
+  return (
+    <span role="img" aria-label="Quest reward" className={cn('flex size-full justify-center rounded-[inherit] bg-[linear-gradient(135deg,var(--dc-premium-tier-1-dark-blue-for-gradients)_20%,var(--dc-premium-perk-pink))]', className)}>
+      <Icon name="nitro-wheel" className="mt-0.5 mr-[10%] h-auto w-[70%] text-white drop-shadow-[0_1px_2px_#0006]" />
+    </span>
   );
 }
 
@@ -58,7 +64,7 @@ export interface QuestRewardCardProps {
   reward: string;
   /** The day you got it, such as "12/20". */
   claimedAt: string;
-  /** The URL of a picture of the reward. Without one, it draws orbs. */
+  /** The URL of a picture of the reward, or `nitro` for the Nitro wheel. Without one, it draws orbs. */
   image?: string;
   /** The logo of the game over the picture, as text or a picture. */
   logo?: ReactNode;
@@ -73,6 +79,7 @@ export interface QuestRewardCardProps {
 export function QuestRewardCard({ name, reward, claimedAt, image, logo, avatar, hovered, className }: QuestRewardCardProps) {
   const [isHovered, setIsHovered] = useState(false);
   const isOpen = hovered || isHovered;
+  const pictureClass = cn('absolute inset-0 size-full transition-[filter,opacity] duration-200 ease-in-out', isOpen && 'opacity-80 blur-[8px]', avatar && 'blur-[30px]');
   return (
     <article
       tabIndex={0}
@@ -82,7 +89,11 @@ export function QuestRewardCard({ name, reward, claimedAt, image, logo, avatar, 
       onFocus={() => setIsHovered(true)}
       onBlur={() => setIsHovered(false)}
     >
-      <img className={cn('absolute inset-0 size-full transition-[filter,opacity] duration-200 ease-in-out', image ? 'object-cover' : 'bg-[linear-gradient(0deg,#15193c,#000_33%)] object-contain', isOpen && 'opacity-80 blur-[8px]', avatar && 'blur-[30px]')} src={image ?? ORBS} alt="" />
+      {image === 'nitro' ? (
+        <NitroReward className={pictureClass} />
+      ) : (
+        <img className={cn(pictureClass, image ? 'object-cover' : 'bg-[linear-gradient(0deg,#15193c,#000_33%)] object-contain')} src={image ?? ORBS} alt="" />
+      )}
       {avatar && (
         <div className="absolute inset-x-0 top-0 bottom-11 z-2 flex items-center justify-center">
           <div className={cn('origin-top transition-[scale] duration-200 ease-in-out', isOpen && 'scale-[.53]')}>{avatar}</div>

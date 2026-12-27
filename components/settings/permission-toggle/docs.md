@@ -18,6 +18,8 @@ const [value, setValue] = useState<PermissionToggleValue>('passthrough');
 <PermissionToggle label="Send Messages" value={value} onChange={setValue} />
 ```
 
+The left and right arrows move focus without changing the permission. Press Enter or Space to apply the focused choice.
+
 ## Name It
 
 The toggle draws no text, so screen readers need a name. Set `label`, or point `aria-labelledby` to the text beside it. Inside a [Settings Row](/components/settings-row) this is done for you.

@@ -18,7 +18,7 @@ A message is wide above 480 pixels, when enough room is left for the text.
 
 The `description` is read by screen readers. Set `showAlt` to also draw an ALT button that opens it. Discord allows up to 1024 characters.
 
-`ThumbnailNotFound` is what a Thumbnail or a Media Gallery draws for a picture that does not load. You only need it to draw that state yourself.
+`ThumbnailNotFound` is what a Thumbnail or a Media Gallery draws when the URL is empty. A picture with a URL that fails to load shows a loading error instead.
 
 ## Examples
 

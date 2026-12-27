@@ -5,6 +5,8 @@ import { Switch } from '#components/switch';
 
 const SOUNDS = ['Deafen', 'Undeafen', 'Mute', 'Unmute', 'Camera On', 'Camera Off'];
 
+const percent = (value: number) => `${value}%`;
+
 export default function SettingsCategoryGroups() {
   return (
     <div className="w-[640px] p-3">
@@ -18,8 +20,8 @@ export default function SettingsCategoryGroups() {
           <SettingsRow label="Server members"><Switch defaultChecked /></SettingsRow>
         </SettingsCategoryFieldSet>
         <SettingsCategorySplit>
-          <SettingsRow type="field" label="Microphone Volume"><Slider defaultValue={80} /></SettingsRow>
-          <SettingsRow type="field" label="Speaker Volume"><Slider defaultValue={100} max={200} /></SettingsRow>
+          <SettingsRow type="field" label="Microphone Volume"><Slider defaultValue={80} formatValue={percent} /></SettingsRow>
+          <SettingsRow type="field" label="Speaker Volume"><Slider defaultValue={100} max={200} formatValue={percent} /></SettingsRow>
         </SettingsCategorySplit>
         <SettingsCategoryList visibleCount={2} description="Mute, Unmute, Camera On, and more">
           {SOUNDS.map((sound) => (

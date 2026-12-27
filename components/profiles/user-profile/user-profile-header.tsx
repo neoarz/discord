@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
 import { cn } from '#utils';
 import { AppTag } from '#components/app-tag';
 import { Avatar, type Status, type User, useAvatarColor } from '#components/avatar';
@@ -34,11 +34,11 @@ export function UserProfileEffect({ image, className }: UserProfileEffectProps) 
 }
 
 export interface UserProfileStatusBubbleProps extends Omit<ComponentProps<'div'>, 'children'> {
-  /** The words of the status. Two lines are shown, and more while you point at it. */
+  /** The words of the status. Two lines are shown, and the rest opens while you point at it. */
   text?: string;
   /** The emoji before the text, as a Unicode emoji or an image URL. Without a text it is drawn large. */
   emoji?: string;
-  /** For your own status: a click calls `onEdit`, and an empty bubble says "Add Status". */
+  /** For your own status: the small buttons edit and clear it, and an empty bubble is a button that says "Add Status". */
   editable?: boolean;
   /** Shows two small buttons while you point at the bubble. Turn it off for apps and previews. */
   interactive?: boolean;
@@ -46,7 +46,7 @@ export interface UserProfileStatusBubbleProps extends Omit<ComponentProps<'div'>
   onReact?: () => void;
   /** Called by the reply button on the status of someone else. */
   onReply?: () => void;
-  /** Called by the pencil and by a click on the bubble, when it is `editable`. */
+  /** Called by the pencil and by a click on an empty bubble, when it is `editable`. */
   onEdit?: () => void;
   /** Called by the trash button, when it is `editable`. */
   onClear?: () => void;
@@ -57,16 +57,25 @@ const BUBBLE_DOT = "before:absolute before:-top-[9px] before:left-[9px] before:s
 
 const STATUS_ACTION = 'dc-focus-ring flex cursor-pointer items-center rounded-[6px] p-1 text-dc-interactive-text hover:bg-dc-background-mod-normal hover:text-dc-interactive-text-hover active:bg-dc-background-mod-strong active:text-dc-interactive-text-active group-data-themed/profile:text-dc-icon-strong motion-safe:*:transition-transform motion-safe:*:duration-400 motion-safe:*:ease-[cubic-bezier(.16,1,.3,1)] motion-safe:hover:*:scale-110 active:*:scale-100';
 
-export function UserProfileStatusBubble({ text, emoji, editable, interactive = true, onReact, onReply, onEdit, onClear, className, ...props }: UserProfileStatusBubbleProps) {
+const STATUS_CLAMP = {
+  closed: 'max-h-[37.25px] motion-safe:[transition:max-height_150ms_linear,-webkit-line-clamp_0s_150ms_allow-discrete]',
+  open: 'line-clamp-[8] max-h-[min(var(--dc-status-height),145.25px)] in-data-discord-modal:max-h-(--dc-status-height) in-data-discord-modal:line-clamp-[99] motion-safe:[transition:max-height_150ms_linear_300ms,-webkit-line-clamp_0s_300ms_allow-discrete]',
+} as const;
+
+export function UserProfileStatusBubble({ text, emoji, editable, interactive = true, onReact, onReply, onEdit, onClear, className, 'aria-label': label = editable ? 'Your custom status' : undefined, ...props }: UserProfileStatusBubbleProps) {
   const measure = useRef<HTMLSpanElement>(null);
-  const [expandable, setExpandable] = useState(false);
+  const contentId = useId();
+  const [fullHeight, setFullHeight] = useState<number>();
+  const [isOpen, setIsOpen] = useState(false);
+  const expandable = fullHeight !== undefined;
   useLayoutEffect(() => {
     const element = measure.current;
-    if (element) setExpandable(element.scrollHeight > element.clientHeight);
+    if (element) setFullHeight(element.scrollHeight > element.clientHeight ? element.scrollHeight : undefined);
   }, [text, emoji]);
   if (!text && !emoji && !editable) return null;
   const isPrompt = !text && !emoji;
-  const Bubble = editable ? 'button' : 'span';
+  const height: CSSProperties & Record<'--dc-status-height', string> = { '--dc-status-height': `${fullHeight}px` };
+  const Bubble = isPrompt ? 'button' : 'span';
   const content = isPrompt ? (
     <span className="flex items-center gap-1 text-dc-text-muted group-hover/bubble:text-dc-text"><Icon name="circle-plus" size={16} />Add Status</span>
   ) : (
@@ -76,13 +85,18 @@ export function UserProfileStatusBubble({ text, emoji, editable, interactive = t
     </>
   );
   return (
-    <div className={cn('group/bubble relative w-fit max-w-[181px] min-w-[42px] font-dc text-[14px]/[18px] text-dc-text', className)} {...props}>
+    <div role={isPrompt ? undefined : 'group'} aria-label={isPrompt ? undefined : label} className={cn('group/bubble relative w-fit max-w-[181px] min-w-[42px] font-dc text-[14px]/[18px] text-dc-text', className)} {...props}>
       {/* Keeps the room of two lines, because the open bubble lies over what is under it. */}
       <span aria-hidden className="invisible block border px-3 py-2 wrap-break-word"><span ref={measure} className="line-clamp-2">{content}</span></span>
-      <div className={cn(BUBBLE, BUBBLE_DOT)}>
-        <Bubble {...(editable && { type: 'button', onClick: onEdit })} className={cn('relative z-1 mx-auto block w-fit rounded-[16px] bg-dc-background-surface-highest px-3 py-2 text-left wrap-break-word', editable && 'dc-focus-ring cursor-pointer hover:bg-[color-mix(in_srgb,var(--dc-background-surface-highest),currentColor_4%)]')}>
-          <span className="line-clamp-2 [transition:-webkit-line-clamp_0s_300ms] group-hover/bubble:line-clamp-[8] in-data-discord-modal:group-hover/bubble:line-clamp-[99]">{content}</span>
+      <div className={cn(BUBBLE, BUBBLE_DOT)} onMouseEnter={() => setIsOpen(true)} onMouseLeave={() => setIsOpen(false)}>
+        <Bubble {...(isPrompt && { type: 'button', onClick: onEdit })} className={cn('relative z-1 mx-auto block w-fit rounded-[16px] bg-dc-background-surface-highest px-3 py-2 text-left wrap-break-word', isPrompt ? 'dc-focus-ring cursor-pointer' : 'cursor-text select-text', editable && 'hover:bg-[color-mix(in_srgb,var(--dc-background-surface-highest),currentColor_4%)]')}>
+          <span id={contentId} style={expandable ? height : undefined} className={cn('line-clamp-2', expandable && STATUS_CLAMP[isOpen ? 'open' : 'closed'])}>{content}</span>
         </Bubble>
+        {expandable && (
+          <button type="button" aria-label={isOpen ? 'Collapse custom status' : 'Expand custom status'} aria-controls={contentId} aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)} className="dc-focus-ring absolute end-2 -bottom-3 z-2 flex size-6 items-center justify-center rounded-full bg-dc-background-surface-highest text-dc-text not-focus:sr-only">
+            <Icon name="chevron-small-down" size={16} className={cn(isOpen && 'rotate-180')} />
+          </button>
+        )}
         {!isPrompt && interactive && (
           <span
             className={cn(
@@ -186,6 +200,8 @@ export interface UserProfileNamesProps extends Pick<BadgeListProps, 'badges'> {
   user: User;
   /** The unique name below the large one. */
   username: string;
+  /** The URL of their usual picture, drawn before the username when they have another one in this server. */
+  usernameAvatar?: string;
   /** The pronouns after the username. */
   pronouns?: string;
   /** The [Server Tag](/components/server-tag) in the row of the username. */
@@ -208,14 +224,14 @@ export interface UserProfileNamesProps extends Pick<BadgeListProps, 'badges'> {
 
 const NAME_LINK = 'dc-focus-ring cursor-pointer rounded-[4px] hover:underline';
 
-export function UserProfileNames({ user, username, pronouns, serverTag, badges, editable, notable, note, size = 'sm', onClick, onAction, className }: UserProfileNamesProps) {
+export function UserProfileNames({ user, username, usernameAvatar, pronouns, serverTag, badges, editable, notable, note, size = 'sm', onClick, onAction, className }: UserProfileNamesProps) {
   const Name = onClick ? 'button' : 'span';
   const nameProps = onClick && ({ type: 'button', onClick } as const);
   return (
     <div className={cn('font-dc', className)}>
       <div className={cn('flex items-center gap-1 text-[20px]/[24px] font-semibold text-dc-text', size === 'lg' && 'text-[24px]/[32px]')}>
         <Name {...nameProps} className={cn('line-clamp-3 min-w-0 text-left wrap-anywhere', onClick && NAME_LINK)}>
-          {user.nameStyle ? <DisplayName {...user.nameStyle} className="*:line-clamp-3 *:whitespace-normal *:wrap-anywhere">{user.name}</DisplayName> : user.name}
+          {user.nameStyle ? <DisplayName {...user.nameStyle} animated className="*:line-clamp-3 *:whitespace-normal *:wrap-anywhere">{user.name}</DisplayName> : user.name}
           {user.app && <> <AppTag verified={user.app === 'verified'} size="sm" className="top-0 ml-0 align-baseline" /></>}
         </Name>
         {notable && (
@@ -227,9 +243,9 @@ export function UserProfileNames({ user, username, pronouns, serverTag, badges, 
         )}
       </div>
       <div className={cn('flex flex-wrap items-center gap-x-[9.33px] gap-y-0.5 text-[14px]/[18px] text-dc-text-strong', (pronouns || user.app) && 'gap-x-1.5', user.app && 'mt-2', size === 'lg' && 'gap-y-1')}>
-        <Name {...nameProps} className={cn('flex h-6 items-center text-left', user.app && size === 'lg' && 'h-5.5', onClick && NAME_LINK)}><span className="min-w-0 break-all">{username}</span></Name>
+        <Name {...nameProps} className={cn('flex h-6 items-center text-left', user.app && size === 'lg' && 'h-5.5', onClick && NAME_LINK)}>{usernameAvatar && <img className="mt-px mr-1 size-4 shrink-0 rounded-full object-cover" src={usernameAvatar} alt="" />}<span className="min-w-0 break-all">{username}</span></Name>
         {pronouns && <><span className="mx-px size-1 rounded-full bg-dc-text" /><Tooltip label="Pronouns" delay={300}><span className="mr-0.5 min-w-0 truncate">{pronouns}</span></Tooltip></>}
-        {serverTag && <ServerTag size="md" role="button" tabIndex={0} onClick={() => onAction?.('server-tag')} className="dc-focus-ring cursor-pointer group-data-themed/profile:group-data-[discord-theme=light]/profile:bg-dc-opacity-white-24 group-data-themed/profile:group-data-[discord-theme=light]/profile:hover:bg-dc-opacity-white-40" {...serverTag} />}
+        {serverTag && <ServerTag size="md" onClick={() => onAction?.('server-tag')} className="group-data-themed/profile:group-data-[discord-theme=light]/profile:bg-dc-opacity-white-24 group-data-themed/profile:group-data-[discord-theme=light]/profile:hover:bg-dc-opacity-white-40" {...serverTag} />}
         <BadgeList badges={user.app ? badges : badges.slice(0, MAX_BADGES)} count={badges.length} framed={!user.app} editable={editable} onSelect={() => onAction?.('badge')} onEdit={() => onAction?.('edit-badges')} onViewAll={() => onAction?.('all-badges')} />
       </div>
     </div>

@@ -10,7 +10,7 @@ export default function UserPanelQuest() {
         user={neo}
         subtext="Online"
         hoverSubtext="neo"
-        above={<QuestBar name="Fortnite" logo="FORTNITE" image="/images/games/fortnite-art.webp" description="Play Fortnite for 15 minutes with your Discord client open to unlock 700 Orbs." state="accepted" progress={42} />}
+        above={<QuestBar name="Fortnite" logo="FORTNITE" image="/images/games/fortnite-art.webp" description="Play Fortnite for 15 minutes with your Discord client open and win 700 Orbs." state="accepted" progress={42} />}
       >
         <UserPanelButton icon="microphone" label="Mute" menuLabel="Input Options" />
         <UserPanelButton icon="headphones" label="Deafen" menuLabel="Output Options" />

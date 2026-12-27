@@ -29,6 +29,8 @@ A section is one of three kinds.
 - Set `needsBoosts` too when that line should offer Server Boosts
 - Set `locked` on a server whose stickers need Nitro, and place locked sections next to each other
 
+A locked section has one lock on its rail icon. Set `locked` on an individual sticker to draw a lock in a regular section. In search, move with the arrows and press Enter to choose a sticker. Alt-click a sticker you can send to call `onToggleFavorite`.
+
 The picker offers Nitro in two places: in a bar while only locked sections are in view, and in place of everything when no section has a sticker. Follow both with `onNitroClick`.
 
 ## Examples

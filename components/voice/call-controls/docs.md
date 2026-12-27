@@ -14,12 +14,14 @@ A `CallControls` holds one or more `CallControlsSection`, each a box around butt
 </CallControls>
 ```
 
+Right-click a button with a `menu` to open it. The arrow is hidden on screens 456 pixels wide or narrower.
+
 ## Call Controls Button Variants
 
 | Name | Used for |
 |---|---|
 | `default` | A button that is off, such as the camera before you turn it on |
-| `active` | White, for something that is open or on |
+| `active` | A lighter box, while what the button opens is open, such as the soundboard |
 | `success` | Green, while your camera or screen is on |
 | `danger` | Red, while you are muted |
 | `join` | Solid green, to join a call |

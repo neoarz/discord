@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { cn } from '#utils';
-import { ThemePickerTile } from '#components/theme-picker';
+import { movePickerFocus, ThemePickerTile } from '#components/theme-picker';
 import blurpleTwilightImage from '#assets/app-icons/blurple-twilight.webp';
 import blurpleImage from '#assets/app-icons/blurple.webp';
 import ceramicImage from '#assets/app-icons/ceramic.webp';
@@ -74,10 +74,11 @@ export interface AppIconPickerProps {
 export function AppIconPicker({ icons = APP_ICON_PICKER_ICONS, defaultValue = icons[0]?.name, onSelect, className }: AppIconPickerProps) {
   const [selected, setSelected] = useState(defaultValue);
   return (
-    <div role="radiogroup" aria-label="App Icon" className={cn('flex flex-wrap gap-2', className)}>
-      {icons.map(({ name, image, locked }) => (
+    <div role="radiogroup" aria-orientation="horizontal" onKeyDown={movePickerFocus} aria-label="App Icon" className={cn('flex flex-wrap gap-2', className)}>
+      {icons.map(({ name, image, locked }, index) => (
         <ThemePickerTile
           key={name}
+          tabIndex={index === 0 ? 0 : undefined}
           label={name}
           selected={name === selected}
           locked={locked}

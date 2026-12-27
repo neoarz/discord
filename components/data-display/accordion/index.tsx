@@ -21,6 +21,10 @@ export interface AccordionProps extends Omit<ComponentProps<'div'>, 'title' | 'o
   onToggle?: (open: boolean) => void;
 }
 
+// Sample the card's stiff spring (210, 20) up to its first crossing, where Discord clamps it.
+const CARD_MOTION = 'motion-safe:duration-[222ms] motion-safe:ease-[linear(0,.01204,.04464,.09292,.15265,.22015,.29231,.36652,.44065,.51299,.58222,.64735,.70768,.76278,.8124,.85648,.89511,.92847,.95684,.98056,1)]';
+const FILLED_MOTION = 'motion-safe:duration-500 motion-safe:ease-[cubic-bezier(.16,1,.3,1)]';
+
 export function Accordion({ title, description, icon, trailing, variant = 'filled', open, defaultOpen = false, onToggle, className, children, ...props }: AccordionProps) {
   const [isOpened, setIsOpened] = useState(defaultOpen);
   const isOpen = open ?? isOpened;
@@ -40,16 +44,20 @@ export function Accordion({ title, description, icon, trailing, variant = 'fille
             onToggle?.(!isOpen);
           }}
         >
-          {icon && <span className="flex size-9 items-center justify-center rounded-[4px] bg-dc-background-mod-subtle text-dc-interactive-text"><Icon name={icon} /></span>}
+          {icon && <span className="flex size-9 items-center justify-center rounded-[4px] bg-dc-background-mod-subtle text-dc-interactive-text"><Icon name={icon} size={20} /></span>}
           <span className={cn('flex flex-col', isCard ? 'min-w-0 flex-1 gap-1' : 'gap-0.5')}>
             <span className={isCard ? 'text-[16px]/[20px] font-semibold text-dc-text-strong' : 'text-[14px]/[18px] font-medium text-dc-text'}>{title}</span>
             {description != null && description !== '' && <span className={isCard ? 'text-[14px]/[18px] font-medium text-dc-text' : 'text-[12px]/[16px] font-medium text-dc-text-subtle'}>{description}</span>}
           </span>
-          {!isCard && <Icon name="chevron-small-right" size={20} className={cn('ml-auto shrink-0 text-dc-interactive-text transition-transform duration-500 ease-[cubic-bezier(.16,1,.3,1)]', isOpen && 'rotate-90')} />}
+          {!isCard && (
+            <span className={cn('ml-auto shrink-0 text-[16px]/[16px] text-dc-interactive-text motion-safe:transition-transform', FILLED_MOTION, isOpen && 'motion-safe:rotate-90')}>
+              <Icon name="chevron-small-right" size={20} className="inline align-baseline" />
+            </span>
+          )}
         </button>
         {trailing && <span className="relative z-1 flex shrink-0 items-center">{trailing}</span>}
       </div>
-      <div id={id} role="region" aria-labelledby={`${id}-title`} inert={!isOpen} className={cn('grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(.16,1,.3,1)]', isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}>
+      <div id={id} role="region" aria-labelledby={`${id}-title`} inert={!isOpen} className={cn('grid motion-safe:transition-[grid-template-rows]', isCard ? CARD_MOTION : FILLED_MOTION, isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}>
         <div className="min-h-0 overflow-hidden">
           <div className={cn('text-[14px]/[18px] text-dc-text', isCard ? 'px-4 pb-4' : 'flex flex-col gap-3 rounded-b-[8px] bg-dc-background-mod-muted p-3')}>{children}</div>
         </div>

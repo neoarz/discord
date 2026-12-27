@@ -65,7 +65,7 @@ const notes = import.meta.glob<string>('../components/*/*/docs.md', { eager: tru
 const noteOf = new Map(Object.entries(notes).map(([path, note]) => [path.split('/').at(-2), note]));
 
 function describeField({ description, condition, default: value }: Field): string {
-  const sentences = description.replace(/^([^.]*)\.$/, '$1');
+  const sentences = description.replace(/\.$/, '');
   const extra = [condition && `${condition.charAt(0).toLowerCase()}${condition.slice(1)}`, value !== undefined && `defaults to \`${value}\``].filter(Boolean).join('; ');
   return extra ? `${sentences} (${extra})` : sentences;
 }
@@ -87,7 +87,7 @@ function structureBlocks({ title, fields, element, without = [] }: Structure, ow
 const IMPORT = 'Import';
 const EXAMPLES = 'Examples';
 
-const keywordsOf = new Map<string, string>();
+const keywordsOf = new Map<string, readonly string[]>();
 
 function componentPage(group: CatalogGroup, entry: CatalogEntry): Page {
   const note = readMarkdown(noteOf.get(entry.name) ?? '');
@@ -105,7 +105,7 @@ function componentPage(group: CatalogGroup, entry: CatalogEntry): Page {
   const structures = reference[entry.name] ?? [];
   const names = structures.flatMap(({ component }) => component ?? []);
   const valueSections = new Set(structures.flatMap(({ fields }) => fields).flatMap(({ values }) => (values && findValuesSection(values, own)) ?? []));
-  keywordsOf.set(componentPath(entry), [entry.name, ...names, ...(entry.aliases ?? [])].join(' ').toLowerCase());
+  keywordsOf.set(componentPath(entry), [entry.name, ...names, ...(entry.aliases ?? [])].map((name) => name.toLowerCase()));
   return {
     path: componentPath(entry),
     title: entry.title,
@@ -148,7 +148,7 @@ const COMMON_SECTIONS: ReadonlySet<string> = new Set([IMPORT, EXAMPLES]);
 export const searchEntries: readonly SearchEntry[] = PAGES.flatMap((page): readonly SearchEntry[] => {
   const tab = sections.find(({ groups }) => groups.some(({ title }) => title === page.group))?.title ?? 'Home';
   return [
-    { path: page.path, title: page.title, trail: [tab, page.group], type: 'page', keywords: keywordsOf.get(page.path) ?? '' },
-    ...page.sections.map(({ title }): SearchEntry => ({ path: `${page.path}#${toId(title)}`, title, trail: [page.group, page.title], type: 'heading', keywords: '', isCommon: COMMON_SECTIONS.has(title) || undefined })),
+    { path: page.path, title: page.title, trail: [tab, page.group], type: 'page', keywords: keywordsOf.get(page.path) ?? [] },
+    ...page.sections.map(({ title }): SearchEntry => ({ path: `${page.path}#${toId(title)}`, title, trail: [page.group, page.title], type: 'heading', keywords: [], isCommon: COMMON_SECTIONS.has(title) || undefined })),
   ];
 });

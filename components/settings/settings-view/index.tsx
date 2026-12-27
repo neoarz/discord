@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, type ComponentProps, type ReactNode } from 'react';
 import { cn } from '#utils';
 import { Icon } from '#components/icon';
 import { SettingsRowBadge, SettingsRowText } from '#components/settings-row';
@@ -33,6 +33,11 @@ export interface SettingsViewProps extends Omit<ComponentProps<'div'>, 'title' |
 }
 
 export function SettingsView({ sidebar, title, tabs = [], selected, onSelect, size = 'default', unsavedChanges, onClose, className, children, ...props }: SettingsViewProps) {
+  const scroller = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (scroller.current) scroller.current.scrollTop = 0;
+  }, [selected]);
+
   return (
     <div className={cn('@container/settings-view flex size-full overflow-hidden bg-dc-background-base-lowest font-dc text-dc-text', className)} {...props}>
       <div className="dc-scrollbar-thin dc-scrollbar-fade flex min-w-68 flex-[1_0_264px] items-start [scrollbar-gutter:stable] @max-[780px]/settings-view:min-w-0 @max-[780px]/settings-view:flex-[1_1_30%] justify-end overflow-x-hidden overflow-y-auto">
@@ -40,15 +45,18 @@ export function SettingsView({ sidebar, title, tabs = [], selected, onSelect, si
           {sidebar ?? (
             <nav>
               <div className="truncate p-2 text-[14px]/[18px] font-medium text-dc-text-muted">{title}</div>
-              <TabBar aria-label="Settings" orientation="vertical" tabs={tabs} value={selected} onSelect={onSelect} />
+              <TabBar aria-label="Settings" orientation="vertical" tabs={tabs} value={selected} onSelect={(value) => {
+                if (selected === undefined && scroller.current) scroller.current.scrollTop = 0;
+                onSelect?.(value);
+              }} />
             </nav>
           )}
         </div>
       </div>
       <div className="relative flex min-w-0 flex-[1_1_800px] @max-[780px]/settings-view:flex-[1_1_70%] bg-dc-background-base-low">
-        <div className="dc-scrollbar flex h-full min-w-0 flex-1 items-start overflow-x-hidden overflow-y-scroll">
+        <div ref={scroller} className="dc-scrollbar flex h-full min-w-0 flex-1 items-start overflow-x-hidden overflow-y-scroll">
           <main className={cn('relative box-border min-h-full min-w-[460px] flex-1 @max-[780px]/settings-view:max-w-full @max-[780px]/settings-view:min-w-0', WIDTHS[size])}>{children}</main>
-          <div className="mr-[21px] shrink-0 basis-9 self-stretch pt-15 @max-[780px]/settings-view:absolute @max-[780px]/settings-view:inset-y-0 @max-[780px]/settings-view:right-0 @max-[780px]/settings-view:mr-0">
+          <div className="mr-[21px] shrink-0 basis-9 self-stretch pt-15 @max-[780px]/settings-view:absolute @max-[780px]/settings-view:inset-y-0 @max-[780px]/settings-view:right-4 @max-[780px]/settings-view:mr-0">
             <div className="sticky top-15"><SettingsViewCloseButton onClick={onClose} /></div>
           </div>
         </div>
@@ -106,14 +114,15 @@ export interface SettingsViewFieldSetProps extends Omit<SettingsViewHeaderProps,
 }
 
 /** Fields under one heading. Its rows are SettingsRow with `flush`. */
-export function SettingsViewFieldSet({ title, description, badge, children }: SettingsViewFieldSetProps) {
+export function SettingsViewFieldSet({ title, description, badge, children, className }: SettingsViewFieldSetProps) {
+  const descriptionId = useId();
   return (
-    <fieldset className="flex flex-col gap-4 font-dc">
+    <fieldset aria-describedby={description ? descriptionId : undefined} className={cn('flex flex-col gap-4 font-dc', className)}>
       <legend className="mb-3 flex items-center gap-2 text-[20px]/[24px] font-medium text-dc-text-strong">
         {title}
         {badge && <SettingsRowBadge>{badge}</SettingsRowBadge>}
       </legend>
-      {description && <div className="-mt-2 text-[14px]/[18px] text-dc-text"><SettingsRowText>{description}</SettingsRowText></div>}
+      {description && <div id={descriptionId} className="-mt-2 text-[14px]/[18px] text-dc-text"><SettingsRowText>{description}</SettingsRowText></div>}
       <div className="flex flex-col gap-6">{children}</div>
     </fieldset>
   );

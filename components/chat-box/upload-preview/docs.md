@@ -13,7 +13,7 @@ An Upload Preview shows the picture or the file icon, the name, and buttons to c
 />
 ```
 
-Set `src` only for pictures and videos. The buttons do not change anything themselves: update `spoiler` in `onSpoilerChange`, and take the file out of the list in `onRemove`.
+Set `src` only for pictures and videos. Click a hidden picture to reveal it. Click it again to call `onOpen`. For the buttons in the corner, update `spoiler` in `onSpoilerChange`, and take the file out of the list in `onRemove`.
 
 ## Files for a Command
 

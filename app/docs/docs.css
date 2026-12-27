@@ -18,8 +18,6 @@
   --color-docs-600: #525357;
   --color-docs-700: #414145;
   --color-docs-800: #28282c;
-  --color-docs-900: #19191e;
-  --color-docs-950: #0c0d11;
 }
 
 html:has([data-docs]) {

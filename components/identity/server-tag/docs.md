@@ -3,8 +3,10 @@ A Server Tag shows which server someone chose to represent. It stands after the 
 In a message, pass it as `userTag`:
 
 ```tsx
-<Message user={neo} time="11:36 AM" userTag={<ServerTag name="GAME" badge="leaf" />} content="Ready when you are" />
+<Message user={neo} time="11:36 AM" userTag={<ServerTag name="GAME" badge="leaf" onClick={openServer} />} content="Ready when you are" />
 ```
+
+With `onClick`, the tag is a button and changes its color under the pointer. In Discord that is so in messages and on profiles, but not in lists.
 
 The example "Every Badge" shows the badges a server can pick, each with its name.
 

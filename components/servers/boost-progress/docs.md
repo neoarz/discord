@@ -7,7 +7,7 @@ Place the bar at the top of a [Channel List](/components/channel-list).
 Place a BoostProgressLevel for each level inside BoostProgressLevels, and a BoostProgressPerk for each thing it gives inside the level.
 
 ```tsx
-<BoostProgressLevels>
+<BoostProgressLevels boostCount={10}>
   <BoostProgressLevel level={1} state="reached" />
   <BoostProgressLevel level={2} state="current" progress={3 / 7}>
     <BoostProgressPerk icon="reaction" title="150 Emoji Slots" />
@@ -15,6 +15,8 @@ Place a BoostProgressLevel for each level inside BoostProgressLevels, and a Boos
   <BoostProgressLevel level={3} />
 </BoostProgressLevels>
 ```
+
+Pass `users` to show who boosted the server above Level 1. Pass `boostCount` for the progress tooltips.
 
 Set the `state` of each level yourself. `progress` is the part of the way to the next level: with 10 Boosts, a server is 3 of the 7 Boosts from Level 2 to Level 3, so it is `3 / 7`.
 

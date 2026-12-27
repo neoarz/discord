@@ -11,8 +11,8 @@ export interface ChatStartProps {
   avatar?: string;
   /** A smaller heading below the title, for the username of a person. */
   subtitle?: string;
-  /** `thread` has a smaller icon on a stronger circle. */
-  type?: 'channel' | 'thread';
+  /** `thread` has a smaller icon on a stronger circle. `group` leaves more space before the actions. */
+  type?: 'channel' | 'thread' | 'group';
   /** Buttons below the text, such as Edit Channel. */
   actions?: ReactNode;
   /** The sentence below the heading. */
@@ -34,8 +34,8 @@ export function ChatStart({ title, icon = 'text', avatar, subtitle, type = 'chan
       )}
       <h3 className="my-2 text-[32px]/[40px] font-bold wrap-break-word text-dc-text-strong">{title}</h3>
       {subtitle && <h4 className="mb-5 text-[24px]/[32px] font-medium text-dc-text-strong">{subtitle}</h4>}
-      {children && <div className={cn('leading-[22px]', !avatar && !isThread && 'font-(--dc-weight-body) whitespace-break-spaces wrap-break-word', isThread && 'mb-0.5')}>{children}</div>}
-      {actions && <div className={cn('mt-3 flex flex-wrap items-center gap-2', avatar && 'mt-2')}>{actions}</div>}
+      {children && <div className={cn(!avatar && type === 'channel' && 'leading-[22px] font-(--dc-weight-body) whitespace-break-spaces wrap-break-word', isThread && 'mb-0.5')}>{children}</div>}
+      {actions && <div className={cn('mt-3 flex flex-wrap items-center gap-2', type === 'group' ? 'mt-4' : avatar && 'mt-2')}>{actions}</div>}
     </div>
   );
 }

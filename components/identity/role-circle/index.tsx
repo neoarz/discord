@@ -28,7 +28,7 @@ export function RoleCircleOutlined({ color, showBackground = true, className, ..
   return (
     <svg className={cn('inline-block size-[1.25em] shrink-0 align-text-bottom', className)} viewBox="0 0 20 20" fill="none" aria-hidden {...props}>
       <linearGradient id={id}>
-        {colors.map((stop, index) => <stop key={stop} offset={index / Math.max(colors.length - 1, 1)} stopColor={stop} />)}
+        {colors.map((stop, index) => <stop key={index} offset={index / Math.max(colors.length - 1, 1)} stopColor={stop} />)}
       </linearGradient>
       {showBackground && <rect width="20" height="20" rx="4" className="fill-dc-background-mod-normal" />}
       <circle cx="10" cy="10" r="6" className="fill-dc-text-strong" />

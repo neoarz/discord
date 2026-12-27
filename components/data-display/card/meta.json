@@ -1,4 +1,4 @@
 {
-  "description": "A box with a border and a background around one group of content.",
+  "description": "A colored box around one group of content.",
   "aliases": ["box", "panel"]
 }

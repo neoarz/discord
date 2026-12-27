@@ -33,8 +33,6 @@ export interface ForumPostProps extends Omit<ComponentProps<'article'>, 'title' 
   pinned?: boolean;
   /** The first three are drawn. The others are in the tooltip of a `+2` at the end. */
   tags?: readonly ForumTagData[];
-  /** Names of the tags the forum is filtered by. They get a darker background. */
-  filteredTags?: readonly string[];
   /** URLs of pictures. The list shows the first one, and a gallery up to four with the number of the others. */
   images?: readonly string[];
   /** Draws a play or GIF sign on the pictures of a gallery. `image` draws none. */
@@ -61,7 +59,7 @@ export interface ForumPostProps extends Omit<ComponentProps<'article'>, 'title' 
 
 const NOTICES = { blocked: 'Post contains a blocked message', ignored: 'Post contains an ignored message' } as const;
 
-export function ForumPost({ layout = 'list', selected, hovered, onOpen, className, onClick, title, user, content, time, state, messageCount, unread, unreadCount, new: isNew, pinned, tags = [], filteredTags, images = [], mediaType, spoiler, sensitive, reaction, typingUsers = [], type, ...props }: ForumPostProps) {
+export function ForumPost({ layout = 'list', selected, hovered, onOpen, className, onClick, title, user, content, time, state, messageCount, unread, unreadCount, new: isNew, pinned, tags = [], images = [], mediaType, spoiler, sensitive, reaction, typingUsers = [], type, ...props }: ForumPostProps) {
   function open(event: MouseEvent<HTMLElement>) {
     onClick?.(event);
     if (event.target instanceof Element && !event.target.closest('button:not([data-discord-open])')) onOpen?.();
@@ -72,9 +70,11 @@ export function ForumPost({ layout = 'list', selected, hovered, onOpen, classNam
       data-discord-hovered={hovered || undefined}
       className={cn(
         'relative flex w-full cursor-pointer items-start overflow-hidden rounded-[12px] border border-dc-border-subtle bg-dc-background-base-low font-dc text-[14px]/[18px] text-dc-text transition-[box-shadow,background-color,border-color] duration-200 ease-out has-[[data-discord-open]:focus-visible]:outline-2 has-[[data-discord-open]:focus-visible]:outline-dc-border-focus',
-        !(isGallery && selected) && 'active:bg-dc-interactive-background-active active:shadow-[var(--dc-shadow-border),var(--dc-shadow-high)]',
-        isGallery ? 'flex-col' : 'px-2.5 py-3 dc-hover:border-dc-border-strong dc-hover:bg-dc-background-surface-high dc-hover:shadow-dc-low',
-        isGallery && !selected && 'dc-hover:border-dc-interactive-background-hover dc-hover:bg-dc-interactive-background-hover dc-hover:shadow-[var(--dc-shadow-border),var(--dc-shadow-high)]',
+        isGallery ? '@container flex-col' : 'px-2.5 py-3',
+        !selected && 'active:bg-dc-interactive-background-active active:shadow-[var(--dc-shadow-border),var(--dc-shadow-high)]',
+        !selected && (isGallery
+          ? 'dc-hover:not-active:border-dc-interactive-background-hover dc-hover:not-active:bg-dc-interactive-background-hover dc-hover:shadow-[var(--dc-shadow-border),var(--dc-shadow-high)] active:border-dc-interactive-background-active'
+          : 'dc-hover:border-dc-border-strong dc-hover:not-active:bg-dc-background-surface-high dc-hover:not-active:shadow-dc-low'),
         selected && (isGallery ? 'border-dc-interactive-background-selected bg-dc-interactive-background-selected' : 'border-dc-border-strong bg-dc-background-surface-higher shadow-dc-low'),
         className,
       )}
@@ -83,12 +83,12 @@ export function ForumPost({ layout = 'list', selected, hovered, onOpen, classNam
     >
       <button type="button" data-discord-open="" aria-label={`Post ${title}, ${messageCount} ${messageCount === 1 ? 'message' : 'messages'}`} className="absolute size-0 outline-none" />
       {isGallery ? (
-        <ForumPostGallery {...{ title, user, content, time, state, messageCount, unread, unreadCount, isNew, pinned, tags, filteredTags, images, mediaType, spoiler, sensitive, reaction, typingUsers, type, selected }} />
+        <ForumPostGallery {...{ title, user, content, time, state, messageCount, unread, unreadCount, isNew, pinned, tags, images, mediaType, spoiler, sensitive, reaction, typingUsers, type, selected }} />
       ) : (
         <>
           <div className="min-w-0 flex-1">
             <div className="flex min-w-0 flex-col items-start pb-2">
-              <ForumPostTags tags={tags} pinned={pinned} filteredTags={filteredTags} />
+              <ForumPostTags tags={tags} pinned={pinned} />
               <ForumPostTitle key={title} title={title} new={isNew} unread={unread} />
               <div className={cn('flex max-h-[18px] w-full min-w-0 overflow-hidden text-dc-text-muted', unread && 'text-dc-text')}>
                 {state !== 'blocked' && (

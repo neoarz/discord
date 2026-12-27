@@ -9,7 +9,7 @@ export default function UserProfileActivityCards() {
   return (
     <div className="w-[680px] py-4 grid grid-cols-[268px_1fr] items-start gap-6 px-5">
       <div className="grid gap-4">
-        <UserProfileActivity label="Listening to Spotify" platformIcon="spotify-neutral" title="Slow Morning" details={['The Paper Boats']} image="/images/media/stars.webp" progress={{ elapsed: '01:05', duration: '03:20', percent: 32 }}>
+        <UserProfileActivity label="Listening to Spotify" platformIcon="spotify-neutral" title="Slow Morning" artists={['The Paper Boats']} image="/images/media/stars.webp" progress={{ elapsed: '01:05', duration: '03:20', percent: 32 }}>
           <Button variant="secondary" size="sm" icon="spotify-neutral">Play on Spotify</Button>
           <Button icon="user-play" label="Listen Along" variant="secondary" size="sm" />
         </UserProfileActivity>

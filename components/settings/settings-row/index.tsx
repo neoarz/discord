@@ -9,7 +9,9 @@ const ICON_VARIANTS = {
   default: 'bg-dc-background-mod-muted text-dc-text',
   success: 'bg-dc-background-feedback-mod-positive text-dc-icon-feedback-positive',
   warning: 'bg-dc-background-feedback-mod-warning text-dc-icon-feedback-warning',
+  severe: 'bg-dc-opacity-orange-12 text-dc-orange-345',
   danger: 'bg-dc-background-feedback-mod-critical text-dc-icon-feedback-critical',
+  muted: 'bg-dc-background-mod-muted text-dc-icon-muted',
 } as const;
 
 const FIELD_LAYOUTS = {
@@ -86,6 +88,8 @@ interface ControlProps {
   disabled?: boolean;
   'aria-labelledby'?: string;
   'aria-describedby'?: string;
+  'aria-errormessage'?: string;
+  'aria-invalid'?: boolean;
   /** The ones of a Select, which decide how wide it is. */
   options?: readonly SelectOption[];
   multiple?: boolean;
@@ -98,11 +102,16 @@ function isControl(node: ReactNode): node is ReactElement<ControlProps> {
 
 function FieldRow({ type, label, description, badge, disabled, helperText, error, notice, icon, flush, children, className }: SettingsRowProps & { type: keyof typeof FIELD_LAYOUTS }) {
   const id = useId();
+  const descriptionId = description ? `${id}-description` : undefined;
+  const helperId = helperText && !error ? `${id}-helper` : undefined;
+  const errorId = error ? `${id}-error` : undefined;
+  const describedBy = [descriptionId, helperId].filter(Boolean).join(' ');
   const control = isControl(children)
     ? cloneElement(children, {
         id,
         'aria-labelledby': `${id}-label`,
-        ...(description && { 'aria-describedby': `${id}-description` }),
+        ...(describedBy && { 'aria-describedby': describedBy }),
+        ...(errorId && { 'aria-invalid': true, 'aria-errormessage': errorId }),
         ...(disabled && { disabled }),
       })
     : children;
@@ -115,13 +124,13 @@ function FieldRow({ type, label, description, badge, disabled, helperText, error
             {label}
             {badge && <span className="ml-1"><SettingsRowBadge>{badge}</SettingsRowBadge></span>}
           </label>
-          {description && <div id={`${id}-description`} className={cn('text-[14px]/[18px] text-dc-text-subtle', type !== 'field' && 'max-w-[70ch]')}><SettingsRowText>{description}</SettingsRowText></div>}
-          {type === 'switch' && <FieldMessage helperText={helperText} error={error} className="mt-1" />}
+          {description && <div id={descriptionId} className={cn('text-[14px]/[18px] text-dc-text-subtle', type !== 'field' && 'max-w-[70ch]')}><SettingsRowText>{description}</SettingsRowText></div>}
+          {type === 'switch' && <FieldMessage id={errorId ?? helperId} helperText={helperText} error={error} className="mt-1" />}
         </div>
         <div className={cn('min-w-0', type === 'switch' && 'shrink-0', type === 'select' && 'w-min shrink-0')}>
           {type === 'select' ? <div className="[contain:inline-size]">{control}</div> : control}
           {type === 'select' && <SelectWidth {...(isControl(children) && children.props)} />}
-          {type !== 'switch' && <FieldMessage helperText={helperText} error={error} className={cn(type === 'select' ? 'mt-2' : 'mt-1', disabled && 'opacity-50')} />}
+          {type !== 'switch' && <FieldMessage id={errorId ?? helperId} helperText={helperText} error={error} className={cn(type === 'select' ? 'mt-2' : 'mt-1', disabled && 'opacity-50')} />}
         </div>
       </div>
       {notice}
@@ -131,25 +140,27 @@ function FieldRow({ type, label, description, badge, disabled, helperText, error
 
 /** Nothing to see: it makes a select as wide as its longest option, and half as wide again when several can be selected. */
 function SelectWidth({ options = [], multiple, clearable }: Pick<ControlProps, 'options' | 'multiple' | 'clearable'>) {
+  // The space beside a text in the open list: its check mark or check box, and the scroll bar of a long list.
+  const paddingRight = (multiple ? 40 : 36) + (options.length > 5 ? 16 : 0);
   return (
     <div aria-hidden className={cn('invisible h-0 overflow-hidden text-[16px]/[20px]', clearable ? 'mr-18' : 'mr-12')}>
       <div className={cn('w-max min-w-50', multiple && '[zoom:1.5]')}>
-        {options.map((option) => <div key={selectValue(option)} className="flex pr-6"><SelectOptionContent option={option} /></div>)}
+        {options.map((option) => <div key={selectValue(option)} className="flex" style={{ paddingRight }}><SelectOptionContent option={option} /></div>)}
       </div>
     </div>
   );
 }
 
-function FieldMessage({ helperText, error, className }: { helperText?: string; error?: string; className?: string }) {
+function FieldMessage({ id, helperText, error, className }: { id?: string; helperText?: string; error?: string; className?: string }) {
   if (error) {
     return (
-      <p role="alert" className={cn('flex gap-1 text-[12px]/[16px] text-dc-text-feedback-critical', className)}>
+      <p id={id} role="alert" className={cn('flex gap-1 text-[12px]/[16px] text-dc-text-feedback-critical', className)}>
         <Icon name="circle-error" size={16} className="shrink-0" />
         {error}
       </p>
     );
   }
-  return helperText && <div className={cn('text-[12px]/[16px] text-dc-text-subtle', className)}><SettingsRowText>{helperText}</SettingsRowText></div>;
+  return helperText && <div id={id} className={cn('text-[12px]/[16px] text-dc-text-subtle', className)}><SettingsRowText>{helperText}</SettingsRowText></div>;
 }
 
 function WideRow({ type, label, description, badge, icon, iconVariant = 'default', value, hovered, notice, onClick, children, className }: SettingsRowProps & { type: 'button' | 'link' }) {

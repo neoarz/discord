@@ -1,6 +1,6 @@
 A Custom Color Picker mixes any color: drag on the large field to make it stronger or darker, move the bar for its hue, or type its code. The [Color Picker](/components/color-picker) opens one from its second large swatch, so use this one alone only when you do not need the swatches.
 
-It knows only full colors, without transparency. A code needs six digits, with or without `#`.
+It knows only full colors, without transparency. A code has six digits, or three for short, with or without `#`.
 
 ## Eyedropper
 

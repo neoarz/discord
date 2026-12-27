@@ -3,7 +3,7 @@ import { cn, moveFocus } from '#utils';
 import { Avatar, type Status } from '#components/avatar';
 import { ChannelIcon, type ChannelType } from '#components/channel-icon';
 import { Emoji } from '#components/emoji';
-import { RoleCircle } from '#components/role-circle';
+import { RoleCircleOutlined } from '#components/role-circle';
 
 export { AutocompleteGif, AutocompleteGifs, type AutocompleteGifProps, type AutocompleteGifsProps } from './autocomplete-gifs';
 export { AutocompleteMessage, type AutocompleteMessageProps } from './autocomplete-message';
@@ -24,7 +24,7 @@ export function Autocomplete({ label = 'Suggestions', className, ...props }: Aut
     <div
       role="listbox"
       aria-label={label}
-      className={cn('dc-scrollbar-thin flex max-h-[490px] max-w-[800px] min-w-[430px] flex-col overflow-y-auto rounded-[5px] bg-dc-background-surface-high pb-2 font-dc whitespace-nowrap shadow-[var(--dc-shadow-border),var(--dc-shadow-high)]', className)}
+      className={cn('dc-scrollbar-thin flex max-h-[490px] flex-col overflow-y-auto rounded-[5px] bg-dc-background-surface-high pb-2 font-dc whitespace-nowrap shadow-[var(--dc-shadow-border),var(--dc-shadow-high)]', className)}
       onKeyDown={handleKeyDown}
       {...props}
     />
@@ -35,13 +35,13 @@ export interface AutocompleteTitleProps {
   /** What the options below are, such as `Members`. */
   children: string;
   /** What you typed, with its first character, such as `#ga`. The title then reads `Text channels matching #ga`. */
-  query?: string;
+  query?: ReactNode;
 }
 
 export function AutocompleteTitle({ children, query }: AutocompleteTitleProps) {
   return (
-    <h3 className="shrink-0 px-2 pt-3 pb-3 text-[14px]/[16px] font-medium text-dc-interactive-text">
-      {children}{query && <> matching <strong className="font-semibold text-dc-text-subtle">{query}</strong></>}
+    <h3 className="shrink-0 px-2 py-3 text-[14px]/[calc(4/3)] font-medium text-dc-interactive-text *:font-semibold *:text-dc-text-subtle">
+      {children}{query && <> matching {query}</>}
     </h3>
   );
 }
@@ -75,8 +75,8 @@ export interface AutocompleteOptionProps extends Omit<ComponentProps<'button'>, 
 
 export function AutocompleteOption({ children, description, subtext, avatar, status, channelType, emoji, roleColor, roleDot, image, selected = false, className, ...props }: AutocompleteOptionProps) {
   const start = avatar ? <Avatar src={avatar} size={24} status={status} />
-    : channelType ? <ChannelIcon type={channelType} size={16} />
-    : emoji ? <Emoji value={emoji} className="block size-5" />
+    : channelType ? <ChannelIcon type={channelType} size={16} className="text-dc-interactive-text" />
+    : emoji ? <Emoji value={emoji} className="mb-[3px] block size-5" />
     : image;
   return (
     <button type="button" role="option" aria-selected={selected} className={cn(ROW_CLASS, (emoji || image) && 'py-1', className)} {...props}>
@@ -84,7 +84,7 @@ export function AutocompleteOption({ children, description, subtext, avatar, sta
         {start && <span className="mr-2 shrink-0">{start}</span>}
         <span className="min-w-[10ch] shrink truncate">
           <span className="block truncate text-[16px]/[20px] text-dc-interactive-text-active" style={{ color: roleDot ? undefined : roleColor }}>
-            {roleDot && <RoleCircle color={roleColor} className="mr-1 inline-block" />}
+            {roleDot && <RoleCircleOutlined color={roleColor} className="mr-1" />}
             {children}
           </span>
           {subtext && <span className="mt-0.5 block truncate text-[12px]/[16px]">{subtext}</span>}
@@ -109,7 +109,7 @@ export function AutocompleteNitroOffer({ count, emoji, selected = false, classNa
     <button type="button" role="option" aria-selected={selected} className={cn(ROW_CLASS, className)} {...props}>
       <span className="-my-1 flex items-center">
         <span className="min-w-[10ch] truncate text-[16px]/[20px] text-dc-interactive-text-active">Get {count} more matching emoji with Nitro</span>
-        <span className="ml-auto flex pl-4">
+        <span className="ml-4 flex shrink-0">
           {emoji.slice(0, 3).map((src) => (
             <span key={src} className="flex size-6 items-center justify-center rounded-full bg-dc-background-base-lowest not-last:mask-[radial-gradient(circle_14px_at_32px_50%,transparent_13.5px,black_14px)]">
               <img className="size-4 object-contain" src={src} alt="" />

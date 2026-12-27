@@ -8,6 +8,8 @@ When there are more pages than `maxVisible`, some numbers become a gap. A click 
 
 Set `openEnded` when the end of the list is not worth a jump. The last number is then left out while there is a gap before it.
 
+Use `disableJump` for gaps that only show dots. Discord’s server member list uses it with `openEnded` and `maxVisible={7}`.
+
 ## Examples
 
 ### basic: Few and Many Pages
