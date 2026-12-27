@@ -39,7 +39,7 @@ const NAME_KINDS = [
     [/\.(?:mp3|ogg|opus|wav|aiff|flac)$/, 'audio'],
 ];
 const SIZES = { sm: 24, md: 30, lg: 72 };
-export function FileIcon({ name, contentType = '', size = 'md', className }) {
+export function FileIcon({ name, contentType = '', size = 'md', showType, className }) {
     const kind = (CONTENT_KINDS.find(([pattern]) => pattern.test(contentType)) ?? NAME_KINDS.find(([pattern]) => pattern.test(name.toLowerCase())))?.[1] ?? 'unknown';
-    return (_jsxs("svg", { className: cn('shrink-0', className), width: SIZES[size], height: (SIZES[size] * 4) / 3, viewBox: "0 0 72 96", fill: "none", "aria-hidden": true, children: [_jsx("path", { fill: "#d3d6fd", d: PAGE }), _jsx("path", { fill: "#939bf9", d: CORNER }), SYMBOLS[kind].map((path) => _jsx("path", { fill: "#5865f2", fillRule: "evenodd", d: path }, path))] }));
+    return (_jsxs("svg", { className: cn('shrink-0', className), width: SIZES[size], height: (SIZES[size] * 4) / 3, viewBox: "0 0 72 96", fill: "none", role: showType ? 'img' : undefined, "aria-label": showType ? `Attachment file type: ${kind}` : undefined, "aria-hidden": !showType, children: [showType && _jsx("title", { children: kind }), _jsx("path", { fill: "#d3d6fd", d: PAGE }), _jsx("path", { fill: "#939bf9", d: CORNER }), SYMBOLS[kind].map((path) => _jsx("path", { fill: "#5865f2", fillRule: "evenodd", d: path }, path))] }));
 }

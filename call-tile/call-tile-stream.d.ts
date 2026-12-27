@@ -9,12 +9,14 @@ export interface CallTileStreamProps extends CallTileFrameProps {
     quality?: string;
     /** Draws a message in place of the stream: it `ended`, it `failed` to start, you have `hidden` it, or you are connected via `console` and cannot watch. */
     state?: CallTileStreamState;
-    /** The number under "Stream failed to start :(". It needs the state `failed`. */
+    /** The code on a failed stream or in the warning of a reduced stream. Codes 2002 and 2003 are for the viewer, 2004 and 2005 for the sender, 2006 for the network and 1001 for sound. */
     errorCode?: number;
     /** Called by the button "Close Stream" of the states `ended` and `failed`. */
     onClose?: () => void;
     /** Draws a yellow sign in the corner, for a stream with poor video or audio. */
     reduced?: boolean;
+    /** The stream is the main tile of the call. This copy shows a screen icon in place of Watch Stream. */
+    selected?: boolean;
     /** The stream comes from an Xbox. Draws its sign in place of the screen before the name. */
     xbox?: boolean;
     /** You compared the codes of this person. Draws a shield after the name. */
@@ -29,12 +31,14 @@ export interface CallTileStreamProps extends CallTileFrameProps {
     onAddStream?: () => void;
 }
 type CallTileStreamState = 'ended' | 'failed' | 'hidden' | 'console';
-export declare function CallTileStream({ user, image, quality, state, errorCode, onClose, reduced, xbox, watching, muted, onToggleMute, onAddStream, size, ...props }: CallTileStreamProps): import("react").JSX.Element;
+export declare function CallTileStream({ user, image, quality, state, errorCode, onClose, reduced, selected, xbox, watching, muted, onToggleMute, onAddStream, size, ...props }: CallTileStreamProps): import("react").JSX.Element;
 export interface CallTileLiveBadgeProps {
-    /** The resolution and frame rate before the word Live, such as `1080p 60FPS`. From 1080p or at 60 FPS it gets the Nitro icon. */
+    /** The resolution and frame rate before the word Live, such as `1080p 60FPS`. Source, high resolutions and 60 FPS get a Nitro icon, except at 5 FPS. */
     quality?: string;
+    /** Dims the quality and explains the warning in a tooltip. */
+    reduced?: boolean;
     /** More classes for the badge. */
     className?: string;
 }
-export declare function CallTileLiveBadge({ quality, className }: CallTileLiveBadgeProps): import("react").JSX.Element;
+export declare function CallTileLiveBadge({ quality, reduced, className }: CallTileLiveBadgeProps): import("react").JSX.Element;
 export {};

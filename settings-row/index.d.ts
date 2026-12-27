@@ -4,7 +4,9 @@ declare const ICON_VARIANTS: {
     readonly default: "bg-dc-background-mod-muted text-dc-text";
     readonly success: "bg-dc-background-feedback-mod-positive text-dc-icon-feedback-positive";
     readonly warning: "bg-dc-background-feedback-mod-warning text-dc-icon-feedback-warning";
+    readonly severe: "bg-dc-opacity-orange-12 text-dc-orange-345";
     readonly danger: "bg-dc-background-feedback-mod-critical text-dc-icon-feedback-critical";
+    readonly muted: "bg-dc-background-mod-muted text-dc-icon-muted";
 };
 declare const FIELD_LAYOUTS: {
     readonly switch: "flex justify-between gap-6";

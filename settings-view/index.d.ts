@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react';
+import { type ComponentProps, type ReactNode } from 'react';
 import { type TabBarProps } from '../tab-bar/index.js';
 declare const WIDTHS: {
     readonly default: "max-w-[740px] px-10 pt-15 pb-20";
@@ -49,5 +49,5 @@ export interface SettingsViewFieldSetProps extends Omit<SettingsViewHeaderProps,
     children?: ReactNode;
 }
 /** Fields under one heading. Its rows are SettingsRow with `flush`. */
-export declare function SettingsViewFieldSet({ title, description, badge, children }: SettingsViewFieldSetProps): import("react").JSX.Element;
+export declare function SettingsViewFieldSet({ title, description, badge, children, className }: SettingsViewFieldSetProps): import("react").JSX.Element;
 export {};

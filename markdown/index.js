@@ -10,16 +10,22 @@ import { Tooltip } from '../tooltip/index.js';
 import { formatTimestamp, relative, tickInterval } from './markdown-timestamp.js';
 import { parseMarkdown, toPlainText } from './markdown-parser.js';
 const LINK_CLASS = 'dc-focus-ring rounded-[4px] text-dc-text-link hover:underline';
+const SPOILER_BLOCKS = cn('[&_:is(h1,h2,h3,li,small)>span]:rounded-[4px] [&_:is(h1,h2,h3,li,small)>span]:box-decoration-clone [&_:is(h1,h2,h3,li,small)>span]:bg-(--cover)', '[&_blockquote]:relative [&_:is(blockquote,pre>div)]:before:absolute [&_:is(blockquote,pre>div)]:before:inset-0 [&_:is(blockquote,pre>div)]:before:rounded-[4px] [&_:is(blockquote,pre>div)]:before:bg-(--cover) [&_:is(blockquote,pre>div)]:before:pointer-events-none');
 function Spoiler({ children }) {
     const [isRevealed, setIsRevealed] = useState(false);
     if (isRevealed)
-        return _jsx("span", { className: "rounded-[4px] box-decoration-clone bg-dc-background-mod-subtle", children: children });
-    return (_jsx("span", { role: "button", tabIndex: 0, "aria-label": "Spoiler", className: "dc-focus-ring cursor-pointer rounded-[4px] box-decoration-clone [--cover:var(--dc-spoiler-hidden-background)] bg-(--cover) transition-colors duration-200 hover:[--cover:var(--dc-spoiler-hidden-background-hover)]", onClick: () => setIsRevealed(true), onKeyDown: (event) => {
+        return _jsx("span", { className: cn('rounded-[4px] box-decoration-clone [--cover:var(--dc-background-mod-subtle)] bg-(--cover)', SPOILER_BLOCKS), children: children });
+    return (_jsx("span", { role: "button", tabIndex: 0, "aria-label": "Spoiler", className: "dc-focus-ring cursor-pointer rounded-[4px] box-decoration-clone [--cover:var(--dc-spoiler-hidden-background)] bg-(--cover) transition-colors duration-200 hover:[--cover:var(--dc-spoiler-hidden-background-hover)]", "aria-expanded": false, onClick: (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            setIsRevealed(true);
+        }, onKeyDown: (event) => {
             if (event.key !== 'Enter' && event.key !== ' ')
                 return;
             event.preventDefault();
+            event.stopPropagation();
             setIsRevealed(true);
-        }, children: _jsx("span", { inert: true, className: cn('pointer-events-none text-transparent [&_span]:opacity-0 [&_code]:opacity-0 [&_a]:opacity-0 [&_li]:marker:text-dc-text', '[&_:is(h1,h2,h3,li,small)>span]:rounded-[4px] [&_:is(h1,h2,h3,li,small)>span]:box-decoration-clone [&_:is(h1,h2,h3,li,small)>span]:bg-(--cover) [&_:is(h1,h2,h3,li,small)>span]:text-transparent! [&_:is(h1,h2,h3,li,small)>span]:opacity-100!', '[&_blockquote]:relative [&_:is(blockquote,pre>div)]:before:absolute [&_:is(blockquote,pre>div)]:before:inset-0 [&_:is(blockquote,pre>div)]:before:rounded-[4px] [&_:is(blockquote,pre>div)]:before:bg-(--cover)'), children: children }) }));
+        }, children: _jsx("span", { inert: true, className: cn('pointer-events-none text-transparent [&_span]:opacity-0 [&_code]:opacity-0 [&_a]:opacity-0 [&_li]:marker:text-dc-text', SPOILER_BLOCKS, '[&_:is(h1,h2,h3,li,small)>span]:text-transparent! [&_:is(h1,h2,h3,li,small)>span]:opacity-100!'), children: children }) }));
 }
 const HEADINGS = [
     { Tag: 'h1', className: 'text-[24px]/[1.375em]' },
@@ -80,8 +86,10 @@ function renderNode(node, type) {
         case 'list': return _jsx(List, { ...node });
         case 'quote': return _jsx(Quote, { content: node.content });
         case 'link': return _jsx(Link, { ...node });
-        case 'attachment': return _jsx("a", { href: node.url, className: "dc-focus-ring", children: _jsx(Mention, { type: "attachment", name: node.name, role: undefined, tabIndex: undefined }) });
-        case 'mention': return _jsx(Mention, { unresolved: node.unresolved, type: node.mention, name: node.name, color: node.color, channelType: node.channelType });
+        case 'attachment': return type === 'preview'
+            ? _jsx(Mention, { preview: true, type: "attachment", name: node.name })
+            : _jsx("a", { href: node.url, className: "dc-focus-ring cursor-pointer", children: _jsx(Mention, { type: "attachment", name: node.name, tabIndex: undefined }) });
+        case 'mention': return _jsx(Mention, { preview: type === 'preview', unresolved: node.unresolved, type: node.mention, name: node.name, color: node.color, channelType: node.channelType });
         case 'timestamp': return _jsx(Timestamp, { ...node });
         case 'unix-time': return _jsx(UnixTime, { ...node });
         case 'emoji': return _jsx(Emoji, { value: node.value, name: node.name, popout: type !== 'voice-status' && node.name && _jsx(EmojiPopout, { name: node.name, value: node.value, description: emojiDescription(node.value) }) });

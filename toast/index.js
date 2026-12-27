@@ -7,11 +7,11 @@ const VARIANTS = {
     success: { icon: 'circle-check', iconClass: 'text-dc-icon-feedback-positive', boxClass: 'border-dc-toast-success-border bg-dc-toast-success-background' },
     danger: { icon: 'circle-error', iconClass: 'text-dc-icon-feedback-critical', boxClass: 'border-dc-toast-critical-border bg-dc-toast-critical-background' },
 };
-export function Toast({ variant, icon, avatar, server, image, emoji, children, className }) {
+export function Toast({ variant, icon, iconColor, avatar, server, image, emoji, children, className }) {
     const look = variant && VARIANTS[variant];
     const picture = !look && toastPicture({ avatar, server, image, emoji });
     const shownIcon = look?.icon ?? icon;
-    return (_jsxs("div", { role: "status", className: cn('relative inline-flex w-fit max-w-[280px] rounded-[12px] p-3 font-dc shadow-dc-high', look ? 'bg-dc-background-base-low' : 'bg-dc-background-surface-highest', className), children: [_jsx("span", { className: cn('absolute inset-0 rounded-[12px] border border-dc-border-normal', look?.boxClass) }), _jsxs("span", { className: "z-1 inline-flex items-center justify-center gap-2", children: [picture || (shownIcon && _jsx(Icon, { name: shownIcon, size: 18, className: cn('shrink-0 text-dc-icon', look?.iconClass) })), children !== '' && _jsx("span", { className: "line-clamp-2 text-[16px]/[20px] text-dc-text-strong", children: children })] })] }));
+    return (_jsxs("div", { role: variant === 'danger' ? 'alert' : 'status', className: cn('relative inline-flex w-fit max-w-[280px] rounded-[12px] p-3 font-dc shadow-dc-high', look ? 'bg-dc-background-base-low' : 'bg-dc-background-surface-highest', className), children: [_jsx("span", { className: cn('absolute inset-0 rounded-[12px] border border-dc-border-normal', look?.boxClass) }), _jsxs("span", { className: "z-1 inline-flex items-center justify-center gap-2", children: [picture || (shownIcon && _jsx(Icon, { name: shownIcon, size: 18, style: look ? undefined : { color: iconColor }, className: cn('shrink-0 text-dc-icon', look?.iconClass) })), children !== '' && _jsx("span", { className: "line-clamp-2 text-[16px]/[20px] text-dc-text-strong", children: children })] })] }));
 }
 function toastPicture({ avatar, server, image, emoji }) {
     if (avatar)

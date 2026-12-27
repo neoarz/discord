@@ -28,4 +28,4 @@ export interface TagGroupProps extends Omit<ComponentProps<'div'>, 'onSelect' | 
     /** Called once for each removed tag, with its id. It needs `removable`. */
     onRemove?: (id: string) => void;
 }
-export declare function TagGroup({ tags, size, variant, value, defaultValue, multiple, disabled, onSelect, removable, onRemove, className, ...props }: TagGroupProps): import("react").JSX.Element;
+export declare function TagGroup({ tags, size, variant, value, defaultValue, multiple, disabled, onSelect, removable, onRemove, className, onFocus, onKeyDown, ref, ...props }: TagGroupProps): import("react").JSX.Element;

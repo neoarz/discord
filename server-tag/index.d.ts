@@ -17,4 +17,4 @@ export interface ServerTagProps extends ServerTagDetails, Omit<ComponentProps<'s
     /** Draws it faded, as beside the name of a direct message that you muted. */
     muted?: boolean;
 }
-export declare function ServerTag({ name, badge, badgeColors, image, size, muted, className, ...props }: ServerTagProps): import("react").JSX.Element;
+export declare function ServerTag({ name, badge, badgeColors, image, size, muted, className, onClick, onKeyDown, ...props }: ServerTagProps): import("react").JSX.Element;

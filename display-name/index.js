@@ -1,9 +1,9 @@
 'use client';
-import { jsx as _jsx } from "react/jsx-runtime";
+import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-runtime";
 import { cn } from '../utils.js';
 import { readableColor } from './display-name-color.js';
 const GRADIENT = 'bg-clip-text [-webkit-text-fill-color:transparent]';
-const COPY = "before:absolute before:content-[attr(data-discord-name)] before:bg-clip-text before:[-webkit-text-fill-color:transparent]";
+const COPY = "before:absolute before:truncate before:content-[attr(data-discord-name)] before:bg-clip-text before:[-webkit-text-fill-color:transparent]";
 const EFFECTS = {
     solid: 'text-(--dc-name)',
     gradient: [GRADIENT, 'bg-[linear-gradient(to_bottom_right,var(--dc-name-stops))]'],
@@ -24,6 +24,7 @@ const EFFECTS = {
     gummy: 'relative [font-kerning:none] [font-variant-ligatures:none]',
 };
 const ANIMATED = {
+    gummy: 'motion-safe:-my-[0.12em] motion-safe:py-[0.12em]',
     neon: 'motion-safe:animate-[dc-name-neon_4s_cubic-bezier(.24,.31,.36,.93)_infinite]',
     toon: 'motion-safe:before:animate-[dc-name-toon_4s_cubic-bezier(.44,.29,.48,1)_infinite]',
     pop: 'motion-safe:animate-[dc-name-pop_4s_cubic-bezier(.44,.29,.48,1)_infinite] motion-safe:before:animate-[dc-name-pop-shadow_4s_cubic-bezier(.44,.29,.48,1)_infinite]',
@@ -43,7 +44,7 @@ const FONTS = {
     journal: "font-['Journal','gg_sans',Arial,sans-serif]",
 };
 const FIRST_COLORS = {
-    solid: ['var(--dc-text-strong)'],
+    solid: ['var(--dc-text)'],
     gradient: ['#2aaea6', '#ffc490'],
     neon: ['#691ded'],
     toon: ['#f42098'],
@@ -54,10 +55,11 @@ const FIRST_COLORS = {
 const BACKGROUNDS = { ash: '#36373e', light: '#fbfbfb', dark: '#202024', onyx: '#000000' };
 const THEMED_COLOR = '[--dc-name:var(--dc-name-ash)] dc-light:[--dc-name:var(--dc-name-on-light)] dc-dark:[--dc-name:var(--dc-name-on-dark)] dc-onyx:[--dc-name:var(--dc-name-onyx)]';
 const THEMED_STOPS = '[--dc-name-stops:var(--dc-name-stops-ash)] dc-light:[--dc-name-stops:var(--dc-name-stops-light)] dc-dark:[--dc-name-stops:var(--dc-name-stops-dark)] dc-onyx:[--dc-name-stops:var(--dc-name-stops-onyx)]';
-export function DisplayName({ children, roleColor, glowing, effect, colors = effect && FIRST_COLORS[effect], font, animated, className: ownClass, style, ...props }) {
+export function DisplayName({ children, roleColor, glowing, effect, colors: suppliedColors, font, animated, className: ownClass, style, ...props }) {
     const className = cn(font && ['[font-synthesis:none]', FONTS[font]], ownClass);
-    if (!effect || !colors)
+    if (!effect)
         return _jsx(RoleName, { roleColor: roleColor, glowing: glowing, className: className, style: style, ...props, children: children });
+    const colors = suppliedColors?.length ? suppliedColors : FIRST_COLORS[effect];
     const stops = effect === 'prism' ? prismStops : gradientStops;
     const readable = (background) => colors.map((color) => effectColor(color, background, effect));
     const variables = {
@@ -69,7 +71,7 @@ export function DisplayName({ children, roleColor, glowing, effect, colors = eff
         '--dc-name-stops-dark': stops(readable(BACKGROUNDS.dark)),
         '--dc-name-stops-onyx': stops(readable(BACKGROUNDS.onyx)),
     };
-    return (_jsx("span", { className: cn('relative z-0 inline-flex max-w-full min-w-0 text-dc-text-strong', THEMED_COLOR, THEMED_STOPS, className), style: { ...variables, ...style }, ...props, children: _jsx("span", { className: cn('min-w-0 flex-1 truncate', EFFECTS[effect], animated && ANIMATED[effect]), style: prismSize(effect, children), "data-discord-name": children, children: effect === 'gummy' ? _jsx(GummyLetters, { name: children, colors: colors, animated: animated }) : children }) }));
+    return (_jsx("span", { className: cn('relative z-0 inline-flex max-w-full min-w-0 text-dc-text-strong', THEMED_COLOR, THEMED_STOPS, className), style: { ...variables, ...style }, ...props, children: _jsx("span", { className: cn('min-w-0 flex-1 truncate', EFFECTS[effect], animated && ANIMATED[effect]), style: prismSize(effect, children), "data-discord-name": children, children: effect === 'gummy' ? (_jsxs(_Fragment, { children: [_jsx("span", { className: "sr-only", children: children }), _jsx("span", { "aria-hidden": true, children: _jsx(GummyLetters, { name: children, colors: colors, animated: animated }) })] })) : nameWithEmoji(children, effect === 'toon') }) }));
 }
 function effectColor(color, background, effect) {
     return readableColor(color, effect === 'toon' ? '#333333' : background, effect === 'gradient' || effect === 'prism' ? 2.5 : 3);
@@ -93,6 +95,23 @@ function prismSize(effect, name) {
     return effect === 'prism' ? { '--dc-name-cycle': `max(${name.length}ch, 38px)`, backgroundSize: 'var(--dc-name-cycle) auto' } : {};
 }
 const EMOJI = /\p{Regional_Indicator}{2}|(?![#*\d](?!\uFE0F?\u20E3))\p{Emoji}/u;
+function nameWithEmoji(name, toon = false) {
+    if (!EMOJI.test(name))
+        return name;
+    const parts = [];
+    let start = 0;
+    for (const { segment, index } of new Intl.Segmenter().segment(name)) {
+        if (!EMOJI.test(segment))
+            continue;
+        if (start < index)
+            parts.push(name.slice(start, index));
+        parts.push(_jsx("span", { className: cn('[-webkit-text-fill-color:initial]', toon && 'relative z-1'), children: segment }, index));
+        start = index + segment.length;
+    }
+    if (start < name.length)
+        parts.push(name.slice(start));
+    return parts;
+}
 /** Emoji keep their own colors and do not count for the next letter. */
 function GummyLetters({ name, colors, animated }) {
     const letters = Array.from(new Intl.Segmenter().segment(name), ({ segment }) => segment);
@@ -109,5 +128,5 @@ function RoleName({ children, roleColor, glowing, className, style, ...props }) 
     const colors = [roleColor ?? []].flat();
     if (colors.length < 2)
         return _jsx("span", { className: cn('text-dc-text-strong', className), style: { color: colors[0], ...style }, ...props, children: children });
-    return (_jsx("span", { className: cn('relative z-0 bg-size-[100px_auto] dc-light:brightness-85', GRADIENT, "after:absolute after:inset-0 after:-z-1 after:bg-inherit after:bg-clip-text after:opacity-0 after:blur-[4px] after:transition-opacity after:duration-100 after:content-[attr(data-discord-name)]", glowing && 'animate-[dc-name-gradient_1.5s_linear_infinite] after:opacity-70', className), style: { backgroundImage: `linear-gradient(to right, ${[...colors, colors[0]].join(', ')})`, ...style }, "data-discord-name": children, ...props, children: children }));
+    return (_jsx("span", { className: cn('relative z-0 bg-size-[100px_auto] dc-light:brightness-85', GRADIENT, "after:absolute after:inset-0 after:-z-1 after:bg-inherit after:bg-clip-text after:opacity-0 after:blur-[4px] after:transition-opacity after:duration-100 after:content-[attr(data-discord-name)_/_'']", glowing && 'motion-safe:animate-[dc-name-gradient_1.5s_linear_infinite] after:opacity-70', className), style: { backgroundImage: `linear-gradient(to right, ${[...colors, colors[0]].join(', ')})`, ...style }, "data-discord-name": children, ...props, children: nameWithEmoji(children) }));
 }

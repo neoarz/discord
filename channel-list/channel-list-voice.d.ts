@@ -19,7 +19,7 @@ export interface ChannelListVoiceUserProps {
     soundboardMuted?: boolean;
     /** They play a sound from the soundboard. The ring is blurple in place of green. */
     playingSound?: boolean;
-    /** Draws a dot left of the picture, for a priority speaker. It is green while they speak. */
+    /** Draws a dot left of the picture, for a priority speaker. */
     priority?: boolean;
     /** Writes "(Guest)" in green after the name. */
     guest?: boolean;

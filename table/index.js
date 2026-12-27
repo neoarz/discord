@@ -21,7 +21,7 @@ export function TableRow({ selected, open, loading, hovered, className, ...props
         : selected
             ? '*:bg-dc-interactive-background-selected'
             : '[&:is(:hover,[data-discord-hovered])>td]:bg-dc-interactive-background-hover';
-    return (_jsx("tr", { "aria-selected": selected, "aria-busy": loading, "data-discord-hovered": hovered || undefined, className: cn('group/row transition-[filter] duration-600 ease-in-out *:first:rounded-l-[8px] *:last:rounded-r-[8px]', ROW_HOVER_CLASS, background, loading && ROW_LOADING_CLASS, className), ...props }));
+    return (_jsx("tr", { "aria-selected": selected, "aria-busy": loading, "data-discord-hovered": hovered || undefined, className: cn('group/row transition-[filter] duration-600 ease-in-out *:first:rounded-l-[8px] *:last:rounded-r-[8px]', ROW_HOVER_CLASS, background, props.onClick && 'cursor-pointer', loading && ROW_LOADING_CLASS, className), ...props }));
 }
 export function TableCell({ compact, className, ...props }) {
     return _jsx("td", { className: cn("relative p-2 align-middle font-medium text-dc-text before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-dc-border-subtle before:content-[''] group-first/row:before:hidden", compact && 'p-1', className), ...props });

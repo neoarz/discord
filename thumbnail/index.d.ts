@@ -8,7 +8,7 @@ declare const RESPONSIVE: {
     readonly 'auto-lg': readonly ["md", "lg"];
 };
 export interface ThumbnailProps {
-    /** The URL of the picture. If it does not load, an icon takes its place. */
+    /** The URL of the picture. An empty string shows the icon for a missing picture. */
     src: string;
     /** The alt text, for screen readers. */
     description?: string;

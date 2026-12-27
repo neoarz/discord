@@ -16,8 +16,10 @@ export interface SystemMessageVoiceInviteCardProps {
     loading?: boolean;
     /** Fades the button. It cannot be clicked. */
     disabled?: boolean;
+    /** Called with the person clicked in the overflow list. */
+    onUserClick?: (user: User) => void;
     /** Called by the server and channel at the top, and by the big button. */
     onAction?: (action: 'channel' | 'join' | 'open') => void;
 }
 /** An invite to a voice channel, sent from the call. It is the content of a Message. */
-export declare function SystemMessageVoiceInviteCard({ serverName, channelName, users, authorAbsent, own, joined, loading, disabled, onAction }: SystemMessageVoiceInviteCardProps): import("react").JSX.Element;
+export declare function SystemMessageVoiceInviteCard({ serverName, channelName, users, authorAbsent, own, joined, loading, disabled, onUserClick, onAction }: SystemMessageVoiceInviteCardProps): import("react").JSX.Element;

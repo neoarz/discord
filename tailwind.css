@@ -1,42 +1,42 @@
 @source './*/*.js';
 /* Discord's fonts. They have their own file because browsers drop a font for a moment when the stylesheet that names it changes. */
-@font-face { font-family: "gg sans"; font-weight: 400; font-style: normal; src: url("./assets/fonts/gg-sans-400.woff2") format("woff2"); }
-@font-face { font-family: "gg sans"; font-weight: 400; font-style: italic; src: url("./assets/fonts/gg-sans-400-italic.woff2") format("woff2"); }
-@font-face { font-family: "gg sans"; font-weight: 500; font-style: normal; src: url("./assets/fonts/gg-sans-500.woff2") format("woff2"); }
-@font-face { font-family: "gg sans"; font-weight: 500; font-style: italic; src: url("./assets/fonts/gg-sans-500-italic.woff2") format("woff2"); }
-@font-face { font-family: "gg sans"; font-weight: 600; font-style: normal; src: url("./assets/fonts/gg-sans-600.woff2") format("woff2"); }
-@font-face { font-family: "gg sans"; font-weight: 600; font-style: italic; src: url("./assets/fonts/gg-sans-600-italic.woff2") format("woff2"); }
-@font-face { font-family: "gg sans"; font-weight: 700; font-style: normal; src: url("./assets/fonts/gg-sans-700.woff2") format("woff2"); }
-@font-face { font-family: "gg sans"; font-weight: 700; font-style: italic; src: url("./assets/fonts/gg-sans-700-italic.woff2") format("woff2"); }
-@font-face { font-family: "gg sans"; font-weight: 800; font-style: normal; src: url("./assets/fonts/gg-sans-800.woff2") format("woff2"); }
-@font-face { font-family: "gg sans"; font-weight: 800; font-style: italic; src: url("./assets/fonts/gg-sans-800-italic.woff2") format("woff2"); }
-@font-face { font-family: "Noto Sans"; font-weight: 400; font-style: normal; src: url("./assets/fonts/noto-sans-400.woff2") format("woff2"); }
-@font-face { font-family: "Noto Sans"; font-weight: 400; font-style: italic; src: url("./assets/fonts/noto-sans-400-italic.woff2") format("woff2"); }
-@font-face { font-family: "Noto Sans"; font-weight: 500; font-style: normal; src: url("./assets/fonts/noto-sans-500.woff2") format("woff2"); }
-@font-face { font-family: "Noto Sans"; font-weight: 500; font-style: italic; src: url("./assets/fonts/noto-sans-500-italic.woff2") format("woff2"); }
-@font-face { font-family: "Noto Sans"; font-weight: 600; font-style: normal; src: url("./assets/fonts/noto-sans-600.woff2") format("woff2"); }
-@font-face { font-family: "Noto Sans"; font-weight: 600; font-style: italic; src: url("./assets/fonts/noto-sans-600-italic.woff2") format("woff2"); }
-@font-face { font-family: "Noto Sans"; font-weight: 700; font-style: normal; src: url("./assets/fonts/noto-sans-700.woff2") format("woff2"); }
-@font-face { font-family: "Noto Sans"; font-weight: 700; font-style: italic; src: url("./assets/fonts/noto-sans-700-italic.woff2") format("woff2"); }
-@font-face { font-family: "Noto Sans"; font-weight: 800; font-style: normal; src: url("./assets/fonts/noto-sans-800.woff2") format("woff2"); }
-@font-face { font-family: "Noto Sans"; font-weight: 800; font-style: italic; src: url("./assets/fonts/noto-sans-800-italic.woff2") format("woff2"); }
-@font-face { font-family: "gg mono"; font-weight: 400; font-style: normal; src: url("./assets/fonts/gg-mono-400.woff2") format("woff2"); }
-@font-face { font-family: "gg mono"; font-weight: 700; font-style: normal; src: url("./assets/fonts/gg-mono-700.woff2") format("woff2"); }
-@font-face { font-family: "Source Code Pro"; font-weight: 400; font-style: normal; src: url("./assets/fonts/source-code-pro-400.woff2") format("woff2"); }
-@font-face { font-family: "Source Code Pro"; font-weight: 700; font-style: normal; src: url("./assets/fonts/source-code-pro-700.woff2") format("woff2"); }
-@font-face { font-family: "Selawik"; font-weight: 400; font-style: normal; src: url("./assets/fonts/selawik-400.woff2") format("woff2"); }
-@font-face { font-family: "Selawik"; font-weight: 600; font-style: normal; src: url("./assets/fonts/selawik-600.woff2") format("woff2"); }
-@font-face { font-family: "Tempo"; font-weight: 600; font-style: normal; src: url("./assets/fonts/name-tempo.woff2") format("woff2"); }
-@font-face { font-family: "Sakura"; font-weight: 400; font-style: normal; src: url("./assets/fonts/name-sakura.woff2") format("woff2"); }
-@font-face { font-family: "Jellybean"; font-weight: 400; font-style: normal; src: url("./assets/fonts/name-jellybean.woff2") format("woff2"); }
-@font-face { font-family: "Modern"; font-weight: 500; font-style: normal; src: url("./assets/fonts/name-modern.woff2") format("woff2"); }
-@font-face { font-family: "Medieval"; font-weight: 400; font-style: normal; src: url("./assets/fonts/name-medieval.woff2") format("woff2"); }
-@font-face { font-family: "8Bit"; font-weight: 400; font-style: normal; src: url("./assets/fonts/name-8bit.woff2") format("woff2"); }
-@font-face { font-family: "Vampyre"; font-weight: 400; font-style: normal; src: url("./assets/fonts/name-vampyre.woff2") format("woff2"); }
-@font-face { font-family: "Monkey Bars"; font-weight: 700; font-style: normal; src: url("./assets/fonts/name-monkey-bars.woff2") format("woff2"); }
-@font-face { font-family: "Mainframe"; font-weight: 700; font-style: normal; src: url("./assets/fonts/name-mainframe.woff2") format("woff2"); }
-@font-face { font-family: "Headbang"; font-weight: 400; font-style: normal; src: url("./assets/fonts/name-headbang.woff2") format("woff2"); }
-@font-face { font-family: "Journal"; font-weight: 700; font-style: normal; src: url("./assets/fonts/name-journal.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "gg sans"; font-weight: 400; font-style: normal; src: url("./assets/fonts/gg-sans-400.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "gg sans"; font-weight: 400; font-style: italic; src: url("./assets/fonts/gg-sans-400-italic.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "gg sans"; font-weight: 500; font-style: normal; src: url("./assets/fonts/gg-sans-500.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "gg sans"; font-weight: 500; font-style: italic; src: url("./assets/fonts/gg-sans-500-italic.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "gg sans"; font-weight: 600; font-style: normal; src: url("./assets/fonts/gg-sans-600.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "gg sans"; font-weight: 600; font-style: italic; src: url("./assets/fonts/gg-sans-600-italic.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "gg sans"; font-weight: 700; font-style: normal; src: url("./assets/fonts/gg-sans-700.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "gg sans"; font-weight: 700; font-style: italic; src: url("./assets/fonts/gg-sans-700-italic.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "gg sans"; font-weight: 800; font-style: normal; src: url("./assets/fonts/gg-sans-800.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "gg sans"; font-weight: 800; font-style: italic; src: url("./assets/fonts/gg-sans-800-italic.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "Noto Sans"; font-weight: 400; font-style: normal; src: url("./assets/fonts/noto-sans-400.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "Noto Sans"; font-weight: 400; font-style: italic; src: url("./assets/fonts/noto-sans-400-italic.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "Noto Sans"; font-weight: 500; font-style: normal; src: url("./assets/fonts/noto-sans-500.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "Noto Sans"; font-weight: 500; font-style: italic; src: url("./assets/fonts/noto-sans-500-italic.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "Noto Sans"; font-weight: 600; font-style: normal; src: url("./assets/fonts/noto-sans-600.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "Noto Sans"; font-weight: 600; font-style: italic; src: url("./assets/fonts/noto-sans-600-italic.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "Noto Sans"; font-weight: 700; font-style: normal; src: url("./assets/fonts/noto-sans-700.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "Noto Sans"; font-weight: 700; font-style: italic; src: url("./assets/fonts/noto-sans-700-italic.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "Noto Sans"; font-weight: 800; font-style: normal; src: url("./assets/fonts/noto-sans-800.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "Noto Sans"; font-weight: 800; font-style: italic; src: url("./assets/fonts/noto-sans-800-italic.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "gg mono"; font-weight: 400; font-style: normal; src: url("./assets/fonts/gg-mono-400.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "gg mono"; font-weight: 700; font-style: normal; src: url("./assets/fonts/gg-mono-700.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "Source Code Pro"; font-weight: 400; font-style: normal; src: url("./assets/fonts/source-code-pro-400.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "Source Code Pro"; font-weight: 700; font-style: normal; src: url("./assets/fonts/source-code-pro-700.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "Selawik"; font-weight: 400; font-style: normal; src: url("./assets/fonts/selawik-400.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "Selawik"; font-weight: 600; font-style: normal; src: url("./assets/fonts/selawik-600.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "Tempo"; font-weight: 600; font-style: normal; src: url("./assets/fonts/name-tempo.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "Sakura"; font-weight: 400; font-style: normal; src: url("./assets/fonts/name-sakura.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "Jellybean"; font-weight: 400; font-style: normal; src: url("./assets/fonts/name-jellybean.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "Modern"; font-weight: 500; font-style: normal; src: url("./assets/fonts/name-modern.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "Medieval"; font-weight: 400; font-style: normal; src: url("./assets/fonts/name-medieval.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "8Bit"; font-weight: 400; font-style: normal; src: url("./assets/fonts/name-8bit.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "Vampyre"; font-weight: 400; font-style: normal; src: url("./assets/fonts/name-vampyre.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "Monkey Bars"; font-weight: 700; font-style: normal; src: url("./assets/fonts/name-monkey-bars.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "Mainframe"; font-weight: 700; font-style: normal; src: url("./assets/fonts/name-mainframe.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "Headbang"; font-weight: 400; font-style: normal; src: url("./assets/fonts/name-headbang.woff2") format("woff2"); }
+@font-face { font-display: swap; font-family: "Journal"; font-weight: 700; font-style: normal; src: url("./assets/fonts/name-journal.woff2") format("woff2"); }
 
 :root {
   --dc-image-audio-file: url("./assets/audio-file.svg");
@@ -135,6 +135,7 @@
   --dc-reaction-background-reacted: #5865f23d;
   --dc-reaction-text-reacted: #dfe4ff;
   --dc-chat-background: #393a41;
+  --dc-channel-text-area-background: #393a41;
   --dc-input-icon: #c5c6ca;
   --dc-spoiler-hidden-background: #7d7e87;
   --dc-channel-text-area-placeholder: #6c6d76;
@@ -175,6 +176,8 @@
   --dc-control-connected-background-active: #005f30;
   --dc-reaction-background-hover: #97979f29;
   --dc-scrollbar-auto-thumb: #7d7e87;
+  --dc-scrollbar-auto-color-thumb: #73747d;
+  --dc-scrollbar-auto-color-track: #2b2b31;
   --dc-scrollbar-thin-thumb: #767780;
   --dc-shadow-low: 0 1px 4px 0 #00000024;
   --dc-shadow-medium: 0 4px 8px 0 #00000029;
@@ -387,13 +390,14 @@
   --dc-opacity-black-60: #00000099;
   --dc-status-speaking: #3d9e60;
   --dc-opacity-blurple-16: #5865f229;
+  --dc-opacity-blurple-24: #5865f23d;
+  --dc-background-scrim-lightbox: #000000eb;
   --dc-green-300: #73c48b;
   --dc-button-outline-primary-text: #ffffff;
   --dc-status-positive-background: #008043;
   --dc-blue-345: #5299ef;
   --dc-expressive-gradient-nitro-green-start: #21bb6380;
   --dc-expressive-gradient-nitro-green-end: #1414cb80;
-  --dc-green-400: #269153;
   --dc-yellow-400: #bb7300;
   --dc-red-430: #d6363f;
   --dc-opacity-white-4: #ffffff0a;
@@ -418,6 +422,7 @@
   --dc-status-warning-text: #000000;
   --dc-primary-860: #050506;
   --dc-primary-130: #f3f3f4;
+  --dc-primary-160: #ebeced;
   --dc-control-overlay-secondary-icon: #ffffff;
   --dc-blurple-50: #5865f2;
   --dc-opacity-white-12: #ffffff1f;
@@ -447,6 +452,8 @@
   --dc-status-warning: #fdb833;
   --dc-status-positive-text: #ffffff;
   --dc-premium-nitro-pink-light: #c269c3;
+  --dc-orange-345: #da7b43;
+  --dc-opacity-orange-12: #bd4f001f;
 }
 
 [data-discord-theme="light"] {
@@ -470,7 +477,7 @@
   --dc-text-subtle: #595a63;
   --dc-text-link: #006dd4;
   --dc-text-brand: #525fe0;
-  --dc-tabs-indicator-default: #525ee0;
+  --dc-tabs-indicator-default: #525fe0;
   --dc-text-feedback-critical: #b92733;
   --dc-text-feedback-positive: #01713a;
   --dc-mention-background: #5865f23d;
@@ -526,6 +533,7 @@
   --dc-reaction-background-reacted: #e6eaff;
   --dc-reaction-text-reacted: #4654c0;
   --dc-chat-background: #ffffff;
+  --dc-channel-text-area-background: #ebeced;
   --dc-input-icon: #595a63;
   --dc-spoiler-hidden-background: #8f9097;
   --dc-channel-text-area-placeholder: #84858d;
@@ -566,6 +574,8 @@
   --dc-control-connected-background-active: #005f30;
   --dc-reaction-background-hover: #97979f29;
   --dc-scrollbar-auto-thumb: #8f9097;
+  --dc-scrollbar-auto-color-thumb: #888991;
+  --dc-scrollbar-auto-color-track: #efeff1;
   --dc-scrollbar-thin-thumb: #8b8c94;
   --dc-shadow-low: 0 1px 4px 0 #00000014;
   --dc-shadow-medium: 0 4px 8px 0 #00000014;
@@ -778,13 +788,14 @@
   --dc-opacity-black-60: #00000099;
   --dc-status-speaking: #3d9e60;
   --dc-opacity-blurple-16: #5865f229;
+  --dc-opacity-blurple-24: #5865f23d;
+  --dc-background-scrim-lightbox: #000000eb;
   --dc-green-300: #73c48b;
   --dc-button-outline-primary-text: #000000;
   --dc-status-positive-background: #008043;
   --dc-blue-345: #5299ef;
   --dc-expressive-gradient-nitro-green-start: #e5fff0e6;
   --dc-expressive-gradient-nitro-green-end: #5865f2e6;
-  --dc-green-400: #269153;
   --dc-yellow-400: #bb7300;
   --dc-red-430: #d6363f;
   --dc-opacity-white-4: #ffffff0a;
@@ -809,6 +820,7 @@
   --dc-status-warning-text: #ffffff;
   --dc-primary-860: #050506;
   --dc-primary-130: #f3f3f4;
+  --dc-primary-160: #ebeced;
   --dc-control-overlay-secondary-icon: #ffffff;
   --dc-blurple-50: #5865f2;
   --dc-opacity-white-12: #ffffff1f;
@@ -838,6 +850,8 @@
   --dc-status-warning: #bb7300;
   --dc-status-positive-text: #ffffff;
   --dc-premium-nitro-pink-light: #c269c3;
+  --dc-orange-345: #da7b43;
+  --dc-opacity-orange-12: #bd4f001f;
 }
 
 [data-discord-theme="dark"] {
@@ -861,7 +875,7 @@
   --dc-text-subtle: #abacb2;
   --dc-text-link: #4d96ee;
   --dc-text-brand: #798df9;
-  --dc-tabs-indicator-default: #788cfa;
+  --dc-tabs-indicator-default: #798df9;
   --dc-text-feedback-critical: #f87e7a;
   --dc-text-feedback-positive: #5eb479;
   --dc-mention-background: #5865f23d;
@@ -917,6 +931,7 @@
   --dc-reaction-background-reacted: #5865f23d;
   --dc-reaction-text-reacted: #b9c8ff;
   --dc-chat-background: #222327;
+  --dc-channel-text-area-background: #393a41;
   --dc-input-icon: #abacb2;
   --dc-spoiler-hidden-background: #666770;
   --dc-channel-text-area-placeholder: #6c6d76;
@@ -957,6 +972,8 @@
   --dc-control-connected-background-active: #005f30;
   --dc-reaction-background-hover: #97979f29;
   --dc-scrollbar-auto-thumb: #666770;
+  --dc-scrollbar-auto-color-thumb: #5f606a;
+  --dc-scrollbar-auto-color-track: #0e0e10;
   --dc-scrollbar-thin-thumb: #5f606a;
   --dc-shadow-low: 0 1px 4px 0 #00000024;
   --dc-shadow-medium: 0 4px 8px 0 #00000029;
@@ -1169,13 +1186,14 @@
   --dc-opacity-black-60: #00000099;
   --dc-status-speaking: #3d9e60;
   --dc-opacity-blurple-16: #5865f229;
+  --dc-opacity-blurple-24: #5865f23d;
+  --dc-background-scrim-lightbox: #000000eb;
   --dc-green-300: #73c48b;
   --dc-button-outline-primary-text: #ffffff;
   --dc-status-positive-background: #008043;
   --dc-blue-345: #5299ef;
   --dc-expressive-gradient-nitro-green-start: #21bb6366;
   --dc-expressive-gradient-nitro-green-end: #1414cb66;
-  --dc-green-400: #269153;
   --dc-yellow-400: #bb7300;
   --dc-red-430: #d6363f;
   --dc-opacity-white-4: #ffffff0a;
@@ -1200,6 +1218,7 @@
   --dc-status-warning-text: #000000;
   --dc-primary-860: #050506;
   --dc-primary-130: #f3f3f4;
+  --dc-primary-160: #ebeced;
   --dc-control-overlay-secondary-icon: #ffffff;
   --dc-blurple-50: #5865f2;
   --dc-opacity-white-12: #ffffff1f;
@@ -1229,6 +1248,8 @@
   --dc-status-warning: #fdb833;
   --dc-status-positive-text: #ffffff;
   --dc-premium-nitro-pink-light: #c269c3;
+  --dc-orange-345: #da7b43;
+  --dc-opacity-orange-12: #bd4f001f;
 }
 
 [data-discord-theme="onyx"] {
@@ -1252,7 +1273,7 @@
   --dc-text-subtle: #96979e;
   --dc-text-link: #2781e7;
   --dc-text-brand: #6374f4;
-  --dc-tabs-indicator-default: #6373f5;
+  --dc-tabs-indicator-default: #6374f4;
   --dc-text-feedback-critical: #eb5f5e;
   --dc-text-feedback-positive: #41a063;
   --dc-mention-background: #5865f23d;
@@ -1308,6 +1329,7 @@
   --dc-reaction-background-reacted: #5865f23d;
   --dc-reaction-text-reacted: #9aadff;
   --dc-chat-background: #101013;
+  --dc-channel-text-area-background: #131416;
   --dc-input-icon: #96979e;
   --dc-spoiler-hidden-background: #595a63;
   --dc-channel-text-area-placeholder: #6c6d76;
@@ -1348,6 +1370,8 @@
   --dc-control-connected-background-active: #005f30;
   --dc-reaction-background-hover: #97979f33;
   --dc-scrollbar-auto-thumb: #595a63;
+  --dc-scrollbar-auto-color-thumb: #595a63;
+  --dc-scrollbar-auto-color-track: #000000;
   --dc-scrollbar-thin-thumb: #595a63;
   --dc-shadow-low: 0 1px 4px 0 #00000024;
   --dc-shadow-medium: 0 4px 8px 0 #00000029;
@@ -1560,13 +1584,14 @@
   --dc-opacity-black-60: #00000099;
   --dc-status-speaking: #3d9e60;
   --dc-opacity-blurple-16: #5865f229;
+  --dc-opacity-blurple-24: #5865f23d;
+  --dc-background-scrim-lightbox: #000000eb;
   --dc-green-300: #73c48b;
   --dc-button-outline-primary-text: #ffffff;
   --dc-status-positive-background: #008043;
   --dc-blue-345: #5299ef;
   --dc-expressive-gradient-nitro-green-start: #21bb634d;
   --dc-expressive-gradient-nitro-green-end: #1414cb4d;
-  --dc-green-400: #269153;
   --dc-yellow-400: #bb7300;
   --dc-red-430: #d6363f;
   --dc-opacity-white-4: #ffffff0a;
@@ -1591,6 +1616,7 @@
   --dc-status-warning-text: #000000;
   --dc-primary-860: #050506;
   --dc-primary-130: #f3f3f4;
+  --dc-primary-160: #ebeced;
   --dc-control-overlay-secondary-icon: #ffffff;
   --dc-blurple-50: #5865f2;
   --dc-opacity-white-12: #ffffff1f;
@@ -1620,6 +1646,8 @@
   --dc-status-warning: #fdb833;
   --dc-status-positive-text: #ffffff;
   --dc-premium-nitro-pink-light: #c269c3;
+  --dc-orange-345: #da7b43;
+  --dc-opacity-orange-12: #bd4f001f;
 }
 
 /* Discord draws the light theme heavier on low density screens only. */
@@ -1635,13 +1663,14 @@
     color: var(--dc-text);
     font: 400 16px/22px var(--font-dc);
     text-rendering: optimizeLegibility;
+    & :is(input, textarea, select), & ::placeholder { font-weight: var(--dc-weight-body); }
   }
 }
 
-/* One theme, but not another theme inside of it. */
-@custom-variant dc-light (:where([data-discord-theme="light"]) &:not(:where([data-discord-theme="light"] [data-discord-theme]:not([data-discord-theme="light"]), [data-discord-theme="light"] [data-discord-theme]:not([data-discord-theme="light"]) *)));
-@custom-variant dc-dark (:where([data-discord-theme="dark"]) &:not(:where([data-discord-theme="dark"] [data-discord-theme]:not([data-discord-theme="dark"]), [data-discord-theme="dark"] [data-discord-theme]:not([data-discord-theme="dark"]) *)));
-@custom-variant dc-onyx (:where([data-discord-theme="onyx"]) &:not(:where([data-discord-theme="onyx"] [data-discord-theme]:not([data-discord-theme="onyx"]), [data-discord-theme="onyx"] [data-discord-theme]:not([data-discord-theme="onyx"]) *)));
+/* The nearest theme decides, also where a theme stands in another one that stands in the first. */
+@custom-variant dc-light (&:is(:where([data-discord-theme="light"] *):not(:where([data-discord-theme="light"] [data-discord-theme]:not([data-discord-theme="light"]), [data-discord-theme="light"] [data-discord-theme]:not([data-discord-theme="light"]) *)), :where([data-discord-theme]:not([data-discord-theme="light"]) [data-discord-theme="light"] *):not(:where([data-discord-theme]:not([data-discord-theme="light"]) [data-discord-theme="light"] [data-discord-theme]:not([data-discord-theme="light"]), [data-discord-theme]:not([data-discord-theme="light"]) [data-discord-theme="light"] [data-discord-theme]:not([data-discord-theme="light"]) *))));
+@custom-variant dc-dark (&:is(:where([data-discord-theme="dark"] *):not(:where([data-discord-theme="dark"] [data-discord-theme]:not([data-discord-theme="dark"]), [data-discord-theme="dark"] [data-discord-theme]:not([data-discord-theme="dark"]) *)), :where([data-discord-theme]:not([data-discord-theme="dark"]) [data-discord-theme="dark"] *):not(:where([data-discord-theme]:not([data-discord-theme="dark"]) [data-discord-theme="dark"] [data-discord-theme]:not([data-discord-theme="dark"]), [data-discord-theme]:not([data-discord-theme="dark"]) [data-discord-theme="dark"] [data-discord-theme]:not([data-discord-theme="dark"]) *))));
+@custom-variant dc-onyx (&:is(:where([data-discord-theme="onyx"] *):not(:where([data-discord-theme="onyx"] [data-discord-theme]:not([data-discord-theme="onyx"]), [data-discord-theme="onyx"] [data-discord-theme]:not([data-discord-theme="onyx"]) *)), :where([data-discord-theme]:not([data-discord-theme="onyx"]) [data-discord-theme="onyx"] *):not(:where([data-discord-theme]:not([data-discord-theme="onyx"]) [data-discord-theme="onyx"] [data-discord-theme]:not([data-discord-theme="onyx"]), [data-discord-theme]:not([data-discord-theme="onyx"]) [data-discord-theme="onyx"] [data-discord-theme]:not([data-discord-theme="onyx"]) *))));
 /* Hover, keyboard focus, or drawn as hovered for a screenshot. */
 @custom-variant dc-hover (&:is(:hover, :focus-visible, :has(:focus-visible), [data-discord-hovered]));
 
@@ -1669,8 +1698,8 @@
   --animate-dc-media-pop: dc-media-pop 0.4s linear;
   --ease-dc-modal-in: linear(0, 0.089, 0.276, 0.481, 0.662, 0.804, 0.903, 0.967, 1.003, 1.02, 1.025, 1.024, 1.019, 1.014, 1.009, 1.006, 1);
   --ease-dc-modal-out: linear(0, 0.093, 0.26, 0.425, 0.563, 0.671, 0.755, 0.817, 0.864, 0.899, 0.925, 0.945, 0.959, 0.97, 0.977, 0.983, 1);
-  --ease-dc-radio-dot: linear(0, 1.2 40%, 1 75%, 1);
-  --ease-dc-radio-fill: linear(0, 0.33 35%, 1.15 40%, 1);
+  --ease-dc-radio-dot: linear(0, 0.341 10%, 0.734 20%, 1.057 30%, 1.2 40%, 1.143 48.75%, 1.078 57.5%, 1.024 66.25%, 1 75%, 1);
+  --ease-dc-radio-fill: linear(0, 0.052 8.75%, 0.165 17.5%, 0.278 26.25%, 0.33 35%, 0.459 36.25%, 0.74 37.5%, 1.021 38.75%, 1.15 40%, 1.126 55%, 1.075 70%, 1.024 85%, 1);
   --color-dc-background-scrim: var(--dc-background-scrim);
   --color-dc-polls-victor-fill: var(--dc-polls-victor-fill);
   --color-dc-status-positive: var(--dc-status-positive);
@@ -1759,6 +1788,7 @@
   --color-dc-reaction-background-reacted: var(--dc-reaction-background-reacted);
   --color-dc-reaction-text-reacted: var(--dc-reaction-text-reacted);
   --color-dc-chat-background: var(--dc-chat-background);
+  --color-dc-channel-text-area-background: var(--dc-channel-text-area-background);
   --color-dc-spoiler-hidden-background: var(--dc-spoiler-hidden-background);
   --color-dc-message-background-hover: var(--dc-message-background-hover);
   --color-dc-message-mentioned-background-hover: var(--dc-message-mentioned-background-hover);
@@ -1969,6 +1999,8 @@
   --color-dc-opacity-blurple-12: var(--dc-opacity-blurple-12);
   --color-dc-opacity-black-60: var(--dc-opacity-black-60);
   --color-dc-status-speaking: var(--dc-status-speaking);
+  --color-dc-opacity-blurple-24: var(--dc-opacity-blurple-24);
+  --color-dc-background-scrim-lightbox: var(--dc-background-scrim-lightbox);
   --color-dc-opacity-blurple-16: var(--dc-opacity-blurple-16);
   --color-dc-green-300: var(--dc-green-300);
   --color-dc-button-outline-primary-text: var(--dc-button-outline-primary-text);
@@ -1976,7 +2008,6 @@
   --color-dc-blue-345: var(--dc-blue-345);
   --color-dc-expressive-gradient-nitro-green-start: var(--dc-expressive-gradient-nitro-green-start);
   --color-dc-expressive-gradient-nitro-green-end: var(--dc-expressive-gradient-nitro-green-end);
-  --color-dc-green-400: var(--dc-green-400);
   --color-dc-yellow-400: var(--dc-yellow-400);
   --color-dc-red-430: var(--dc-red-430);
   --color-dc-opacity-white-4: var(--dc-opacity-white-4);
@@ -2002,6 +2033,7 @@
   --color-dc-status-warning-text: var(--dc-status-warning-text);
   --color-dc-primary-860: var(--dc-primary-860);
   --color-dc-primary-130: var(--dc-primary-130);
+  --color-dc-primary-160: var(--dc-primary-160);
   --color-dc-control-overlay-secondary-icon: var(--dc-control-overlay-secondary-icon);
   --color-dc-blurple-50: var(--dc-blurple-50);
   --color-dc-opacity-white-12: var(--dc-opacity-white-12);
@@ -2031,6 +2063,8 @@
   --color-dc-status-warning: var(--dc-status-warning);
   --color-dc-status-positive-text: var(--dc-status-positive-text);
   --color-dc-premium-nitro-pink-light: var(--dc-premium-nitro-pink-light);
+  --color-dc-orange-345: var(--dc-orange-345);
+  --color-dc-opacity-orange-12: var(--dc-opacity-orange-12);
 }
 
 a-k, a-kd, a-ke, a-kf, a-ki, a-km, a-kp, a-kr, a-ky { color: var(--dc-code-keyword); }
@@ -2058,18 +2092,21 @@ a-eb, a-er, a-in { color: var(--dc-code-error); }
   &::-webkit-scrollbar-thumb, &::-webkit-scrollbar-track { border: 4px solid transparent; border-radius: 8px; background-clip: padding-box; }
   &::-webkit-scrollbar-thumb { min-height: 40px; background-color: var(--dc-scrollbar-auto-thumb); }
   &::-webkit-scrollbar-corner { background-color: transparent; }
+  @supports not selector(::-webkit-scrollbar) { scrollbar-color: var(--dc-scrollbar-auto-color-thumb) var(--dc-scrollbar-auto-color-track); }
 }
 
 @utility dc-scrollbar-thin {
   &::-webkit-scrollbar { width: 8px; height: 8px; }
   &::-webkit-scrollbar-thumb { min-height: 40px; border: 2px solid transparent; border-radius: 4px; background-clip: padding-box; background-color: var(--dc-scrollbar-thin-thumb); }
   &::-webkit-scrollbar-corner { background-color: transparent; }
+  @supports not selector(::-webkit-scrollbar) { scrollbar-width: thin; scrollbar-color: var(--dc-scrollbar-thin-thumb) transparent; }
 }
 
-/* With dc-scrollbar-thin: the thumb is only there while the pointer or the focus is inside. */
+/* With dc-scrollbar-thin: the thumb is only there while the pointer is inside. */
 @utility dc-scrollbar-fade {
   &:hover { will-change: scroll-position; }
-  &:not(:hover, :focus-within)::-webkit-scrollbar-thumb { visibility: hidden; }
+  &:not(:hover)::-webkit-scrollbar-thumb { visibility: hidden; }
+  @supports not selector(::-webkit-scrollbar) { &:not(:hover) { scrollbar-color: transparent transparent; } }
 }
 
 /* A picture that does not load is a plain shape. It needs `alt=" "`, or the browser draws its own sign. */
@@ -2081,6 +2118,13 @@ a-eb, a-er, a-in { color: var(--dc-code-error); }
   &:focus-visible, &:has(:focus-visible) { outline: 4px solid var(--color-dc-focus-ring); }
 }
 
+@keyframes dc-typing-dot {
+  0%, 20%, 80%, 100% { opacity: 0.3; scale: 0.8; }
+  40%, 60% { opacity: 1; scale: 1; }
+}
+@keyframes dc-recorder-warning {
+  50% { color: var(--dc-text-feedback-critical); }
+}
 @keyframes dc-typing {
   0%, 50%, 100% { opacity: 0.32; scale: 0.8; }
   25% { opacity: 1; scale: 1; }
@@ -2194,9 +2238,19 @@ a-eb, a-er, a-in { color: var(--dc-code-error); }
   60%, to { left: 107%; right: -8%; }
 }
 
+@keyframes dc-product-skeleton {
+  0%, to { background: var(--dc-background-base-lower); }
+  30%, 70% { background: var(--dc-background-base-low); }
+}
+
 @keyframes dc-skeleton {
   0%, to { opacity: 0.84; }
   30%, 70% { opacity: 0.72; }
+}
+
+@keyframes dc-code-saturate {
+  from { filter: saturate(0); }
+  to { filter: saturate(1); }
 }
 
 @keyframes dc-text-shimmer {
@@ -2261,13 +2315,6 @@ a-eb, a-er, a-in { color: var(--dc-code-error); }
   50% { box-shadow: 0 0 10px color-mix(in srgb, var(--dc-red-400) 60%, transparent); }
 }
 
-@keyframes dc-integrations-pulse {
-  50% { border-color: var(--dc-brand-500); }
-}
-
-@keyframes dc-community-float {
-  50% { transform: translateY(-12px); }
-}
 @keyframes dc-incoming-call {
   0% { opacity: 0; transform: scale(1); }
   0.7%, 25.56%, 50% { opacity: 1; }
@@ -2314,6 +2361,12 @@ a-eb, a-er, a-in { color: var(--dc-code-error); }
   90% { opacity: 0; transform: scale(1.4); }
   100% { opacity: 0; transform: scale(1.6); }
 }
+@keyframes dc-clip-pop {
+  0% { opacity: 0; transform: scale(1); }
+  10% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+
 @keyframes dc-media-pop {
   0% { opacity: 0; transform: scale(1); }
   50% { opacity: 0.8; transform: scale(1.57); }
@@ -2338,7 +2391,16 @@ a-eb, a-er, a-in { color: var(--dc-code-error); }
 @keyframes dc-table-shimmer {
   to { translate: 100%; }
 }
+@keyframes dc-button-in {
+  from { opacity: 0; translate: 0 var(--travel, 100%); }
+  to { opacity: 1; translate: 0; }
+}
+@keyframes dc-button-out {
+  from { opacity: 1; translate: 0; }
+  to { opacity: 0; translate: 0 var(--travel, 100%); }
+}
 @keyframes dc-spinner-low-motion {
+  0%, 100% { opacity: 1; }
   50% { opacity: 0.6; }
 }
 
@@ -2363,4 +2425,34 @@ a-eb, a-er, a-in { color: var(--dc-code-error); }
 }
 @keyframes dc-settings-flash-reduced {
   from, to { background: var(--dc-message-mentioned-background); }
+}
+
+@keyframes dc-quest-completion {
+  0%, 10%, 100% { opacity: 0; }
+  30%, 80% { opacity: 1; }
+}
+@keyframes dc-quest-bar-completion {
+  0%, 100% { opacity: 0; }
+  12%, 88% { opacity: 1; }
+}
+
+@keyframes dc-field-status {
+  from { height: 0; opacity: 0; transform: translateY(-4px); }
+  to { height: auto; opacity: 1; transform: translateY(0); }
+}
+@keyframes dc-tag-edited {
+  from { background-color: var(--dc-interactive-background-selected); }
+  to { background-color: var(--dc-background-mod-subtle); }
+}
+
+@keyframes dc-picker-ripple {
+  from { opacity: 1; transform: scale(0.8); }
+  to { opacity: 0; transform: scale(1.6); }
+}
+@keyframes dc-picker-tones {
+  from { height: 40px; }
+  to { height: 230px; }
+}
+@keyframes dc-picker-tone {
+  from { opacity: 0; }
 }

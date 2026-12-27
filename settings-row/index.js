@@ -10,7 +10,9 @@ const ICON_VARIANTS = {
     default: 'bg-dc-background-mod-muted text-dc-text',
     success: 'bg-dc-background-feedback-mod-positive text-dc-icon-feedback-positive',
     warning: 'bg-dc-background-feedback-mod-warning text-dc-icon-feedback-warning',
+    severe: 'bg-dc-opacity-orange-12 text-dc-orange-345',
     danger: 'bg-dc-background-feedback-mod-critical text-dc-icon-feedback-critical',
+    muted: 'bg-dc-background-mod-muted text-dc-icon-muted',
 };
 const FIELD_LAYOUTS = {
     switch: 'flex justify-between gap-6',
@@ -38,25 +40,32 @@ function isControl(node) {
 }
 function FieldRow({ type, label, description, badge, disabled, helperText, error, notice, icon, flush, children, className }) {
     const id = useId();
+    const descriptionId = description ? `${id}-description` : undefined;
+    const helperId = helperText && !error ? `${id}-helper` : undefined;
+    const errorId = error ? `${id}-error` : undefined;
+    const describedBy = [descriptionId, helperId].filter(Boolean).join(' ');
     const control = isControl(children)
         ? cloneElement(children, {
             id,
             'aria-labelledby': `${id}-label`,
-            ...(description && { 'aria-describedby': `${id}-description` }),
+            ...(describedBy && { 'aria-describedby': describedBy }),
+            ...(errorId && { 'aria-invalid': true, 'aria-errormessage': errorId }),
             ...(disabled && { disabled }),
         })
         : children;
-    return (_jsxs("div", { className: cn('flex flex-col gap-3 font-dc', !flush && 'min-h-12 py-2', className), children: [_jsxs("div", { className: cn(FIELD_LAYOUTS[type], type !== 'field' && !description && 'items-center'), children: [_jsxs("div", { className: cn('flex min-w-0 flex-col gap-1', disabled && 'opacity-50'), children: [_jsxs("label", { id: `${id}-label`, htmlFor: id, className: cn('text-[16px]/[20px] font-medium text-dc-text-strong', type === 'switch' && (disabled ? 'cursor-not-allowed' : 'cursor-pointer')), children: [icon && _jsx(Icon, { name: icon, size: 16, className: "mr-1 -mb-px inline" }), label, badge && _jsx("span", { className: "ml-1", children: _jsx(SettingsRowBadge, { children: badge }) })] }), description && _jsx("div", { id: `${id}-description`, className: cn('text-[14px]/[18px] text-dc-text-subtle', type !== 'field' && 'max-w-[70ch]'), children: _jsx(SettingsRowText, { children: description }) }), type === 'switch' && _jsx(FieldMessage, { helperText: helperText, error: error, className: "mt-1" })] }), _jsxs("div", { className: cn('min-w-0', type === 'switch' && 'shrink-0', type === 'select' && 'w-min shrink-0'), children: [type === 'select' ? _jsx("div", { className: "[contain:inline-size]", children: control }) : control, type === 'select' && _jsx(SelectWidth, { ...(isControl(children) && children.props) }), type !== 'switch' && _jsx(FieldMessage, { helperText: helperText, error: error, className: cn(type === 'select' ? 'mt-2' : 'mt-1', disabled && 'opacity-50') })] })] }), notice] }));
+    return (_jsxs("div", { className: cn('flex flex-col gap-3 font-dc', !flush && 'min-h-12 py-2', className), children: [_jsxs("div", { className: cn(FIELD_LAYOUTS[type], type !== 'field' && !description && 'items-center'), children: [_jsxs("div", { className: cn('flex min-w-0 flex-col gap-1', disabled && 'opacity-50'), children: [_jsxs("label", { id: `${id}-label`, htmlFor: id, className: cn('text-[16px]/[20px] font-medium text-dc-text-strong', type === 'switch' && (disabled ? 'cursor-not-allowed' : 'cursor-pointer')), children: [icon && _jsx(Icon, { name: icon, size: 16, className: "mr-1 -mb-px inline" }), label, badge && _jsx("span", { className: "ml-1", children: _jsx(SettingsRowBadge, { children: badge }) })] }), description && _jsx("div", { id: descriptionId, className: cn('text-[14px]/[18px] text-dc-text-subtle', type !== 'field' && 'max-w-[70ch]'), children: _jsx(SettingsRowText, { children: description }) }), type === 'switch' && _jsx(FieldMessage, { id: errorId ?? helperId, helperText: helperText, error: error, className: "mt-1" })] }), _jsxs("div", { className: cn('min-w-0', type === 'switch' && 'shrink-0', type === 'select' && 'w-min shrink-0'), children: [type === 'select' ? _jsx("div", { className: "[contain:inline-size]", children: control }) : control, type === 'select' && _jsx(SelectWidth, { ...(isControl(children) && children.props) }), type !== 'switch' && _jsx(FieldMessage, { id: errorId ?? helperId, helperText: helperText, error: error, className: cn(type === 'select' ? 'mt-2' : 'mt-1', disabled && 'opacity-50') })] })] }), notice] }));
 }
 /** Nothing to see: it makes a select as wide as its longest option, and half as wide again when several can be selected. */
 function SelectWidth({ options = [], multiple, clearable }) {
-    return (_jsx("div", { "aria-hidden": true, className: cn('invisible h-0 overflow-hidden text-[16px]/[20px]', clearable ? 'mr-18' : 'mr-12'), children: _jsx("div", { className: cn('w-max min-w-50', multiple && '[zoom:1.5]'), children: options.map((option) => _jsx("div", { className: "flex pr-6", children: _jsx(SelectOptionContent, { option: option }) }, selectValue(option))) }) }));
+    // The space beside a text in the open list: its check mark or check box, and the scroll bar of a long list.
+    const paddingRight = (multiple ? 40 : 36) + (options.length > 5 ? 16 : 0);
+    return (_jsx("div", { "aria-hidden": true, className: cn('invisible h-0 overflow-hidden text-[16px]/[20px]', clearable ? 'mr-18' : 'mr-12'), children: _jsx("div", { className: cn('w-max min-w-50', multiple && '[zoom:1.5]'), children: options.map((option) => _jsx("div", { className: "flex", style: { paddingRight }, children: _jsx(SelectOptionContent, { option: option }) }, selectValue(option))) }) }));
 }
-function FieldMessage({ helperText, error, className }) {
+function FieldMessage({ id, helperText, error, className }) {
     if (error) {
-        return (_jsxs("p", { role: "alert", className: cn('flex gap-1 text-[12px]/[16px] text-dc-text-feedback-critical', className), children: [_jsx(Icon, { name: "circle-error", size: 16, className: "shrink-0" }), error] }));
+        return (_jsxs("p", { id: id, role: "alert", className: cn('flex gap-1 text-[12px]/[16px] text-dc-text-feedback-critical', className), children: [_jsx(Icon, { name: "circle-error", size: 16, className: "shrink-0" }), error] }));
     }
-    return helperText && _jsx("div", { className: cn('text-[12px]/[16px] text-dc-text-subtle', className), children: _jsx(SettingsRowText, { children: helperText }) });
+    return helperText && _jsx("div", { id: id, className: cn('text-[12px]/[16px] text-dc-text-subtle', className), children: _jsx(SettingsRowText, { children: helperText }) });
 }
 function WideRow({ type, label, description, badge, icon, iconVariant = 'default', value, hovered, notice, onClick, children, className }) {
     const row = (_jsxs(_Fragment, { children: [icon && _jsx("span", { className: cn('flex size-12 shrink-0 items-center justify-center rounded-[8px]', ICON_VARIANTS[iconVariant]), children: _jsx(Icon, { name: icon }) }), _jsxs("span", { className: "flex grow flex-col justify-center gap-1", children: [_jsxs("span", { className: "flex gap-2 text-[16px]/[20px] font-medium text-dc-text-strong", children: [label, badge && _jsx(SettingsRowBadge, { children: badge })] }), description && _jsx("span", { className: "text-[14px]/[18px] text-dc-text-subtle", children: _jsx(SettingsRowText, { children: description }) })] }), (value || children || type === 'link') && (_jsxs("span", { className: cn('flex items-center justify-end', type === 'link' ? 'shrink-0 gap-3 whitespace-nowrap' : 'gap-4'), children: [value && _jsx("span", { className: "text-[16px]/[20px] font-medium text-dc-text", children: value }), children, type === 'link' && _jsx(Icon, { name: "chevron-large-right", className: "text-dc-interactive-icon" })] }))] }));

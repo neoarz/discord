@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react';
+import { type ComponentProps } from 'react';
 import { type IconName } from '../icon/index.js';
 export interface RadioProps extends Omit<ComponentProps<'input'>, 'type'> {
     /** A 20 pixel icon before the label. */

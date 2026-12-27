@@ -1,5 +1,6 @@
 import { type ReactNode } from 'react';
 import { type IconName } from '../icon/index.js';
+import { EXPRESSIVE_GRADIENTS } from '../popover/index.js';
 declare const SIZES: {
     readonly sm: "max-h-[min(720px,100%)] max-w-[400px]";
     readonly md: "max-h-[min(800px,100%)] max-w-[480px]";
@@ -24,11 +25,13 @@ export interface ModalProps {
     dismissable?: boolean;
     /** Drawn above the title, 120 pixels wide: usually a [ProgressBar](/components/progress-bar) for a form with several steps. */
     progress?: ReactNode;
-    /** The URL of a picture above the title, at most 288 pixels wide. */
+    /** The URL of a picture above the title, up to 352 pixels wide for GIF, WebP, PNG and APNG, or 288 for other formats. */
     image?: string;
     /** Centers the header and adds more space at the sides. With an `image` it is on, unless you set it to `false`. */
     centered?: boolean;
-    /** How wide it can get: 400, 480, 680, 960 or 1280 pixels. */
+    /** Adds a color fade behind the header. Use true for the default purple. */
+    gradient?: boolean | keyof typeof EXPRESSIVE_GRADIENTS;
+    /** How wide it can get: 400, 480, 680, 960 or 1280 pixels. A simple prompt starts at 400, a form at 480. */
     size?: keyof typeof SIZES;
     /** Drawn between the header and the content: usually an [InlineNotice](/components/inline-notice). */
     notice?: ReactNode;
@@ -56,7 +59,7 @@ export interface ModalProps {
     children?: ReactNode;
 }
 /** The window of every modal. Without `actions` it is a form. */
-export declare function Modal({ title, subtitle, subtitleIcon, iconUrl, badge, badgePosition, dismissable, progress, image, centered, size, notice, controls, list, actions, footerStart, submitLabel, submitDisabled, loading, className, onClose, onSubmit, children, }: ModalProps): import("react").JSX.Element;
+export declare function Modal({ title, subtitle, subtitleIcon, iconUrl, badge, badgePosition, dismissable, progress, image, centered, gradient, size, notice, controls, list, actions, footerStart, submitLabel, submitDisabled, loading, className, onClose, onSubmit, children, }: ModalProps): import("react").JSX.Element;
 export interface ModalClassicProps {
     /** The large line at the top. Screen readers use it as the name of the window, also with your own `header`. */
     title: string;

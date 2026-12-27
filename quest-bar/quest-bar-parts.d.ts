@@ -41,6 +41,8 @@ export interface QuestBarLaunchCheckProps {
     gameName?: string;
     /** Why the game was not found. The heading then says so, with a red icon. */
     error?: ReactNode;
+    /** Opens the console setup guide linked below the error. */
+    onConfigure?: () => void;
     /** Discord is looking for the game: the arrows turn and the text is dimmed. */
     loading?: boolean;
     /** Called by the round arrows. */
@@ -48,4 +50,4 @@ export interface QuestBarLaunchCheckProps {
     /** Classes for the outer box. */
     className?: string;
 }
-export declare function QuestBarLaunchCheck({ gameName, error, loading, onCheck, className }: QuestBarLaunchCheckProps): import("react").JSX.Element;
+export declare function QuestBarLaunchCheck({ gameName, error, onConfigure, loading, onCheck, className }: QuestBarLaunchCheckProps): import("react").JSX.Element;

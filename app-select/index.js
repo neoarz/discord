@@ -20,13 +20,15 @@ export function AppSelect({ options = [], value, defaultValue = [], multiple = f
     const listRef = useRef(null);
     const hasEmoji = options.some(({ emoji }) => emoji);
     const selected = options.filter((option) => values.includes(optionValue(option)));
+    useAppSelectPopover(triggerRef, listRef, isShown && !open);
+    if (disabled && isOpened)
+        setIsOpened(false);
     useLayoutEffect(() => {
         const list = listRef.current;
         const firstHidden = list?.children[MOST_VISIBLE];
-        if (list && firstHidden instanceof HTMLElement)
-            list.style.maxHeight = `${firstHidden.offsetTop + BORDERS_WIDTH}px`;
+        if (list)
+            list.style.maxHeight = firstHidden instanceof HTMLElement ? `${firstHidden.offsetTop + BORDERS_WIDTH}px` : '';
     }, [isShown, options]);
-    useAppSelectPopover(triggerRef, listRef, isShown && !open);
     useEffect(() => {
         if (!isOpened)
             return;
@@ -63,15 +65,15 @@ export function AppSelect({ options = [], value, defaultValue = [], multiple = f
             change(values.includes(option) ? values.filter((other) => other !== option) : [...values, option]);
         }
     }
-    return (_jsxs("div", { ref: ref, onKeyDown: closeOnEscape, onBlur: ({ currentTarget, relatedTarget }) => relatedTarget && !currentTarget.contains(relatedTarget) && setIsOpened(false), className: cn('relative w-[400px] max-w-full min-w-0 in-data-discord-app-field:w-full text-[16px]/[20px]', disabled && 'cursor-not-allowed opacity-50', className), children: [_jsxs("button", { ref: triggerRef, type: "button", disabled: disabled, "aria-busy": loading, "aria-haspopup": "listbox", "aria-expanded": isShown, id: id, "aria-labelledby": labelId && `${labelId} ${id}`, className: "flex min-h-10 w-full cursor-pointer items-center gap-2 rounded-[8px] border border-dc-input-border bg-dc-input-background py-2 pr-2 pl-3 text-left font-medium text-dc-input-text dc-focus-ring disabled:cursor-not-allowed", onClick: () => setIsOpened(!isOpened), onKeyDown: (event) => {
+    return (_jsxs("div", { ref: ref, "data-discord-app-controls": true, onKeyDown: closeOnEscape, onBlur: ({ currentTarget, relatedTarget }) => relatedTarget && !currentTarget.contains(relatedTarget) && setIsOpened(false), className: cn('relative w-[400px] max-w-full min-w-0 in-data-discord-app-field:w-full text-[16px]/[20px]', disabled && 'cursor-not-allowed opacity-50', className), children: [_jsxs("button", { ref: triggerRef, type: "button", disabled: disabled, "aria-busy": loading, "aria-haspopup": "listbox", "aria-expanded": isShown, id: id, "aria-labelledby": labelId && `${labelId} ${id}`, className: "flex min-h-10 w-full cursor-pointer items-center gap-2 rounded-[8px] border border-dc-input-border bg-dc-input-background py-2 pr-2 pl-3 text-left font-medium text-dc-input-text dc-focus-ring disabled:cursor-not-allowed", onClick: () => setIsOpened(!isOpened), onKeyDown: (event) => {
                     if (event.key !== 'ArrowDown')
                         return;
                     event.preventDefault();
                     setIsOpened(true);
                 }, children: [multiple && selected.length > 0 ? _jsx(Tags, { options: selected }) : _jsx(SelectedValue, { option: selected[0], placeholder: placeholder }), loading ? _jsx(ButtonAppDots, {}) : _jsx(Icon, { name: "chevron-small-down", size: 18, className: cn('shrink-0 text-dc-text', isShown && 'rotate-180') })] }), isShown && (_jsx("div", { ref: listRef, popover: open ? undefined : 'manual', role: "listbox", tabIndex: -1, onKeyDown: (event) => moveFocus(event, ':enabled'), "aria-multiselectable": multiple, className: cn('dc-scrollbar-thin overflow-x-hidden overflow-y-auto rounded-[8px] border border-dc-border-subtle bg-dc-background-surface-higher p-0', open ? 'relative mt-2' : 'fixed inset-auto m-0'), children: options.map((option) => (_jsx(OptionRow, { option: option, isSelected: selected.includes(option), isFull: multiple && selected.length >= maxValues && !selected.includes(option), isIndented: hasEmoji && !option.emoji, onPick: () => pick(optionValue(option)) }, optionValue(option)))) })), error && _jsx(AppSelectError, { children: error })] }));
 }
-export function AppSelectError({ children }) {
-    return (_jsxs("p", { role: "alert", className: "mt-2 flex items-center gap-2 text-dc-text-feedback-critical", children: [_jsx(Icon, { name: "circle-error", size: 16, className: "shrink-0 text-dc-icon-feedback-critical" }), children] }));
+export function AppSelectError({ children, className }) {
+    return (_jsxs("p", { role: "alert", className: cn('my-1 flex items-center gap-2 text-[16px]/[20px] text-dc-text-feedback-critical', className), children: [_jsx(Icon, { name: "circle-error", size: 16, className: "shrink-0 text-dc-icon-feedback-critical" }), children] }));
 }
 function optionValue({ value, label }) {
     return value ?? label;

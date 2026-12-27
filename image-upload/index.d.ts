@@ -14,13 +14,19 @@ export interface ImageUploadProps extends Omit<ComponentProps<'input'>, 'name' |
     size?: number;
     /** Writes the smallest size, 128 by 128 pixels, under the box until there is a picture. */
     showMinimumSize?: boolean;
-    /** Shows a Remove button under the picture, while there is one. */
+    /** Shows a corner icon. Banners show one by default. */
+    showIcon?: boolean;
+    /** Shows the corner icon while disabled. Banners keep it by default. */
+    showIconDisabled?: boolean;
+    /** Shows a Remove button under an existing picture by default. */
     removable?: boolean;
     /** Draws it as if the pointer is over it, for screenshots. */
     hovered?: boolean;
     /** Called with the file someone chooses. The picture is shown right away. */
     onSelect?: (file: File) => void;
+    /** Called when the chosen file cannot be decoded as an image. */
+    onImageError?: (message: string) => void;
     /** Called when someone removes the picture. It needs `removable`. */
     onRemove?: () => void;
 }
-export declare function ImageUpload({ label, name, hint, image, variant, size, showMinimumSize, removable, hovered, disabled, onSelect, onRemove, onChange, className, ...props }: ImageUploadProps): import("react").JSX.Element;
+export declare function ImageUpload({ label, name, hint, image, variant, size, showMinimumSize, showIcon, showIconDisabled, removable, hovered, disabled, onSelect, onImageError, onRemove, onChange, className, ...props }: ImageUploadProps): import("react").JSX.Element;

@@ -1,4 +1,5 @@
-import type { ComponentProps } from 'react';
+import { type ComponentProps } from 'react';
+import { type User } from '../avatar/index.js';
 import { type IconName } from '../icon/index.js';
 declare const STATUSES: {
     readonly connected: {
@@ -66,6 +67,34 @@ declare const QUALITIES: {
 };
 export type VoicePanelStatus = keyof typeof STATUSES;
 export type VoicePanelQuality = keyof typeof QUALITIES;
+declare const VOICE_SIGNS: {
+    readonly 'server-deafened': {
+        readonly icon: "headphones-deny";
+        readonly label: "Server Deafened";
+    };
+    readonly deafened: {
+        readonly icon: "headphones-slash";
+        readonly label: "Deafened";
+    };
+    readonly 'server-muted': {
+        readonly icon: "microphone-deny";
+        readonly label: "Server Muted";
+    };
+    readonly 'local-muted': {
+        readonly icon: "microphone-deny";
+        readonly label: "Muted for me";
+    };
+    readonly muted: {
+        readonly icon: "microphone-slash";
+        readonly label: "Muted";
+    };
+};
+export interface VoicePanelUser extends User {
+    /** The microphone or headphones drawn over the picture. */
+    readonly voiceStatus?: keyof typeof VOICE_SIGNS;
+    /** Draws the green ring around the picture. */
+    readonly speaking?: boolean;
+}
 export interface VoicePanelProps extends ComponentProps<'section'> {
     /** The voice channel under the status, or the person or group of a call in direct messages. */
     channelName: string;
@@ -91,6 +120,12 @@ export interface VoicePanelProps extends ComponentProps<'section'> {
     image?: string;
     /** Called by the green button that moves the call to this device. It needs `deviceName`. */
     onTransfer?: () => void;
+    /** The other people in the voice channel or the speakers on a stage. Leave yourself out. */
+    users?: readonly VoicePanelUser[];
+    /** Called with the person whose picture you click. */
+    onUserClick?: (user: VoicePanelUser) => void;
+    /** Shows a dismissible View as Role warning. Use `hidden` if the role cannot see this channel. */
+    roleWarning?: 'hidden' | 'restrictions';
     /** Called by the signal and by the status text. */
     onDetails?: () => void;
     /** Called by the name of the channel. Discord opens it. */
@@ -101,7 +136,7 @@ export interface VoicePanelProps extends ComponentProps<'section'> {
     onDisconnect?: () => void;
 }
 /** Goes into `above` of a UserPanel. Children are VoicePanelActions. */
-export declare function VoicePanel({ channelName, serverName, status, quality, ping, noiseSuppression, stage, musicMuted, onToggleMusic, deviceName, image, onTransfer, onDetails, onChannel, onNoiseSuppression, onDisconnect, className, children, ...props }: VoicePanelProps): import("react").JSX.Element;
+export declare function VoicePanel({ channelName, serverName, status, quality, ping, noiseSuppression, stage, musicMuted, onToggleMusic, deviceName, image, onTransfer, users, onUserClick, roleWarning, onDetails, onChannel, onNoiseSuppression, onDisconnect, className, children, ...props }: VoicePanelProps): import("react").JSX.Element;
 export declare function VoicePanelActions({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
 export interface VoicePanelActionProps extends Omit<ComponentProps<'button'>, 'children'> {
     /** The picture on the button. */

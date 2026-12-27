@@ -1,5 +1,5 @@
-import type { ComponentProps, ReactNode } from 'react';
-import type { User } from '../avatar/index.js';
+import { type ComponentProps, type ReactNode } from 'react';
+import { type User } from '../avatar/index.js';
 import { type MessageContext, type MessagePart } from './message-context.js';
 export { MESSAGE_ATTACHMENTS, messageDirection } from './message-context.js';
 export type { MessageCommandContext, MessageCommandOption, MessageContext, MessagePart, MessageReplyContext } from './message-context.js';
@@ -12,8 +12,10 @@ export interface MessageProps extends Omit<ComponentProps<'article'>, 'content'>
     user?: User;
     /** A UserProfilePopout that opens beside the picture or name when you click it. Needs a `user`. */
     profile?: ReactNode;
-    /** Drawn after the name and the app tag: a ServerTag, a MessageNewMemberBadge, a MessageLinkedRoleBadge, or several of them. Needs a `user`. */
+    /** Drawn after the name and before the app tag: a ServerTag, a MessageNewMemberBadge, a MessageLinkedRoleBadge, or several of them. Needs a `user`. */
     userTag?: ReactNode;
+    /** URL of the role icon after the name, before any badges. */
+    roleIcon?: string;
     /** Keeps the name in the normal color and draws the color as a dot before it, one of the ways Discord can show role colors. */
     roleDot?: boolean;
     /** Dims the picture and puts a red clock before the name, as moderators see it for a member in timeout. Needs a `user`. */
@@ -52,7 +54,7 @@ export interface MessageProps extends Omit<ComponentProps<'article'>, 'content'>
     edited?: boolean | string;
     /** Puts a bell after the time, for a message sent with `@silent`. Needs a `user`. */
     muted?: boolean;
-    /** A MessageActions bar over the top right corner, shown while you point at the message. Not shown while `state` is `sending`, or on an ephemeral message unless it failed. */
+    /** A MessageActions bar over the top right corner, shown while you point at the message. Hidden while editing, while `state` is `sending`, or on an ephemeral message unless it failed. */
     actions?: ReactNode;
     /** Some of the roles you mentioned were not added to the thread, which is written in red below the content. */
     rolesNotAdded?: boolean;
@@ -67,4 +69,4 @@ declare const INTERACTIONS: {
     readonly 'timed-out': "The application did not respond";
     readonly failed: "This interaction failed";
 };
-export declare function Message({ user, profile, userTag, roleDot, timedOut, time, fullTime, compact, compactAvatar, continued, content: givenContent, mediaTime, editor, context, highlight, ephemeralReason, dismissible, onDismiss, state, interaction, edited, muted, rolesNotAdded, actions, onPartClick, hovered, className, children, ...props }: MessageProps): import("react").JSX.Element;
+export declare function Message({ user, profile, userTag, roleIcon, roleDot, timedOut, time, fullTime, compact, compactAvatar, continued, content: givenContent, mediaTime, editor, context, highlight, ephemeralReason, dismissible, onDismiss, state, interaction, edited, muted, rolesNotAdded, actions, onPartClick, hovered, onMouseEnter, onMouseLeave, className, children, ...props }: MessageProps): import("react").JSX.Element;

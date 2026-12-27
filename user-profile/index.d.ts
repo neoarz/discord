@@ -4,16 +4,16 @@ import type { BadgeListBadge } from '../badge-list/index.js';
 import type { MutualListServer } from '../mutual-list/index.js';
 import type { RoleListRole } from '../role-list/index.js';
 import type { UserProfileNamesAction, UserProfileNamesProps, UserProfileStatusBubbleProps, UserProfileType } from './user-profile-header.js';
-import type { UserProfileActivityProps, UserProfileMemberSinceProps } from './user-profile-sections.js';
+import type { UserProfileActivityProps, UserProfileMemberSinceProps, UserProfileFriendRequestProps, UserProfileRequestApplication } from './user-profile-sections.js';
 import type { USER_PROFILE_FRIEND_BUTTONS } from './user-profile-friend-button.js';
 import { type UserProfileColors } from './user-profile-theme.js';
 export { UserProfileEffect, UserProfileStatusBubble, UserProfileActionButton, UserProfileHeader, UserProfileNames } from './user-profile-header.js';
 export type { UserProfileNamesAction, UserProfileType, UserProfileStatusBubbleProps, UserProfileActionButtonProps, UserProfileHeaderProps, UserProfileNamesProps } from './user-profile-header.js';
-export { UserProfileFriendRequest, UserProfileSection, UserProfileCard, UserProfileProvisional, UserProfileAbout, UserProfileActivity, UserProfileVoiceActivity, UserProfileStreamActivity, UserProfileCommands, UserProfileCommand, UserProfilePermission, UserProfileHidden, UserProfileGameCollection, UserProfileWishlist, UserProfileMemberSince, UserProfileConnections, UserProfileNote, UserProfileMessageField } from './user-profile-sections.js';
-export type { UserProfileActivityAction, UserProfileMessageFieldProps, UserProfileProvisionalProps, UserProfileFriendRequestProps, UserProfileSectionProps, UserProfileAboutProps, UserProfileActivityProps, UserProfileVoiceActivityProps, UserProfileStreamActivityProps, UserProfileCommandDetails, UserProfileCommandsProps, UserProfileCommandProps, UserProfilePermissionProps, UserProfileHiddenProps, UserProfileGameCollectionProps, UserProfileWishlistProps, UserProfileMemberSinceProps, UserProfileConnection, UserProfileConnectionDetail, UserProfileConnectionsProps } from './user-profile-sections.js';
+export { UserProfileFriendRequest, UserProfileSection, UserProfileCard, UserProfileProvisional, UserProfileAbout, UserProfileActivity, UserProfileVoiceActivity, UserProfileStreamActivity, UserProfileCommands, UserProfileCommand, UserProfilePermission, UserProfileHidden, UserProfileHiddenNotice, UserProfileGameCollection, UserProfileWishlist, UserProfileMemberSince, UserProfileConnections, UserProfileNote, UserProfileMessageField } from './user-profile-sections.js';
+export type { UserProfileRequestApplication, UserProfileActivityAction, UserProfileMessageFieldProps, UserProfileProvisionalProps, UserProfileFriendRequestProps, UserProfileSectionProps, UserProfileAboutProps, UserProfileActivityProps, UserProfileVoiceActivityProps, UserProfileStreamActivityProps, UserProfileCommandDetails, UserProfileCommandsProps, UserProfileCommandProps, UserProfilePermissionProps, UserProfileHiddenProps, UserProfileGameCollectionProps, UserProfileWishlistProps, UserProfileMemberSinceProps, UserProfileConnection, UserProfileConnectionDetail, UserProfileConnectionsProps } from './user-profile-sections.js';
 export { USER_PROFILE_FRIEND_BUTTONS } from './user-profile-friend-button.js';
 export type { UserProfileColors } from './user-profile-theme.js';
-export type UserProfileDetailsAction = UserProfileNamesAction | 'friend' | 'more' | 'mutual-friends' | 'mutual-servers';
+export type UserProfileDetailsAction = UserProfileNamesAction | 'friend' | 'more' | 'unignore' | 'mutual-friends' | 'mutual-servers';
 export interface UserProfileDetails extends Pick<UserProfileNamesProps, 'pronouns' | 'serverTag'> {
     /** The person. Their picture is on the banner, and their name is the large line. */
     user: User;
@@ -33,6 +33,8 @@ export interface UserProfileDetails extends Pick<UserProfileNamesProps, 'pronoun
     customStatus?: Pick<UserProfileStatusBubbleProps, 'text' | 'emoji' | 'onReact' | 'onReply' | 'onEdit' | 'onClear'>;
     /** The About Me text, in Discord Markdown. It is cut after three lines. */
     about?: string;
+    /** Cards above the activity, such as a User Profile Game Collection. */
+    widgets?: ReactNode;
     /** What the person is doing right now, as a card. */
     activity?: UserProfileActivityProps;
     /** The roles in the server, on up to two lines. */
@@ -51,7 +53,13 @@ export interface UserProfileDetails extends Pick<UserProfileNamesProps, 'pronoun
     effect?: string;
     /** Adds the friend button on the banner that fits. `received` also adds a box to accept the request. */
     friendship?: keyof typeof USER_PROFILE_FRIEND_BUTTONS;
-    /** The message with a friend request, hidden until you click View Request. Needs `friendship` to be `received`. */
+    /** The app where the request started. */
+    requestApplication?: UserProfileRequestApplication;
+    /** Incoming requests from games, each with its own Accept and Ignore actions. */
+    gameRequests?: readonly Omit<UserProfileFriendRequestProps, 'type' | 'name' | 'game' | 'className'>[];
+    /** Show the warning above the name if only part of the profile loaded. */
+    fetchError?: boolean;
+    /** The message with an incoming request, hidden until you click View Request. */
     requestNote?: string;
     /** A ContextMenu that the friend button on the banner opens. */
     friendMenu?: ReactNode;

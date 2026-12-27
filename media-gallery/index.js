@@ -1,47 +1,62 @@
 'use client';
-import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-runtime";
 import { useState } from 'react';
 import { cn } from '../utils.js';
-import { AttachmentAltButton } from '../attachment/index.js';
+import { AttachmentAltButton, AttachmentImageError } from '../attachment/index.js';
 import { Spoiler } from '../spoiler/index.js';
 import { ThumbnailNotFound } from '../thumbnail/index.js';
 import { VideoPlayer } from '../video-player/index.js';
-const GALLERY_CLASS = {
-    1: 'inline-block w-fit max-w-full overflow-hidden rounded-[8px] *:max-h-[350px] *:w-auto *:max-w-full',
-    2: 'w-full grid-cols-2 *:h-full *:max-h-[280px]',
-    3: 'h-[350px] w-full grid-cols-[2fr_1fr] grid-rows-2 *:size-full *:min-h-0 *:first:row-span-2',
-    4: 'w-full grid-cols-2 *:aspect-square *:max-h-[173px] *:w-full',
+const ROWS = {
+    single: 'inline-block w-fit max-w-full overflow-hidden rounded-[8px]',
+    wide: 'max-h-[280px] *:max-h-[280px]',
+    pair: 'grid-cols-2 max-h-[280px] *:max-h-[280px]',
+    trio: 'grid-cols-[2fr_1fr] grid-rows-2 max-h-[350px] *:first:row-span-2',
+    quad: 'grid-cols-2 grid-rows-2 max-h-[350px] *:max-h-[173px]',
+    squares: 'grid-cols-3',
 };
-const ROW_CLASS = 'w-full grid-cols-3 *:aspect-square *:size-full';
-const WIDE_CLASS = 'w-full *:max-h-[280px] *:w-full';
+function videoClass(layout, index) {
+    return cn('rounded-[2px]', layout !== 'single' && 'size-full! min-h-0 max-h-[inherit] [&>img]:object-cover', layout === 'trio' && (index === 0 ? 'aspect-[397/350]!' : 'aspect-auto!'), layout === 'quad' && 'aspect-[298/173]!', (layout === 'pair' || layout === 'squares') && 'aspect-square!');
+}
 /** More than four images: what does not fill a row of three comes first. */
 function galleryRows(images) {
-    const layout = GALLERY_CLASS[images.length];
+    const layout = ['single', 'pair', 'trio', 'quad'][images.length - 1];
     if (layout)
-        return [{ className: layout, images }];
+        return [{ layout, images }];
     const rest = images.length % 3;
-    const rows = { className: ROW_CLASS, images: images.slice(rest) };
+    const rows = { layout: 'squares', images: images.slice(rest) };
     if (rest === 0)
         return [rows];
-    return [{ className: rest === 1 ? WIDE_CLASS : GALLERY_CLASS[rest], images: images.slice(0, rest) }, rows];
+    return [{ layout: rest === 1 ? 'wide' : 'pair', images: images.slice(0, rest) }, rows];
 }
 export function MediaGallery({ images, showAlt, onOpen, className }) {
-    return (_jsx("div", { className: cn('max-w-[min(600px,100%)] overflow-hidden rounded-[8px]', images.length === 1 ? 'w-fit leading-none' : 'grid gap-1', className), children: galleryRows(images.map((image, index) => ({ ...(typeof image === 'string' ? { src: image } : image), index }))).map((row, rowIndex) => (_jsx("div", { className: cn('grid gap-1', row.className), children: row.images.map(({ index, src, description = '', spoiler, durationSeconds }) => {
+    if (images.length === 0)
+        return null;
+    const single = images.length === 1;
+    return (_jsx("div", { className: cn('dc-app-component max-w-[min(600px,100%)] overflow-hidden rounded-[8px]', single ? 'w-fit leading-none' : 'grid w-[600px] gap-1', className), children: galleryRows(images.map((image, index) => ({ ...(typeof image === 'string' ? { src: image } : image), index }))).map(({ layout, images: row }, rowIndex) => (_jsx("div", { className: cn('grid min-w-0 gap-1', ROWS[layout]), children: row.map((image) => {
+                const { index, src, description, spoiler, durationSeconds } = image;
                 const key = `${index}:${src}`;
-                const className = spoiler ? 'size-full max-h-[inherit]' : undefined;
-                const item = durationSeconds === undefined
-                    ? _jsx(GalleryPicture, { src: src, alt: description, showAlt: showAlt, className: className, onOpen: () => onOpen?.(index) }, key)
-                    : _jsx(VideoPlayer, { poster: src, durationSeconds: durationSeconds, className: cn('rounded-none', images.length > 1 && 'size-full! min-h-0', className) }, key);
-                return spoiler ? _jsx(Spoiler, { className: "*:inert:size-full", children: item }, key) : item;
+                const item = durationSeconds === undefined ? (_jsx(GalleryPicture, { image: image, layout: layout, showAlt: showAlt, onOpen: () => onOpen?.(index) }, key)) : (_jsx(VideoPlayer, { poster: src, durationSeconds: durationSeconds, className: videoClass(layout, index), children: showAlt && description && (_jsx("span", { className: "opacity-0 group-dc-hover/video:opacity-100 focus-within:opacity-100 [&_button]:top-1 [&_button]:bottom-auto", children: _jsx(AttachmentAltButton, { children: description }) })) }, key));
+                return spoiler ? _jsx(Spoiler, { className: "min-h-0 w-full rounded-[2px] [&>div]:size-full [&>div]:max-h-[inherit]", children: item }, key) : item;
             }) }, rowIndex))) }));
 }
-function GalleryPicture({ src, alt, showAlt, className, onOpen }) {
-    const [missing, setMissing] = useState();
-    if (missing === src)
-        return _jsx("span", { className: cn('flex items-center overflow-hidden', className), children: _jsx(ThumbnailNotFound, { className: "size-[350px]" }) });
-    const described = showAlt && alt;
-    const picture = _jsx("img", { className: cn('cursor-zoom-in object-cover', described ? 'block size-full max-h-[inherit]' : className), src: src, alt: alt, onClick: onOpen, onError: () => setMissing(src) });
-    if (!described)
-        return picture;
-    return (_jsxs("span", { className: cn('relative block min-w-0', className), children: [picture, _jsx(AttachmentAltButton, { children: alt })] }));
+// Discord shapes each cell from the image size clamped to the limits of a 600px gallery.
+function pictureRatio(layout, index, width, height) {
+    if (layout === 'squares')
+        return 1;
+    if (layout === 'single' || (layout === 'trio' && index > 0))
+        return undefined;
+    if (layout === 'wide')
+        return Math.min(600, width) / Math.min(350, height);
+    const maxWidth = layout === 'trio' ? 397 : 298;
+    const maxHeight = layout === 'trio' ? 350 : layout === 'quad' ? 173 : 298;
+    return Math.min(width, maxWidth) / Math.min(height, maxHeight);
+}
+function GalleryPicture({ image: { src, index, description }, layout, showAlt, onOpen }) {
+    const [failed, setFailed] = useState(false);
+    const [size, setSize] = useState({ width: Infinity, height: Infinity });
+    const ratio = pictureRatio(layout, index, size.width, size.height);
+    const single = layout === 'single';
+    const alt = description || 'Image';
+    const box = cn('relative block min-h-0 min-w-0 overflow-hidden rounded-[3px]', single ? 'w-fit max-w-full' : 'h-full w-full max-h-[inherit]');
+    return (_jsx("span", { className: box, style: { aspectRatio: ratio }, children: !src ? _jsx(ThumbnailNotFound, { className: single ? 'size-[350px]' : 'size-full' }) : failed ? (_jsx(AttachmentImageError, { alt: alt, className: single ? undefined : 'absolute inset-0 size-full!' })) : (_jsxs(_Fragment, { children: [_jsx("button", { type: "button", "aria-label": alt, onClick: onOpen, className: cn('dc-focus-ring block cursor-zoom-in', !single && 'absolute inset-0 size-full'), children: _jsx("img", { src: src, alt: description ?? '', className: cn('block object-cover', single ? 'max-h-[350px] max-w-full' : 'size-full', layout === 'quad' && 'object-top'), onLoad: ({ currentTarget }) => setSize({ width: currentTarget.naturalWidth, height: currentTarget.naturalHeight }), onError: () => setFailed(true) }) }), showAlt && description && _jsx(AttachmentAltButton, { children: description })] })) }));
 }

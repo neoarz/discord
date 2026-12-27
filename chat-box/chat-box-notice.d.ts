@@ -18,7 +18,7 @@ export interface ChatBoxNoticeProps {
 }
 export declare function ChatBoxNotice({ icon, image, iconSize, title, description, children, className }: ChatBoxNoticeProps): import("react").JSX.Element;
 export interface ChatBoxTimeoutNoticeProps {
-    /** The time left as you want it written, such as `9m 12s`. It does not count down. */
+    /** The time left as you want it written, such as `00h 09m 12s`. It does not count down. */
     remaining: string;
     /** Called by the link at the end of the text. */
     onLearnMore?: () => void;

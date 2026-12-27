@@ -18,6 +18,12 @@ export interface ChannelTabBarTabProps {
     iconUrl?: string;
     /** The kind of channel, drawn as a small icon before the name. */
     type?: ChannelType;
+    /** Adds a lock to a private channel's icon. */
+    private?: boolean;
+    /** Shows a warning on the channel icon. */
+    ageRestricted?: boolean;
+    /** Shows the icon of a spoiler channel. */
+    spoiler?: boolean;
     /** The round picture of a person or group. */
     avatar?: string;
     /** An icon for a page, such as `friends`. */
@@ -36,15 +42,15 @@ export interface ChannelTabBarTabProps {
     duration?: string;
     /** You are in this voice channel. Its icon turns green. */
     connected?: boolean;
-    /** You share your screen in it. A green screen takes the place of the channel icon. */
+    /** Someone shares their screen in it. A screen takes the place of the channel icon. */
     live?: boolean;
     /** Draws it as if the pointer is over it, for screenshots. */
     hovered?: boolean;
     /** Called when you click the tab. */
     onClick?: () => void;
-    /** Called by "Close Tab", the button at the end of a tab that is not pinned. */
+    /** Called by "Close Tab" or by a middle click on the tab. */
     onClose?: () => void;
     /** Called by "Tab actions", the button at the end of a pinned tab. Discord opens a menu there. */
     onMore?: () => void;
 }
-export declare function ChannelTabBarTab({ name, serverName, iconUrl, type, avatar, icon, selected, pinned, unread, mentionCount, typing, duration, connected, live, hovered, onClick, onClose, onMore }: ChannelTabBarTabProps): import("react").JSX.Element;
+export declare function ChannelTabBarTab({ name, serverName, iconUrl, type, private: isPrivate, ageRestricted, spoiler, avatar, icon, selected, pinned, unread, mentionCount, typing, duration, connected, live, hovered, onClick, onClose, onMore }: ChannelTabBarTabProps): import("react").JSX.Element;

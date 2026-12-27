@@ -2,16 +2,17 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useId, useRef, useState } from 'react';
 import { cn } from '../utils.js';
-import { SelectBox, SelectList, SelectOptionContent, SelectTag, nextOption, selectValue } from '../select/index.js';
+import { SelectBox, SelectList, SelectOptionContent, SelectTags, SelectValues, focusSelectTag, nextOption, selectValue } from '../select/index.js';
 import { TEXT_INPUT_FIELD_CLASS } from '../text-input/index.js';
 import { rankOptions } from './combobox-ranking.js';
-export function Combobox({ options = [], value, defaultValue = [], defaultQuery = '', multiple = false, placeholder = 'Select...', clearable, wrapTags, showTags = true, showArrow, loading, maxVisible, open, disabled, onChange, onQueryChange, className, ...props }) {
+export function Combobox({ options = [], value, defaultValue = [], defaultQuery = '', multiple = false, placeholder = 'Select...', clearable, wrapTags, showTags = true, showArrow, loading, maxVisible, open, disabled, name, form, autoComplete, onBlur, onFocus, onClick, onKeyDown, onChange, onQueryChange, className, ...props }) {
     const [picked, setPicked] = useState([defaultValue].flat());
     const [query, setQuery] = useState(defaultQuery);
     const [isFiltered, setIsFiltered] = useState(defaultQuery !== '');
     const [isOpened, setIsOpened] = useState(false);
     const [isFocused, setIsFocused] = useState(false);
-    const [activeIndex, setActiveIndex] = useState(null);
+    const [highlight, setHighlight] = useState();
+    const [usesMouse, setUsesMouse] = useState(true);
     const boxRef = useRef(null);
     const listId = useId();
     const values = value === undefined ? picked : [value].flat();
@@ -20,6 +21,9 @@ export function Combobox({ options = [], value, defaultValue = [], defaultQuery 
     const single = !multiple && !isFocused && query === '' ? selected[0] : undefined;
     const tags = multiple && showTags ? selected : [];
     const isOpen = open || (isOpened && !disabled);
+    const current = highlight ?? (multiple ? undefined : values[0]);
+    const index = found.findIndex((option) => selectValue(option) === current);
+    const activeIndex = index < 0 ? null : index;
     const activeOption = isOpened && !loading ? found[activeIndex ?? -1] : undefined;
     function change(next) {
         setPicked(next);
@@ -31,7 +35,7 @@ export function Combobox({ options = [], value, defaultValue = [], defaultQuery 
     }
     function close() {
         setIsOpened(false);
-        setActiveIndex(null);
+        setHighlight(undefined);
         if (multiple)
             resetQuery();
     }
@@ -74,9 +78,13 @@ export function Combobox({ options = [], value, defaultValue = [], defaultQuery 
         }
     }
     function handleKeyDown(event) {
-        const { key } = event;
-        if (props.readOnly)
+        if (event.nativeEvent.isComposing || event.keyCode === 229)
             return;
+        onKeyDown?.(event);
+        if (event.defaultPrevented || props.readOnly)
+            return;
+        const { key } = event;
+        setUsesMouse(false);
         if (key === 'Escape' && isOpened) {
             event.stopPropagation();
             close();
@@ -86,34 +94,45 @@ export function Combobox({ options = [], value, defaultValue = [], defaultQuery 
             clear();
         }
         else if (key === 'Enter') {
+            event.stopPropagation();
             if (isOpened)
                 pick(activeOption);
             else
                 setIsOpened(true);
         }
         else if (key === 'Backspace' && query === '' && tags.length > 0) {
-            change(values.slice(0, -1));
+            event.stopPropagation();
+            focusSelectTag(boxRef, -1);
         }
         else if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp'].includes(key) || (isOpened && (key === 'Home' || key === 'End'))) {
-            if (isOpened)
-                setActiveIndex(nextOption(key, activeIndex, found.length));
+            if (isOpened || (activeIndex === null && (key === 'ArrowUp' || key === 'PageUp'))) {
+                const next = found[nextOption(key, activeIndex, found.length) ?? -1];
+                setHighlight(next && selectValue(next));
+            }
             setIsOpened(true);
         }
         else
             return;
         event.preventDefault();
     }
-    return (_jsxs("div", { className: cn('w-full min-w-0 font-dc text-[16px]/[20px]', className), children: [_jsx(SelectBox, { ref: boxRef, isOpen: isOpen, disabled: disabled, readOnly: props.readOnly, invalid: props['aria-invalid'] === true, showArrow: showArrow, onClear: clearable && selected.length > 0 ? clear : undefined, onToggle: toggle, children: _jsxs("div", { className: cn('relative flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none]', tags.length > 0 && 'p-1', wrapTags && 'flex-wrap'), children: [tags.map((option) => _jsx(SelectTag, { option: option, disabled: disabled, onRemove: () => pick({ ...option, disabled: false }) }, selectValue(option))), single && _jsx(SelectOptionContent, { option: single, showDescription: false, className: "pointer-events-none absolute inset-y-0 right-0 left-1 text-dc-text-strong" }), _jsx("input", { role: "combobox", "aria-label": placeholder, "aria-haspopup": "listbox", "aria-autocomplete": "list", "aria-expanded": isOpen, "aria-controls": isOpen ? listId : undefined, "aria-activedescendant": activeOption ? `${listId}-${activeIndex}` : undefined, autoComplete: "off", disabled: disabled, placeholder: tags.length > 0 || single ? undefined : placeholder, value: query, className: cn(TEXT_INPUT_FIELD_CLASS, 'min-w-[min(12ch,80%)] flex-1 pr-2 pl-3', tags.length > 0 ? 'h-[30px] pl-2' : 'h-[38px]'), onChange: (event) => {
+    return (_jsxs("div", { className: cn('w-full min-w-0 font-dc text-[16px]/[20px]', className), onPointerDown: () => setUsesMouse(true), onPointerMove: () => setUsesMouse(true), children: [_jsx(SelectBox, { ref: boxRef, isOpen: isOpen, disabled: disabled, readOnly: props.readOnly, invalid: props['aria-invalid'] === true, showArrow: showArrow, onClear: clearable && selected.length > 0 ? clear : undefined, onToggle: toggle, children: _jsxs("div", { className: cn('relative flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none]', tags.length > 0 && 'p-1', wrapTags && 'flex-wrap'), children: [_jsx(SelectTags, { box: boxRef, tags: tags, wrap: wrapTags, disabled: disabled, fixed: disabled || props.readOnly, onRemove: pick }), single && _jsx(SelectOptionContent, { option: single, showDescription: false, className: "pointer-events-none absolute inset-y-0 right-0 left-1 text-dc-text-strong" }), _jsx("input", { role: "combobox", "aria-label": placeholder, "aria-haspopup": "listbox", "aria-autocomplete": "list", "aria-expanded": isOpen, "aria-busy": loading, form: form, "aria-controls": isOpen ? listId : undefined, "aria-activedescendant": activeOption ? `${listId}-${activeIndex}` : undefined, autoComplete: "off", disabled: disabled, placeholder: tags.length > 0 || single ? undefined : placeholder, value: query, className: cn(TEXT_INPUT_FIELD_CLASS, 'min-w-[min(12ch,80%)] flex-1 pr-2 pl-3', tags.length > 0 ? 'h-[30px] pl-2' : 'h-[38px]'), onChange: (event) => {
                                 setQuery(event.currentTarget.value);
                                 setIsFiltered(event.currentTarget.value !== '');
                                 onQueryChange?.(event.currentTarget.value);
-                                setActiveIndex(null);
+                                setHighlight(undefined);
                                 setIsOpened(true);
-                            }, onFocus: startEditing, onClick: () => {
+                            }, onFocus: (event) => {
+                                startEditing();
+                                onFocus?.(event);
+                            }, onClick: (event) => {
+                                onClick?.(event);
+                                if (event.defaultPrevented)
+                                    return;
                                 startEditing();
                                 setIsOpened(!props.readOnly);
-                            }, onBlur: () => {
+                            }, onBlur: (event) => {
                                 setIsFocused(false);
                                 hide();
-                            }, onKeyDown: handleKeyDown, ...props })] }) }), isOpen && _jsx(SelectList, { id: listId, anchor: open ? undefined : boxRef, options: found, emptyText: isFiltered ? `No results for ‘${query}’` : undefined, selected: values, activeIndex: activeIndex, multiple: multiple, loading: loading, maxVisible: maxVisible, onPick: pick })] }));
+                                onBlur?.(event);
+                            }, onKeyDown: handleKeyDown, ...props })] }) }), _jsx(SelectValues, { name: name, form: form, disabled: disabled, autoComplete: autoComplete, options: options, multiple: multiple, values: values, onChange: change }), isOpen && _jsx(SelectList, { id: listId, tabIndex: -1, usesMouse: usesMouse, anchor: open ? undefined : boxRef, options: found, emptyText: isFiltered ? `No results for ‘${query}’` : undefined, selected: values, activeIndex: activeIndex, multiple: multiple, loading: loading, maxVisible: maxVisible, onPick: pick })] }));
 }

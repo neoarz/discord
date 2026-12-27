@@ -1,4 +1,5 @@
 import { type ComponentProps, type ReactNode } from 'react';
+import type { User } from '../avatar/index.js';
 import { type IconName } from '../icon/index.js';
 export { ChannelListNotice, type ChannelListNoticeProps } from './channel-list-notice.js';
 export { ChannelListAudience, ChannelListUserLimit, ChannelListVoiceUser, type ChannelListUserLimitProps, type ChannelListVoiceUserProps } from './channel-list-voice.js';
@@ -28,6 +29,8 @@ export interface ChannelListCategoryProps {
     muted?: boolean;
     /** Starts folded. Channels that are selected, connected or have something new stay visible. */
     defaultCollapsed?: boolean;
+    /** People in the hidden voice channels, shown below the folded category. Leave out the selected and connected channels. */
+    voiceUsers?: readonly User[];
     /** Draws it as if the pointer is over it, for screenshots. */
     hovered?: boolean;
     /** Called when a click folds or unfolds it. */
@@ -37,7 +40,7 @@ export interface ChannelListCategoryProps {
     /** ChannelListItems, with the voice users and threads that belong to them. */
     children?: ReactNode;
 }
-export declare function ChannelListCategory({ name, editable, muted, defaultCollapsed, hovered, onToggle, onCreate, children }: ChannelListCategoryProps): import("react").JSX.Element;
+export declare function ChannelListCategory({ name, editable, muted, defaultCollapsed, voiceUsers, hovered, onToggle, onCreate, children }: ChannelListCategoryProps): import("react").JSX.Element;
 declare const CHANNEL_LABELS: {
     readonly text: "Text";
     readonly voice: "Voice";
@@ -68,7 +71,7 @@ export interface ChannelListItemProps {
     selected?: boolean;
     /** Makes the name and icon bright, for the voice channel you are in. */
     connected?: boolean;
-    /** Draws a small mark at the edge and makes the name bright. `muted` hides both. */
+    /** Draws a small mark at the edge and makes the name bright. `muted` hides both, and a voice channel or stage only has them while you are connected. */
     unread?: boolean;
     /** For a server that only notifies about mentions: the mark of `unread` is gray and the name stays gray. */
     onlyMentions?: boolean;
@@ -78,13 +81,13 @@ export interface ChannelListItemProps {
     muted?: boolean;
     /** How long people have been in the voice channel, such as `5:23`. It is green at the right. */
     duration?: string;
-    /** Turns the icon green, for a channel with an event going on. */
+    /** Marks an event in green on the icon and, for a voice channel, on the name. */
     live?: boolean;
     /** A second line: the status of a voice channel, in Discord Markdown, or the topic of a stage, as plain text. */
     subtext?: string;
     /** The people in a voice channel. It is drawn only together with `userLimit`. */
     userCount?: number;
-    /** How many people fit in a voice channel, drawn in a box beside `userCount`. */
+    /** How many people fit in a voice channel, drawn in a box beside `userCount`. A selected or locked channel leaves it out. */
     userLimit?: number;
     /** Adds a camera to the limit, when it is there because someone has their camera on. */
     videoLimit?: boolean;
@@ -109,13 +112,15 @@ export interface ChannelListLinkProps extends ComponentProps<'button'> {
     label: string;
     /** Draws the row as the open page. */
     selected?: boolean;
+    /** A mark at the left edge, for example when a new event is posted. */
+    unread?: boolean;
     /** A gray number at the right, such as how many events there are. Zero draws nothing. */
     count?: number;
     /** Draws it as if the pointer is over it, for screenshots. */
     hovered?: boolean;
 }
 /** A page of the server above its channels. Children go to the right, such as a Badge. */
-export declare function ChannelListLink({ icon, label, selected, count, hovered, children, ...props }: ChannelListLinkProps): import("react").JSX.Element;
+export declare function ChannelListLink({ icon, label, selected, unread, count, hovered, children, className, ...props }: ChannelListLinkProps): import("react").JSX.Element;
 export declare function ChannelListSeparator(): import("react").JSX.Element;
 /** The threads under a channel, joined by a line. Children are ChannelListThreads. */
 export declare function ChannelListThreads({ children }: {

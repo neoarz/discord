@@ -26,8 +26,6 @@ export interface ForumPostProps extends Omit<ComponentProps<'article'>, 'title' 
     pinned?: boolean;
     /** The first three are drawn. The others are in the tooltip of a `+2` at the end. */
     tags?: readonly ForumTagData[];
-    /** Names of the tags the forum is filtered by. They get a darker background. */
-    filteredTags?: readonly string[];
     /** URLs of pictures. The list shows the first one, and a gallery up to four with the number of the others. */
     images?: readonly string[];
     /** Draws a play or GIF sign on the pictures of a gallery. `image` draws none. */
@@ -51,4 +49,4 @@ export interface ForumPostProps extends Omit<ComponentProps<'article'>, 'title' 
     /** Called by a click anywhere on the post, except on its reaction. */
     onOpen?: () => void;
 }
-export declare function ForumPost({ layout, selected, hovered, onOpen, className, onClick, title, user, content, time, state, messageCount, unread, unreadCount, new: isNew, pinned, tags, filteredTags, images, mediaType, spoiler, sensitive, reaction, typingUsers, type, ...props }: ForumPostProps): import("react").JSX.Element;
+export declare function ForumPost({ layout, selected, hovered, onOpen, className, onClick, title, user, content, time, state, messageCount, unread, unreadCount, new: isNew, pinned, tags, images, mediaType, spoiler, sensitive, reaction, typingUsers, type, ...props }: ForumPostProps): import("react").JSX.Element;

@@ -24,8 +24,10 @@ export declare function AutocompleteCommand({ name, description, options, user, 
 export interface AutocompleteCommandGroup {
     /** The app. Leave it out for the commands of Discord itself, which are named Built-In. */
     readonly user?: User;
+    /** A Frequently Used group with a clock. Give each command its own `user` for the app picture and name. */
+    readonly frequent?: boolean;
     /** The commands below the name of the app. An empty list says that you may not use any. */
-    readonly commands: readonly Pick<AutocompleteCommandProps, 'name' | 'description' | 'options'>[];
+    readonly commands: readonly Pick<AutocompleteCommandProps, 'name' | 'description' | 'options' | 'user'>[];
     /** Draws gray bars below the commands while more of them load. */
     readonly loading?: boolean;
 }

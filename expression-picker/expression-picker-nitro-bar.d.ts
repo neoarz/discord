@@ -6,7 +6,9 @@ export interface ExpressionPickerNitroBarProps {
     listRef: RefObject<HTMLElement | null>;
     /** Which of these sections need Nitro, in order. An empty list hides the bar, for a search. */
     locked: readonly (boolean | undefined)[];
+    /** A button before Get Nitro, such as the wishlist button for emoji. */
+    leadingAction?: ReactNode;
     /** Called by the Get Nitro button. */
     onClick?: () => void;
 }
-export declare function ExpressionPickerNitroBar({ children, listRef, locked, onClick }: ExpressionPickerNitroBarProps): import("react").JSX.Element;
+export declare function ExpressionPickerNitroBar({ children, listRef, locked, leadingAction, onClick }: ExpressionPickerNitroBarProps): import("react").JSX.Element;

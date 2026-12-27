@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode } from 'react';
 export { EMOJI_SECTIONS } from './emoji-sections.js';
 export interface EmojiProps {
     /** A Unicode emoji, the image URL of a custom emoji, or an [icon name](/components/icon) such as `lock`. */
@@ -13,3 +13,5 @@ export interface EmojiProps {
     className?: string;
 }
 export declare function Emoji({ value, name, popout, lazy, className }: EmojiProps): import("react").JSX.Element;
+/** The picker draws a picture even for signs shown as text in messages. */
+export declare function EmojiImage({ value, lazy, className }: Omit<EmojiProps, 'name' | 'popout'>): import("react").JSX.Element;

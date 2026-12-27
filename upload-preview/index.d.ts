@@ -13,7 +13,7 @@ export interface UploadPreviewProps extends Omit<ComponentProps<'li'>, 'children
     spoiler?: boolean;
     /** Says Processing in place of the picture, while Discord makes the file smaller. */
     processing?: boolean;
-    /** `sm` is 78 pixels, for the pictures of a new forum post. It has no name, and its buttons show while you point at it. */
+    /** `sm` is 80 pixels including its border, for the pictures of a new forum post. It has no name, and its buttons show while you point at it. */
     size?: 'sm' | 'md';
     /** Makes the file a clip: its title, game and people lie over the video, and the title stands in place of the file name. */
     clip?: Pick<ClipHeaderProps, 'title' | 'gameName' | 'gameIcon' | 'date' | 'users'>;
@@ -21,12 +21,14 @@ export interface UploadPreviewProps extends Omit<ComponentProps<'li'>, 'children
     optionName?: string;
     /** Called by the eye button with the new value for `spoiler`. */
     onSpoilerChange?: (spoiler: boolean) => void;
+    /** Open a picture after it has been revealed. */
+    onOpen?: () => void;
     /** Called by the pencil button. */
     onEdit?: () => void;
     /** Called by the trash button. */
     onRemove?: () => void;
 }
-export declare function UploadPreview({ name, src, alt, spoiler, processing, size, clip, optionName, className, onSpoilerChange, onEdit, onRemove, ...props }: UploadPreviewProps): import("react").JSX.Element;
+export declare function UploadPreview({ name, src, alt, spoiler, processing, size, clip, optionName, className, onSpoilerChange, onOpen, onEdit, onRemove, ...props }: UploadPreviewProps): import("react").JSX.Element;
 export interface UploadPreviewDropProps extends Omit<ComponentProps<'li'>, 'children'> {
     /** The name of the option, in the top right corner. */
     optionName: string;

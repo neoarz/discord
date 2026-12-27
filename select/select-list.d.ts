@@ -25,7 +25,7 @@ export interface SelectOption {
     readonly disabled?: boolean;
 }
 export declare function selectValue({ value, label }: SelectOption): string;
-export declare function useSelectPopover(ref: RefObject<HTMLElement | null>, anchor: RefObject<HTMLElement | null> | undefined, content?: unknown, matchWidth?: boolean): void;
+export declare function useSelectPopover(ref: RefObject<HTMLElement | null>, anchor: RefObject<HTMLElement | null> | undefined, content?: unknown, matchWidth?: boolean, gap?: number): void;
 export interface SelectListProps {
     /** The id of the list. Each option gets it with its position, such as `id-0`. */
     id: string;
@@ -35,6 +35,8 @@ export interface SelectListProps {
     selected: readonly string[];
     /** The position of the option the keyboard is on, counted from 0. It is highlighted and scrolled into view. */
     activeIndex: number | null;
+    /** Use -1 when another field handles the keyboard for this list. */
+    tabIndex?: number;
     /** The mouse was used last, so only the option under it is highlighted. */
     usesMouse?: boolean;
     /** Draws a checkbox on every option, in place of a check mark on the selected one. */
@@ -50,7 +52,7 @@ export interface SelectListProps {
     /** Called with the option someone clicks. */
     onPick: (option: SelectOption) => void;
 }
-export declare function SelectList({ id, options, selected, activeIndex, usesMouse, multiple, maxVisible, emptyText, loading, anchor, onPick }: SelectListProps): import("react").JSX.Element;
+export declare function SelectList({ id, options, selected, activeIndex: active, tabIndex, usesMouse, multiple, maxVisible, emptyText, loading, anchor, onPick }: SelectListProps): import("react").JSX.Element;
 export interface SelectOptionContentProps {
     /** The option whose label and pictures are drawn. */
     option: SelectOption;

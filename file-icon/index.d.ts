@@ -10,8 +10,10 @@ export interface FileIconProps {
     contentType?: string;
     /** Its width: 24, 30 or 72 pixels. The height is a third more. */
     size?: keyof typeof SIZES;
+    /** Expose the file type to screen readers and as the hover title, as in an attachment. */
+    showType?: boolean;
     /** Classes for the picture. */
     className?: string;
 }
-export declare function FileIcon({ name, contentType, size, className }: FileIconProps): import("react").JSX.Element;
+export declare function FileIcon({ name, contentType, size, showType, className }: FileIconProps): import("react").JSX.Element;
 export {};

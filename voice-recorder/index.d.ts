@@ -9,7 +9,9 @@ export interface VoiceRecorderProps {
     progress?: number;
     /** Starts with a pause button in place of play. Only used when `state` is `recorded`. */
     defaultPlaying?: boolean;
-    /** Makes the length red, as shortly before the recording has to end. */
+    /** Controls playback of a finished recording. Set false when playback ends. */
+    playing?: boolean;
+    /** Blinks the time red. Defaults to the final 30 seconds of a recording. */
     nearLimit?: boolean;
     /** Called by the play and pause button with `true` when it starts to play. The button changes its icon itself. */
     onPlayingChange?: (playing: boolean) => void;
@@ -25,4 +27,4 @@ export interface VoiceRecorderProps {
     className?: string;
 }
 /** Pass it to `voiceRecorder` of a ChatBox. */
-export declare function VoiceRecorder({ waveform, duration, state, progress, defaultPlaying, nearLimit, onPlayingChange, onSeek, onStop, onDelete, onSend, className }: VoiceRecorderProps): import("react").JSX.Element;
+export declare function VoiceRecorder({ waveform, duration, state, progress, defaultPlaying, playing, nearLimit, onPlayingChange, onSeek, onStop, onDelete, onSend, className }: VoiceRecorderProps): import("react").JSX.Element;

@@ -20,6 +20,8 @@ export interface PopoutProps {
     align?: Align;
     /** The space between the button and the popout, in pixels. */
     spacing?: number;
+    /** Slides in from the button, or fades in like an app overflow menu. */
+    animation?: 'slide' | 'fade';
     /** Keeps it open or closed, for screenshots or while your own state says so. Without it, a click on the button opens and closes the popout. */
     open?: boolean;
     /** Called with `true` when it opens and with `false` when it closes, or when it would if `open` did not decide it. */
@@ -27,5 +29,5 @@ export interface PopoutProps {
     /** Classes for the layer around the content. */
     className?: string;
 }
-export declare function Popout({ children, content, side, align, spacing, open, onOpenChange, className }: PopoutProps): import("react").JSX.Element;
+export declare function Popout({ children, content, side, align, spacing, animation, open, onOpenChange, className }: PopoutProps): import("react").JSX.Element;
 export {};

@@ -1,6 +1,6 @@
 'use client';
 import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-runtime";
-import { createContext, use, useLayoutEffect, useRef, useState } from 'react';
+import { createContext, use, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { cn } from '../utils.js';
 const ENTER_FROM = { top: '0 -10px', bottom: '0 10px', left: '-10px 0', right: '10px 0' };
 const FLIPPED = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
@@ -10,11 +10,15 @@ const CloseContext = createContext(undefined);
 export function usePopoutClose() {
     return use(CloseContext);
 }
-export function Popout({ children, content, side = 'right', align = 'start', spacing = 8, open, onOpenChange, className }) {
+export function Popout({ children, content, side = 'right', align = 'start', spacing = 8, animation = 'slide', open, onOpenChange, className }) {
+    const id = useId();
     const triggerRef = useRef(null);
     const layerRef = useRef(null);
     const [isOpened, setIsOpened] = useState(false);
     const isOpen = open ?? isOpened;
+    const [pinned, setPinned] = useState(Boolean(open));
+    if (pinned && !isOpen)
+        setPinned(false);
     function change(next) {
         if (next === isOpen)
             return;
@@ -25,6 +29,45 @@ export function Popout({ children, content, side = 'right', align = 'start', spa
         onOpenChange?.(next);
     }
     const close = () => change(false);
+    useLayoutEffect(() => {
+        const box = findBox(triggerRef.current?.firstElementChild);
+        if (!box)
+            return;
+        const trigger = box.matches('button, [role=button], a, input') ? box : box.querySelector('button, [role=button], a, input') ?? box;
+        const expanded = trigger.getAttribute('aria-expanded');
+        const controls = trigger.getAttribute('aria-controls');
+        if (expanded === null)
+            trigger.setAttribute('aria-expanded', String(isOpen));
+        if (isOpen && controls === null)
+            trigger.setAttribute('aria-controls', id);
+        return () => {
+            if (expanded === null)
+                trigger.removeAttribute('aria-expanded');
+            if (controls === null && trigger.getAttribute('aria-controls') === id)
+                trigger.removeAttribute('aria-controls');
+        };
+    }, [children, isOpen, id]);
+    useEffect(() => {
+        if (!open || !onOpenChange)
+            return;
+        function outside(event) {
+            if (!(event.target instanceof Node) || triggerRef.current?.contains(event.target) || layerRef.current?.contains(event.target))
+                return;
+            onOpenChange?.(false);
+        }
+        function escape(event) {
+            if (event.key !== 'Escape' || event.defaultPrevented)
+                return;
+            event.preventDefault();
+            onOpenChange?.(false);
+        }
+        document.addEventListener('click', outside, true);
+        document.addEventListener('keydown', escape);
+        return () => {
+            document.removeEventListener('click', outside, true);
+            document.removeEventListener('keydown', escape);
+        };
+    }, [open, onOpenChange]);
     useLayoutEffect(() => {
         const layer = layerRef.current;
         const target = findBox(triggerRef.current?.firstElementChild);
@@ -50,7 +93,7 @@ export function Popout({ children, content, side = 'right', align = 'start', spa
             layer.showPopover();
             update();
         };
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+        if (animation === 'fade' || window.matchMedia('(prefers-reduced-motion: reduce)').matches)
             layer.animate({ opacity: [0, 1] }, { duration: 80, easing: 'ease-out' });
         else
             layer.animate({ translate: [ENTER_FROM[shownSide], '0 0'] }, { duration: 200, easing: 'ease-out' });
@@ -63,8 +106,8 @@ export function Popout({ children, content, side = 'right', align = 'start', spa
             window.removeEventListener('resize', update);
             window.removeEventListener('scroll', onScroll, true);
         };
-    }, [isOpen, side, align, spacing]);
-    return (_jsxs(_Fragment, { children: [_jsx("span", { ref: triggerRef, className: "contents", onClick: () => change(!isOpen), children: children }), isOpen && (_jsx("div", { ref: layerRef, popover: open ? 'manual' : 'auto', onToggle: ({ newState }) => newState === 'closed' && close(), className: cn('fixed inset-auto m-0 overflow-visible border-0 bg-transparent p-0 text-left', className), children: _jsx(CloseContext, { value: close, children: typeof content === 'function' ? content(close) : content }) }))] }));
+    }, [isOpen, side, align, spacing, animation]);
+    return (_jsxs(_Fragment, { children: [_jsx("span", { ref: triggerRef, className: "contents", onClick: () => change(!isOpen), children: children }), isOpen && (_jsx("div", { ref: layerRef, id: id, "data-discord-pinned": pinned || undefined, popover: open ? 'manual' : 'auto', onToggle: ({ newState }) => newState === 'closed' && close(), className: cn('fixed inset-auto m-0 overflow-visible border-0 bg-transparent p-0 text-left', className), children: _jsx(CloseContext, { value: close, children: typeof content === 'function' ? content(close) : content }) }))] }));
 }
 /** Skips wrappers without a box of their own, such as the one of a Tooltip. */
 function findBox(element) {

@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import type { User } from '../avatar/index.js';
 import { MESSAGE_ATTACHMENTS } from '../message/index.js';
 export interface ThreadPreviewProps extends ComponentProps<'div'> {
@@ -14,6 +14,10 @@ export interface ThreadPreviewProps extends ComponentProps<'div'> {
 export interface ThreadPreviewMessage {
     /** Who wrote it: a small picture, the name, and the app tag for an app. */
     readonly user: User;
+    /** The ServerTag after the name. */
+    readonly userTag?: ReactNode;
+    /** Adds the arrow before a forwarded message. */
+    readonly forwarded?: boolean;
     /** The text, in Discord Markdown, cut off after one line. Leave it out when the message has only an attachment. */
     readonly text?: string;
     /** The icon after the text. Without `text` it also chooses the words, such as `Click to see sticker`. A message with neither counts as an `image`. */
@@ -28,5 +32,5 @@ declare const PLACEHOLDERS: {
     readonly ignored: "Ignored message";
     readonly hidden: "View in channel";
 };
-export declare function ThreadPreview({ name, messageCount, lastMessage, time, className, ...props }: ThreadPreviewProps): import("react").JSX.Element;
+export declare function ThreadPreview({ name, messageCount, lastMessage, time, className, onClick, onKeyDown, ...props }: ThreadPreviewProps): import("react").JSX.Element;
 export {};

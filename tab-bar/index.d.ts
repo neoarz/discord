@@ -17,6 +17,8 @@ export interface TabBarTab {
     readonly variant?: 'primary' | 'danger';
     /** Dims the tab. It cannot be selected. */
     readonly disabled?: boolean;
+    /** Makes this item a button that runs a command without changing the selected tab. */
+    readonly onClick?: () => void;
 }
 export interface TabBarHeader {
     /** Makes this item a heading over the tabs below it. */
@@ -37,7 +39,7 @@ export interface TabBarProps extends Omit<ComponentProps<'div'>, 'color' | 'onSe
     variant?: 'underline' | 'pill' | 'rail';
     /** The color of the selected tab with `variant="underline"`: gray, or the blue of Discord. */
     color?: 'grey' | 'brand';
-    /** `sm` makes `pill` tabs at least 40 pixels wide and centers their text. It changes nothing else. */
+    /** `sm` makes `pill` tabs at least 40 pixels wide and centers the label horizontally. */
     size?: 'sm' | 'md';
     /** The `value` of the selected tab. Change it yourself in `onSelect`. */
     value?: string;

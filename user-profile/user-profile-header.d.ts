@@ -12,11 +12,11 @@ export interface UserProfileEffectProps {
 }
 export declare function UserProfileEffect({ image, className }: UserProfileEffectProps): import("react").JSX.Element;
 export interface UserProfileStatusBubbleProps extends Omit<ComponentProps<'div'>, 'children'> {
-    /** The words of the status. Two lines are shown, and more while you point at it. */
+    /** The words of the status. Two lines are shown, and the rest opens while you point at it. */
     text?: string;
     /** The emoji before the text, as a Unicode emoji or an image URL. Without a text it is drawn large. */
     emoji?: string;
-    /** For your own status: a click calls `onEdit`, and an empty bubble says "Add Status". */
+    /** For your own status: the small buttons edit and clear it, and an empty bubble is a button that says "Add Status". */
     editable?: boolean;
     /** Shows two small buttons while you point at the bubble. Turn it off for apps and previews. */
     interactive?: boolean;
@@ -24,12 +24,12 @@ export interface UserProfileStatusBubbleProps extends Omit<ComponentProps<'div'>
     onReact?: () => void;
     /** Called by the reply button on the status of someone else. */
     onReply?: () => void;
-    /** Called by the pencil and by a click on the bubble, when it is `editable`. */
+    /** Called by the pencil and by a click on an empty bubble, when it is `editable`. */
     onEdit?: () => void;
     /** Called by the trash button, when it is `editable`. */
     onClear?: () => void;
 }
-export declare function UserProfileStatusBubble({ text, emoji, editable, interactive, onReact, onReply, onEdit, onClear, className, ...props }: UserProfileStatusBubbleProps): import("react").JSX.Element | null;
+export declare function UserProfileStatusBubble({ text, emoji, editable, interactive, onReact, onReply, onEdit, onClear, className, 'aria-label': label, ...props }: UserProfileStatusBubbleProps): import("react").JSX.Element | null;
 export interface UserProfileActionButtonProps extends ComponentProps<'button'> {
     /** The white picture in the button. */
     icon: IconName;
@@ -68,6 +68,8 @@ export interface UserProfileNamesProps extends Pick<BadgeListProps, 'badges'> {
     user: User;
     /** The unique name below the large one. */
     username: string;
+    /** The URL of their usual picture, drawn before the username when they have another one in this server. */
+    usernameAvatar?: string;
     /** The pronouns after the username. */
     pronouns?: string;
     /** The [Server Tag](/components/server-tag) in the row of the username. */
@@ -87,4 +89,4 @@ export interface UserProfileNamesProps extends Pick<BadgeListProps, 'badges'> {
     /** Classes for the outer box. */
     className?: string;
 }
-export declare function UserProfileNames({ user, username, pronouns, serverTag, badges, editable, notable, note, size, onClick, onAction, className }: UserProfileNamesProps): import("react").JSX.Element;
+export declare function UserProfileNames({ user, username, usernameAvatar, pronouns, serverTag, badges, editable, notable, note, size, onClick, onAction, className }: UserProfileNamesProps): import("react").JSX.Element;

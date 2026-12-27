@@ -11,7 +11,7 @@ export interface ContextMenuProps extends ComponentProps<'div'> {
     /** Shows a spinner in place of the items. */
     loading?: boolean;
 }
-export declare function ContextMenu({ onClose, loading, className, children, ...props }: ContextMenuProps): import("react").JSX.Element;
+export declare function ContextMenu({ onClose, loading, className, children, onKeyDown, onFocus, onBlur, onMouseMove, onMouseLeave, ...props }: ContextMenuProps): import("react").JSX.Element;
 declare const CONTROLS: {
     readonly checkbox: {
         readonly role: "menuitemcheckbox";
@@ -27,10 +27,10 @@ declare const CONTROLS: {
     };
 };
 declare const VARIANTS: {
-    readonly danger: "text-dc-text-feedback-critical outline-none dc-hover:bg-dc-background-feedback-mod-critical";
-    readonly premium: "[&>svg]:text-dc-guild-boosting-pink dc-hover:[&>svg]:text-dc-interactive-text-active";
-    readonly 'premium-gradient': "text-dc-text-strong dc-hover:bg-[linear-gradient(270deg,var(--dc-premium-tier-2-pink-for-gradients),var(--dc-premium-tier-2-pink-for-gradients-2)_33.63%,var(--dc-premium-tier-2-purple-for-gradients))] dc-hover:text-white";
-    readonly success: "text-dc-green-230 dc-hover:bg-dc-green-230 dc-hover:text-white active:bg-dc-green-360";
+    readonly danger: "text-dc-text-feedback-critical data-discord-hovered:bg-dc-background-feedback-mod-critical";
+    readonly premium: "text-dc-text-strong";
+    readonly 'premium-gradient': "text-dc-text-strong data-discord-hovered:bg-[linear-gradient(270deg,var(--dc-premium-tier-2-pink-for-gradients),var(--dc-premium-tier-2-pink-for-gradients-2)_33.63%,var(--dc-premium-tier-2-purple-for-gradients))]";
+    readonly success: "text-dc-text-strong data-discord-hovered:bg-dc-green-230 active:bg-dc-green-360";
 };
 export interface ContextMenuItemProps extends ComponentProps<'div'> {
     /** An icon after the text. */

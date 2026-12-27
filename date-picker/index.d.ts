@@ -15,9 +15,11 @@ export interface DatePickerProps extends Omit<DatePickerCalendarProps, 'onSelect
     defaultValue?: string;
     /** Dims the box. The calendar cannot be opened. */
     disabled?: boolean;
+    /** Marks the date as required for screen readers. */
+    required?: boolean;
     /** Draws the calendar open under the box, for screenshots. */
     open?: boolean;
     /** Called with the new day, written as `2026-12-25`. */
     onChange?: (value: string) => void;
 }
-export declare function DatePicker({ value, defaultValue, min, max, disabled, open, onChange, className, ...props }: DatePickerProps): import("react").JSX.Element;
+export declare function DatePicker({ value, defaultValue, min, max, disabled, open, required, onChange, className, onBlur, onKeyDown, id, 'aria-labelledby': labelledBy, 'aria-label': label, 'aria-describedby': describedBy, 'aria-errormessage': errorId, 'aria-invalid': invalid, 'aria-required': ariaRequired, ...props }: DatePickerProps): import("react").JSX.Element;

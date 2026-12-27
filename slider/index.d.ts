@@ -10,15 +10,15 @@ export interface SliderProps extends Omit<ComponentProps<'input'>, 'type' | 'siz
     max?: number;
     /** The distance between two values. It is ignored while the handle snaps to `markers`. */
     step?: number;
-    /** Numbers that get a line and a text above the bar. With two or more, the handle snaps to them. */
+    /** Numbers that get a line and a text above the bar. */
     markers?: readonly number[];
-    /** Set it to `false` to let the handle stop between the `markers`. */
+    /** Makes the handle stop only on markers when there are at least two. */
     snap?: boolean;
     /** The marker with the brighter text, for the value Discord starts with. */
     defaultMarker?: number;
     /** Makes the text of a marker. Without it, the number itself is shown. */
     formatMarker?: (value: number) => string;
-    /** Makes the text of the bubble. Without it, the bubble shows how far the handle is, in percent. */
+    /** Makes the text of the bubble. Without it, the bubble shows the number itself. */
     formatValue?: (value: number) => string;
     /** Keeps the bubble open, for screenshots. There is no bubble while the handle snaps to `markers`. */
     open?: boolean;

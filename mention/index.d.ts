@@ -33,8 +33,10 @@ export interface MentionProps extends Omit<ComponentProps<'span'>, 'children'> {
     type?: 'user' | 'role' | 'channel' | 'command' | 'everyone' | 'game' | 'attachment';
     /** The name without the sign. A channel name of more than 32 characters is cut off. */
     name: string;
-    /** Draws it as Discord does when it cannot find what was mentioned: not clickable, a channel in italic text, and a command as plain text. */
+    /** An unknown channel uses italics. Unknown roles and commands are plain text. */
     unresolved?: boolean;
+    /** Leaves out the hover and click in a message preview. */
+    preview?: boolean;
     /** The color of the text and, lighter, of the background, for a role. Any CSS color works. */
     color?: string;
     /** The icon before the name of a channel. It needs `type` to be `channel`. */
@@ -51,5 +53,5 @@ export interface MentionProps extends Omit<ComponentProps<'span'>, 'children'> {
     /** The URL of the icon of a game. Without one, a general icon is drawn. */
     gameIcon?: string;
 }
-export declare function Mention({ type, name, unresolved, color, channelType, message, server, gameIcon, className, style, ...props }: MentionProps): import("react").JSX.Element;
+export declare function Mention({ type, name, unresolved, preview, color, channelType, message, server, gameIcon, className, style, onClick, onKeyDown, ...props }: MentionProps): import("react").JSX.Element;
 export {};

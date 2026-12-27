@@ -22,7 +22,7 @@ declare const ALIGN_X: {
     readonly center: "left-1/2 -ml-[11px]";
     readonly end: "right-5 -mr-[11px]";
 };
-declare const GRADIENTS: {
+export declare const EXPRESSIVE_GRADIENTS: {
     readonly purple: "[--start:var(--dc-expressive-gradient-purple-start)] [--end:var(--dc-expressive-gradient-purple-end)]";
     readonly blue: "[--start:var(--dc-expressive-gradient-blue-start)] [--end:var(--dc-expressive-gradient-blue-end)]";
     readonly green: "[--start:var(--dc-expressive-gradient-green-start)] [--end:var(--dc-expressive-gradient-green-end)]";
@@ -40,7 +40,7 @@ export interface PopoverProps extends Omit<ComponentProps<'div'>, 'title'> {
     /** The size of the space for the picture: 144 by 72, 144 by 81 or 160 by 90 pixels. */
     imageSize?: 'sm' | 'md' | 'lg';
     /** A color that fades in from the top. */
-    gradient?: keyof typeof GRADIENTS;
+    gradient?: keyof typeof EXPRESSIVE_GRADIENTS;
     /** Which side of the button the box is on. The arrow points the other way, toward the button. */
     side?: keyof typeof SIDES;
     /** Where the arrow is along its edge of the box. */

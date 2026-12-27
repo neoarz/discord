@@ -9,14 +9,14 @@ declare const SIZES: {
         readonly remove: "h-full";
     };
     readonly sm: {
-        readonly box: "min-h-[30px] gap-1 rounded-[4px] px-2 text-[14px]/[18px]";
+        readonly box: "min-h-[30px] gap-1 py-1 rounded-[4px] px-2 text-[14px]/[18px]";
         readonly removable: "pr-1";
         readonly icon: 16;
         readonly image: "size-3";
         readonly remove: "h-full";
     };
     readonly md: {
-        readonly box: "min-h-10 gap-2 rounded-[8px] px-3 text-[16px]/[20px]";
+        readonly box: "min-h-10 gap-2 py-1 rounded-[8px] px-3 text-[16px]/[20px]";
         readonly removable: "pr-2";
         readonly icon: 18;
         readonly image: "size-4";
@@ -44,7 +44,9 @@ export interface TagProps {
     disabled?: boolean;
     /** Cuts off a long text at the width of the row, as in a [Select](/components/select). */
     truncated?: boolean;
-    /** The tab order of its button. With `onRemove` alone, that is the remove button. */
+    /** In a [Tag Group](/components/tag-group), the tag itself is a focusable grid row. */
+    role?: 'row';
+    /** The tab order of the tag or its button. With `onRemove` alone, that is the remove button. */
     tabIndex?: number;
     /** Makes the tag a button and is called by a click on it. */
     onClick?: ComponentProps<'button'>['onClick'];
@@ -55,5 +57,5 @@ export interface TagProps {
     /** The text of the tag. */
     children: string;
 }
-export declare function Tag({ size, variant, icon, emoji, avatar, image, color, selected, disabled, truncated, tabIndex, onClick, onRemove, className, children }: TagProps): import("react").JSX.Element;
+export declare function Tag({ size, variant, icon, emoji, avatar, image, color, selected, disabled, truncated, role, tabIndex, onClick, onRemove, className, children }: TagProps): import("react").JSX.Element;
 export {};

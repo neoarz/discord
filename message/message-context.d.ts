@@ -46,6 +46,8 @@ export interface MessageReplyContext {
     readonly user?: User;
     /** A UserProfilePopout that opens beside the picture or name of that person when you click it. */
     readonly profile?: ReactNode;
+    /** The ServerTag after the name. */
+    readonly userTag?: ReactNode;
     /** The text of that message, in Discord Markdown, cut off after one line. Leave it out when the message has only an attachment. */
     readonly text?: string;
     /** The icon after the text. Without `text` it also chooses the words, such as `Click to see sticker`. `message` has words but no icon, for a message made of App Components. `true` is the same as `image`. */
@@ -81,6 +83,8 @@ export interface MessageCommandContext {
     readonly user: User;
     /** A UserProfilePopout that opens beside the picture or name of that person when you click it. */
     readonly profile?: ReactNode;
+    /** The ServerTag after the name. */
+    readonly userTag?: ReactNode;
     /** The name of the command, without the slash. Leave it out to write that they started an activity. */
     readonly command?: string;
     /** What was filled in, in the popout that a click on the command opens. */

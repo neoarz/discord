@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react';
+import { type ComponentProps } from 'react';
 import { type VariantProps } from 'class-variance-authority';
 import { type IconName } from '../icon/index.js';
 export declare const buttonVariants: (props?: ({
@@ -14,7 +14,7 @@ export declare function ButtonAppDots(): import("react").JSX.Element;
 export interface ButtonProps extends ComponentProps<'button'> {
     /** The color, chosen by what the button does. */
     variant?: VariantProps<typeof buttonVariants>['variant'];
-    /** Its height: 24, 32 or 40 pixels. */
+    /** Its height is 24, 32 or 40 pixels. A color-mix button is 2 pixels shorter. */
     size?: keyof typeof ICON_SIZES;
     /** An emoji before the text, or the URL of a custom one. */
     emoji?: string;
@@ -31,5 +31,5 @@ export interface ButtonProps extends ComponentProps<'button'> {
     /** Draws round ends, or a circle around an icon. */
     rounded?: boolean;
 }
-export declare function Button({ variant, size, emoji, icon, iconPosition, label, loading, fullWidth, rounded, className, children, onClick, onFocus, ...props }: ButtonProps): import("react").JSX.Element;
+export declare function Button({ variant, size, emoji, icon, iconPosition, label, loading, fullWidth, rounded, className, children, onFocus, ...props }: ButtonProps): import("react").JSX.Element;
 export {};

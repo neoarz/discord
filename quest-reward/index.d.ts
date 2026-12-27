@@ -22,7 +22,7 @@ export interface QuestRewardCardProps {
     reward: string;
     /** The day you got it, such as "12/20". */
     claimedAt: string;
-    /** The URL of a picture of the reward. Without one, it draws orbs. */
+    /** The URL of a picture of the reward, or `nitro` for the Nitro wheel. Without one, it draws orbs. */
     image?: string;
     /** The logo of the game over the picture, as text or a picture. */
     logo?: ReactNode;

@@ -6,7 +6,11 @@ export interface SectionProps {
     accessory?: ReactNode;
     /** A Thumbnail on the left. */
     leading?: ReactNode;
+    /** Allows emoji inside link labels for a webhook. */
+    webhook?: boolean;
+    /** A failed interaction, below the section. */
+    error?: string;
     /** Classes for the outer box. */
     className?: string;
 }
-export declare function Section({ children, accessory, leading, className }: SectionProps): import("react").JSX.Element;
+export declare function Section({ children, accessory, leading, webhook, error, className }: SectionProps): import("react").JSX.Element;

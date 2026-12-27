@@ -8,6 +8,8 @@ export interface IncomingCallProps extends Omit<ComponentProps<'div'>, 'children
     serverName?: string;
     /** Set it to false when there is no camera. It hides the camera button and the preview button that `video` adds. */
     cameraAvailable?: boolean;
+    /** Whether you may stream in this channel. When false you can still preview your camera. */
+    canStream?: boolean;
     /** A ContextMenu to choose a camera, opened by an arrow beside the camera button. */
     cameraMenu?: ReactNode;
     /** Says that it is a video call, and adds a button to join with your camera and one to preview it. */
@@ -23,4 +25,4 @@ export interface IncomingCallProps extends Omit<ComponentProps<'div'>, 'children
     /** Called by the button "Preview my camera". Set `preview` in it. */
     onPreview?: () => void;
 }
-export declare function IncomingCall({ name, avatar, serverName, cameraAvailable, cameraMenu, video, preview, onDismiss, onJoin, onJoinWithVideo, onPreview, className, ...props }: IncomingCallProps): import("react").JSX.Element;
+export declare function IncomingCall({ name, avatar, serverName, cameraAvailable, canStream, cameraMenu, video, preview, onDismiss, onJoin, onJoinWithVideo, onPreview, className, ...props }: IncomingCallProps): import("react").JSX.Element;

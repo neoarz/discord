@@ -5,6 +5,8 @@ export interface ToastProps {
     variant?: 'success' | 'danger';
     /** An icon before the text. It is not drawn when there is a `variant` or a picture. */
     icon?: IconName;
+    /** Any CSS color for `icon`. A variant uses its own color. */
+    iconColor?: string;
     /** The URL of a round picture of a person, as after switching accounts. Not drawn with a `variant`. */
     avatar?: string;
     /** The server the toast is about. Not drawn with a `variant` or an `avatar`. */
@@ -23,4 +25,4 @@ export interface ToastProps {
     /** Classes for the box. */
     className?: string;
 }
-export declare function Toast({ variant, icon, avatar, server, image, emoji, children, className }: ToastProps): import("react").JSX.Element;
+export declare function Toast({ variant, icon, iconColor, avatar, server, image, emoji, children, className }: ToastProps): import("react").JSX.Element;

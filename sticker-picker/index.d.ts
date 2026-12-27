@@ -6,6 +6,16 @@ export interface StickerPickerSticker {
     readonly name: string;
     /** The URL of the picture. */
     readonly src: string;
+    /** The original server or pack when this sticker is in Favorites or Frequently Used. */
+    readonly source?: ExpressionPickerServer;
+    /** The picture of the pack, in place of a server icon. */
+    readonly packImage?: string;
+    /** A sticker that needs Nitro in an ordinary section. */
+    readonly locked?: boolean;
+    /** You have already marked it as a favorite. */
+    readonly favorite?: boolean;
+    /** How often and how recently you use it. A score of 100 leaves its search rank unchanged. */
+    readonly usageScore?: number;
 }
 export interface StickerPickerSection {
     /** The heading, and the tooltip of its icon at the left. Different for each section. */
@@ -16,7 +26,7 @@ export interface StickerPickerSection {
     readonly server?: ExpressionPickerServer;
     /** The URL of the sticker that stands for a pack, when there is no `icon` or `server`. Without it, the first sticker. */
     readonly image?: string;
-    /** Darkens the stickers and puts a lock on them, because they need Nitro. Clicking one still calls `onSelect`. */
+    /** Gives the section a Nitro background and a lock on its rail icon. */
     readonly locked?: boolean;
     /** The stickers of the section, in order. */
     readonly stickers: readonly StickerPickerSticker[];
@@ -34,8 +44,10 @@ export interface StickerPickerProps {
     defaultCollapsed?: readonly string[];
     /** The name of the sticker in the bar at the bottom, until you point at another one. Without it, the first sticker. */
     defaultInspected?: string;
-    /** Called with the sticker you click. */
+    /** Called with the chosen sticker. */
     onSelect?: (sticker: StickerPickerSticker) => void;
+    /** Called instead of `onSelect` when you Alt-click a sticker you can send. */
+    onToggleFavorite?: (sticker: StickerPickerSticker) => void;
     /** Called by the Add Sticker and Manage Stickers buttons of a section with `canAdd`. */
     onAddSticker?: () => void;
     /** Called by the Purchase Boosts button of a section with `needsBoosts`. */
@@ -46,4 +58,4 @@ export interface StickerPickerProps {
     className?: string;
 }
 /** Fills an ExpressionPicker. */
-export declare function StickerPicker({ sections, defaultQuery, defaultCollapsed, defaultInspected, onSelect, onAddSticker, onBoost, onNitroClick, className }: StickerPickerProps): import("react").JSX.Element;
+export declare function StickerPicker({ sections, defaultQuery, defaultCollapsed, defaultInspected, onSelect, onToggleFavorite, onAddSticker, onBoost, onNitroClick, className }: StickerPickerProps): import("react").JSX.Element;

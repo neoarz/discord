@@ -9,9 +9,9 @@ declare const VARIANTS: {
     readonly brand: "bg-dc-brand-500 text-white";
     readonly 'streamer-mode': "bg-dc-platform-twitch text-white";
     readonly spotify: "flex items-center justify-center bg-dc-platform-spotify text-white [&>button]:top-0 [&>button]:ml-5 [&>svg]:top-0 [&>svg]:-mt-1 [&>svg]:mr-2.5 [&>svg]:size-7";
-    readonly 'nitro-basic': "bg-linear-to-l from-dc-premium-tier-0-purple to-dc-premium-tier-0-blue text-white";
-    readonly 'nitro-classic': "bg-linear-to-l from-dc-premium-tier-1-blue-for-gradients to-dc-premium-tier-1-dark-blue-for-gradients text-white";
-    readonly nitro: "bg-linear-to-r from-dc-premium-tier-2-purple-for-gradients via-dc-premium-tier-2-purple-for-gradients-2 to-dc-premium-tier-2-pink-for-gradients text-white";
+    readonly 'nitro-basic': "bg-linear-to-l/srgb from-dc-premium-tier-0-purple to-dc-premium-tier-0-blue text-white";
+    readonly 'nitro-classic': "bg-linear-to-l/srgb from-dc-premium-tier-1-blue-for-gradients to-dc-premium-tier-1-dark-blue-for-gradients text-white";
+    readonly nitro: "bg-linear-to-r/srgb via-[50.24%] from-dc-premium-tier-2-purple-for-gradients via-dc-premium-tier-2-purple-for-gradients-2 to-dc-premium-tier-2-pink-for-gradients text-white";
 };
 export interface NoticeProps extends ComponentProps<'div'> {
     /** The color, chosen by what the notice is about. */

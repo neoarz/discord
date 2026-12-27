@@ -15,9 +15,8 @@ export function TooltipContent({ title, image, imageSize = 48, size = 'md', chil
 }
 export function TooltipBubble({ children, side = 'top', shortcut, compact, className, style }) {
     const { origin, caret } = SIDES[side];
-    const isVertical = side === 'top' || side === 'bottom';
     const caretId = useId();
-    return (_jsxs("span", { role: "tooltip", className: cn('relative block w-max max-w-[200px] rounded-[8px] bg-dc-background-surface-high px-3 py-2 text-center font-dc text-[14px]/[1.2857142857142858] font-medium whitespace-normal text-dc-text shadow-[inset_0_0_0_1px_var(--dc-border-subtle),var(--dc-shadow-high)]', 'has-data-discord-tooltip-content:max-w-[272px] has-data-[discord-tooltip-content=lg]:max-w-[372px] has-data-[discord-tooltip-content=lg]:p-4', compact && 'max-w-[190px] text-left text-[14px]/[16px]', origin, className), style: style, children: [_jsx("span", { className: "block overflow-hidden", children: children }), shortcut && _jsx(KeyCombo, { shortcut: shortcut, className: "mt-1 justify-center" }), compact ? (_jsx("svg", { className: cn('absolute', caret, isVertical ? '-translate-y-px' : 'm-0', side === 'bottom' && 'translate-y-px', side === 'left' && '-ml-[4px]', side === 'right' && '-mr-[4px]'), width: "10", height: "5", viewBox: "0 0 10 5", fill: "none", "aria-hidden": true, children: _jsx("path", { className: "fill-dc-background-surface-high stroke-dc-border-subtle", d: "M0 0L5 5L10 0" }) })) : (_jsx("svg", { className: cn('absolute', caret), width: "16", height: "10", viewBox: "0 0 16 10", fill: "none", "aria-hidden": true, children: _jsxs("g", { transform: "translate(0 -1)", children: [_jsx("clipPath", { id: caretId, children: _jsx("path", { d: CARET_PATH }) }), _jsx("path", { className: "fill-dc-background-surface-high", d: CARET_PATH }), _jsx("path", { className: "stroke-dc-border-subtle", clipPath: `url(#${caretId})`, d: "M9.93457 6.84546C8.93433 8.06766 7.06567 8.06766 6.06543 6.84546L0.0546875 -0.500244L15.9453 -0.500244L9.93457 6.84546Z" })] }) }))] }));
+    return (_jsxs("span", { role: "tooltip", className: cn('relative block w-max max-w-[200px] rounded-[8px] bg-dc-background-surface-high px-3 py-2 text-center font-dc text-[14px]/[1.2857142857142858] font-medium whitespace-normal text-dc-text shadow-[inset_0_0_0_1px_var(--dc-border-subtle),var(--dc-shadow-high)]', 'has-data-discord-tooltip-content:max-w-[272px] has-data-[discord-tooltip-content=lg]:max-w-[372px] has-data-[discord-tooltip-content=lg]:p-4', compact && 'max-w-[190px] border border-dc-border-subtle p-0 text-left text-[14px]/[16px] wrap-break-word shadow-dc-high', origin, className), style: style, children: [_jsx("span", { className: cn('block overflow-hidden', compact && 'px-3 py-2'), children: children }), shortcut && _jsx(KeyCombo, { shortcut: shortcut, className: "mt-1 justify-center" }), compact ? (_jsx("svg", { className: cn('absolute', caret, side === 'left' && '-ml-[2.5px]', side === 'right' && '-mr-[2.5px]'), width: "10", height: "5", viewBox: "0 0 10 5", fill: "none", "aria-hidden": true, children: _jsx("path", { className: "fill-dc-background-surface-high stroke-dc-border-subtle", d: "M0 0L5 5L10 0" }) })) : (_jsx("svg", { className: cn('absolute', caret), width: "16", height: "10", viewBox: "0 0 16 10", fill: "none", "aria-hidden": true, children: _jsxs("g", { transform: "translate(0 -1)", children: [_jsx("clipPath", { id: caretId, children: _jsx("path", { d: CARET_PATH }) }), _jsx("path", { className: "fill-dc-background-surface-high", d: CARET_PATH }), _jsx("path", { className: "stroke-dc-border-subtle", clipPath: `url(#${caretId})`, d: "M9.93457 6.84546C8.93433 8.06766 7.06567 8.06766 6.06543 6.84546L0.0546875 -0.500244L15.9453 -0.500244L9.93457 6.84546Z" })] }) }))] }));
 }
 const SPACING = 11;
 const CLOSE_SPACING = 8;
@@ -56,7 +55,26 @@ function fits({ side, left, top }, width, height) {
         return top + height <= window.innerHeight - EDGE;
     return left >= EDGE && left + width <= window.innerWidth - EDGE;
 }
-export function Tooltip({ label, children, side = 'top', shortcut, open, delay = 0, rich, whenTruncated, compact = whenTruncated, className }) {
+export function Tooltip({ label, children, ariaHidden, side = 'top', shortcut, open, delay = 0, rich, whenTruncated, compact = whenTruncated, className }) {
+    const id = useId();
+    const trigger = useRef(null);
+    const describe = !ariaHidden && label != null && label !== '' && label !== false;
+    useLayoutEffect(() => {
+        const target = trigger.current?.firstElementChild;
+        if (!target || !describe || target.getAttribute('aria-hidden') === 'true')
+            return;
+        if (!shortcut && typeof label === 'string' && (target.getAttribute('aria-label') ?? target.textContent) === label)
+            return;
+        const original = target.getAttribute('aria-describedby');
+        target.setAttribute('aria-describedby', original ? `${original} ${id}` : id);
+        return () => {
+            const rest = target.getAttribute('aria-describedby')?.split(' ').filter((part) => part !== id).join(' ');
+            if (rest)
+                target.setAttribute('aria-describedby', rest);
+            else
+                target.removeAttribute('aria-describedby');
+        };
+    }, [children, describe, id, label, shortcut]);
     const [isHovered, setIsHovered] = useState(false);
     const [isLeaving, setIsLeaving] = useState(false);
     const isVisible = open || isHovered;
@@ -101,7 +119,7 @@ export function Tooltip({ label, children, side = 'top', shortcut, open, delay =
         document.addEventListener('keydown', onKeyDown);
         return () => document.removeEventListener('keydown', onKeyDown);
     }, [isHovered]);
-    return (_jsxs("span", { className: "contents", onMouseEnter: ({ currentTarget }) => show(currentTarget), onMouseLeave: leave, onFocus: ({ target, currentTarget }) => target.matches(':focus-visible') && show(currentTarget), onBlur: hide, onClick: hide, onContextMenu: hide, children: [children, label != null && label !== '' && (isVisible || isLeaving) && (_jsx(Floating, { side: side, rich: rich, compact: compact, shortcut: shortcut, leaving: !isVisible, className: className, setIsHovered: setIsHovered, children: label }))] }));
+    return (_jsxs("span", { ref: trigger, className: "contents", onMouseEnter: ({ currentTarget }) => show(currentTarget), onMouseLeave: leave, onFocus: ({ target, currentTarget }) => target.matches(':focus-visible') && show(currentTarget), onBlur: hide, onClick: hide, onContextMenu: hide, children: [children, label != null && label !== '' && (isVisible || isLeaving) && (_jsx(Floating, { side: side, rich: rich, compact: compact, shortcut: shortcut, leaving: !isVisible, className: className, setIsHovered: setIsHovered, children: label })), describe && _jsxs("span", { hidden: true, id: id, children: [label, shortcut && _jsx(KeyCombo, { shortcut: shortcut })] })] }));
 }
 function Floating({ children, side, rich, compact, shortcut, leaving, className, setIsHovered }) {
     const ref = useRef(null);

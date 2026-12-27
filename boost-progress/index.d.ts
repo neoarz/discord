@@ -1,14 +1,17 @@
-import type { ComponentProps, ReactNode } from 'react';
+import { type ComponentProps, type ReactNode } from 'react';
+import { type User } from '../avatar/index.js';
 import { type IconName } from '../icon/index.js';
 export interface BoostProgressProps extends Omit<ComponentProps<'button'>, 'children'> {
-    /** The Boosts the server has. */
+    /** The Boosts applied to this goal. */
     boostCount: number;
+    /** Total Boosts, including those spent elsewhere. Controls the celebration beside the title. */
+    totalBoostCount?: number;
     /** The Boosts that fill the bar. When they are reached, the bar shows a party emoji and only `boostCount`. */
     goal: number;
     /** Draw the hover state, for screenshots. */
     hovered?: boolean;
 }
-export declare function BoostProgress({ boostCount, goal, hovered, className, ...props }: BoostProgressProps): import("react").JSX.Element;
+export declare function BoostProgress({ boostCount, totalBoostCount, goal, hovered, className, ...props }: BoostProgressProps): import("react").JSX.Element;
 declare const LEVELS: {
     readonly 1: {
         readonly icon: "boost-gem-outline";
@@ -37,7 +40,15 @@ declare const LEVEL_STATES: {
         readonly marker: "bg-dc-guild-boosting-pink";
     };
 };
-export declare function BoostProgressLevels({ className, ...props }: ComponentProps<'ol'>): import("react").JSX.Element;
+export interface BoostProgressLevelsProps extends ComponentProps<'ol'> {
+    /** Boosts applied to levels. Fills the first segment and sets the progress in each tooltip. */
+    boostCount?: number;
+    /** People who boosted the server. Pass an empty list to show the invitation to boost. */
+    users?: readonly User[];
+    /** Total people if only some of their pictures are available. */
+    userCount?: number;
+}
+export declare function BoostProgressLevels({ boostCount, users, userCount, className, children, ...props }: BoostProgressLevelsProps): import("react").JSX.Element;
 export interface BoostProgressLevelProps {
     /** Sets the title, the gem, and the 2, 7 or 14 Boosts a locked level shows. */
     level: keyof typeof LEVELS;

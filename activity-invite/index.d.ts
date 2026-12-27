@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import type { User } from '../avatar/index.js';
 import { type IconName } from '../icon/index.js';
 export interface ActivityInviteAction {
@@ -22,6 +22,10 @@ export interface ActivityInviteProps {
     colors: readonly [string, string];
     /** The URL of a wide picture over the top. */
     banner?: string;
+    /** An activity cover is 16 by 9. A bot banner is 17 by 6. */
+    bannerType?: 'activity' | 'bot';
+    /** A video of the activity, or a moving picture for a bot. Shown on hover or focus with full motion. */
+    animatedBanner?: string;
     /** What the people do. It picks the word after their number, such as `3 Playing`, and the icon before `elapsed`. */
     type?: 'playing' | 'listening' | 'streaming';
     /** The people who take part. Six are drawn. With more, there are five and a number. */
@@ -51,4 +55,4 @@ export interface ActivityInviteProps {
     /** Classes for the card. */
     className?: string;
 }
-export declare function ActivityInvite({ header, title, iconUrl, colors, banner, type, users, elapsed, details, info, ended, actionLabel, disabledReason, disabled, loading, moreActions, onAction, onOpen, className }: ActivityInviteProps): import("react").JSX.Element;
+export declare function ActivityInvite({ header, title, iconUrl, colors, banner, bannerType, animatedBanner, type, users, elapsed, details, info, ended, actionLabel, disabledReason, disabled, loading, moreActions, onAction, onOpen, className }: ActivityInviteProps): import("react").JSX.Element;

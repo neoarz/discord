@@ -19,7 +19,7 @@ export interface ActivityLineProps extends Omit<ComponentProps<'div'>, 'children
     activity?: string;
     /** The green icon before the activity. Use `null` for an app, whose line has none. */
     activityIcon?: IconName | null;
-    /** The tooltip of the activity, such as "Playing Minecraft". */
+    /** The tooltip of the activity, such as "Playing Minecraft". Without it, an activity that is only an icon shows `activity`. */
     activityTooltip?: string;
     /** How many activities there are in total. From two on, it adds a number such as "+1". */
     activityCount?: number;

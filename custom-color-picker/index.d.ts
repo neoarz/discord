@@ -6,9 +6,11 @@ export interface CustomColorPickerProps extends Omit<ComponentProps<'div'>, 'col
     defaultColor?: string;
     /** Hex codes for a row of swatches under the code field. */
     suggestedColors?: readonly string[];
-    /** Called with the new hex code while someone drags, types a full code or clicks a swatch. */
+    /** Reports each move during a drag instead of waiting for release. */
+    eagerUpdate?: boolean;
+    /** Called with the hex code after a drag, a full code or a swatch click. */
     onChange?: (color: string) => void;
     /** Called by the eyedropper button in the code field, shown only when this is set. Picking the color is up to you. */
     onPickFromScreen?: () => void;
 }
-export declare function CustomColorPicker({ color, defaultColor, suggestedColors, onChange, onPickFromScreen, className, ...props }: CustomColorPickerProps): import("react").JSX.Element;
+export declare function CustomColorPicker({ color, defaultColor, suggestedColors, eagerUpdate, onChange, onPickFromScreen, className, ...props }: CustomColorPickerProps): import("react").JSX.Element;

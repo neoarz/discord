@@ -41,6 +41,8 @@ declare const ACCESS: {
 export interface ServerBadgeProps {
     /** What Discord says about the server. It sets the sign, the color and the tooltip. */
     type: keyof typeof TYPES;
+    /** The size in pixels. By default it is 16, 18 in a channel header and 20 in a server list tooltip. */
+    size?: number;
     /** Who can join. It makes the tooltip say what kind of server it is, and adds this in words. */
     access?: keyof typeof ACCESS;
     /** The boosts of the server, for a line at the end of the tooltip. It also colors the star of `community`. */
@@ -53,7 +55,7 @@ export interface ServerBadgeProps {
     /** Classes for the badge. A text color replaces the color of the star. */
     className?: string;
 }
-export declare function ServerBadge({ type, access, boosts, className }: ServerBadgeProps): import("react").JSX.Element;
+export declare function ServerBadge({ type, access, boosts, size, className }: ServerBadgeProps): import("react").JSX.Element;
 export interface ServerBadgeStarProps extends ComponentProps<'span'> {
     /** Fills the star with the purple and pink of a boosted server. */
     boosted?: boolean;

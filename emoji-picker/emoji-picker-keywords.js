@@ -322,7 +322,7 @@ frame_photo:art,framed,museum,painting mirror:makeup,reflection,reflector,specul
 gift:birthday,bow,box,celebration,christmas,present,surprise balloon:birthday,celebrate,celebration flags:celebration ribbon:celebration magic_wand:magician,witch,wizard
 confetti_ball:celebrate,celebration,party,woohoo tada:awesome,birthday,celebrate,celebration,excited,hooray,woohoo dolls:celebration,festival,japanese
 folding_hand_fan:clack,clap,cool,cooling,dance,flirt,flutter,hot,shy izakaya_lantern:bar,light,paper,red,restaurant wind_chime:bell,celebration
-mirror_ball:dance,disco,glitter,party red_envelope:gift,good,hóngbāo,lai,luck,money,see envelope:e-mail,email,letter
+piñata:candy,celebrate,celebration,cinco,de,festive,mayo,party,pinada mirror_ball:dance,disco,glitter,party red_envelope:gift,good,hóngbāo,lai,luck,money,see envelope:e-mail,email,letter
 envelope_with_arrow:communication,down,e-mail,email,letter,mail,outgoing,send,sent incoming_envelope:delivering,e-mail,email,letter,mail,receive,sent e_mail:e-mail,letter
 love_letter:heart,mail,romance,valentine inbox_tray:email,letter,mail,receive,zero outbox_tray:email,letter,mail,sent package:box,communication,delivery,parcel,shipping label:tag
 placard:demonstration,notice,picket,plaque,protest,sign mailbox_closed:flag,lowered,postbox mailbox:closed,communication,flag,postbox,raised

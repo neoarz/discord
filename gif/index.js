@@ -2,14 +2,15 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useEffect, useState } from 'react';
 import { cn } from '../utils.js';
-import { AttachmentImageError } from '../attachment/index.js';
+import { AttachmentImageError, AttachmentLoading } from '../attachment/index.js';
 import { Icon } from '../icon/index.js';
 import { Tooltip } from '../tooltip/index.js';
-export function Gif({ src, description = 'GIF', width = 400, height, playing = true, defaultFavorite, hovered, onOpen, onFavoriteChange, className }) {
+export function Gif({ src, description, width = 400, height, playing = true, defaultFavorite, hovered, onOpen, onFavoriteChange, className }) {
+    const [loadedSrc, setLoadedSrc] = useState();
     const [failedSrc, setFailedSrc] = useState();
     if (failedSrc === src)
-        return _jsx(AttachmentImageError, { width: width, height: height, alt: description, className: className });
-    return (_jsxs("div", { "data-discord-hovered": hovered || undefined, className: cn('group/gif relative w-fit overflow-hidden rounded-[8px]', className), style: { maxWidth: `min(100%, ${Math.min(550, width)}px)` }, children: [_jsx("img", { className: "block max-h-[350px] max-w-full cursor-pointer object-cover", src: src, width: height ? Math.min(width, 350 * width / height) : undefined, style: { aspectRatio: height ? width / height : undefined }, alt: description, onClick: onOpen, onError: () => setFailedSrc(src) }), !playing && _jsx(GifTag, { className: "absolute top-1.5 left-1.5 group-focus-within/gif:opacity-0 group-dc-hover/gif:opacity-0" }), _jsx("span", { className: "absolute top-1.5 left-1.5 -translate-y-4 opacity-0 group-focus-within/gif:translate-y-0 group-focus-within/gif:opacity-100 group-dc-hover/gif:translate-y-0 group-dc-hover/gif:opacity-100 motion-safe:transition-[translate,opacity] motion-safe:duration-[200ms,100ms]", children: _jsx(GifFavoriteButton, { defaultFavorite: defaultFavorite, onChange: onFavoriteChange }) })] }));
+        return _jsx(AttachmentImageError, { width: width, height: height, alt: description ?? 'Image', className: className });
+    return (_jsxs("div", { "data-discord-hovered": hovered || undefined, className: cn('group/gif relative w-fit overflow-hidden rounded-[8px]', loadedSrc !== src && 'bg-black/4', className), style: { maxWidth: `min(100%, ${Math.min(550, width)}px)` }, children: [_jsx("img", { className: "block max-h-[350px] max-w-full cursor-pointer object-cover", src: src, width: height ? Math.min(width, 350 * width / height) : undefined, style: { aspectRatio: height ? width / height : undefined }, alt: description ?? 'Image', onLoad: () => setLoadedSrc(src), onError: () => setFailedSrc(src) }), onOpen && _jsx("button", { type: "button", "aria-label": description || 'Image', className: "dc-focus-ring absolute inset-0 cursor-pointer rounded-[8px] outline-offset-[-3px]", onClick: onOpen }), loadedSrc !== src && _jsx(AttachmentLoading, {}, src), !playing && _jsx(GifTag, { className: "absolute top-1.5 left-1.5 group-focus-within/gif:opacity-0 group-dc-hover/gif:opacity-0" }), _jsx("span", { className: "absolute top-1.5 left-1.5 -translate-y-4 opacity-0 group-focus-within/gif:translate-y-0 group-focus-within/gif:opacity-100 group-dc-hover/gif:translate-y-0 group-dc-hover/gif:opacity-100 motion-safe:transition-[translate,opacity] motion-safe:duration-[200ms,100ms]", children: _jsx(GifFavoriteButton, { defaultFavorite: defaultFavorite, onChange: onFavoriteChange }, src) })] }));
 }
 const PULSE_MS = 500;
 export function GifFavoriteButton({ defaultFavorite = false, onChange }) {

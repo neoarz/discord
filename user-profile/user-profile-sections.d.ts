@@ -1,6 +1,7 @@
 import { type ComponentProps, type ReactNode } from 'react';
 import type { User } from '../avatar/index.js';
 import { type IconName } from '../icon/index.js';
+import type { UserProfileType } from './user-profile-header.js';
 declare const SECTION_TITLES: {
     readonly default: "font-semibold text-dc-text";
     readonly strong: "font-semibold text-dc-text-strong";
@@ -20,7 +21,19 @@ export interface UserProfileSectionProps {
 }
 export declare function UserProfileSection({ title, variant, icon, children, className }: UserProfileSectionProps): import("react").JSX.Element;
 export declare function UserProfileCard({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
+export interface UserProfileRequestApplication {
+    /** The name of the app where the request started. */
+    readonly name: string;
+    /** The URL of its icon. */
+    readonly icon: string;
+}
 export interface UserProfileFriendRequestProps {
+    /** The form of the profile around it. In `modal` the Accept button is gray. */
+    type?: UserProfileType;
+    /** Where the request came from. */
+    application?: UserProfileRequestApplication;
+    /** The request is for a Game Friend. Needs `application`. */
+    game?: boolean;
     /** Who sent the request. */
     name: string;
     /** The message with the request. It is hidden until you click View Request. */
@@ -32,8 +45,10 @@ export interface UserProfileFriendRequestProps {
     /** Classes for the box. */
     className?: string;
 }
-export declare function UserProfileFriendRequest({ name, note, onAccept, onIgnore, className }: UserProfileFriendRequestProps): import("react").JSX.Element;
+export declare function UserProfileFriendRequest({ type, name, note, application, game, onAccept, onIgnore, className }: UserProfileFriendRequestProps): import("react").JSX.Element;
 export interface UserProfileProvisionalProps {
+    /** The URL of the icon before the game name. */
+    gameIcon?: string;
     /** The game they come from, written as "This Minecraft user". */
     game?: string;
     /** Called by the link Learn more. */
@@ -41,7 +56,7 @@ export interface UserProfileProvisionalProps {
     /** Classes for the box. */
     className?: string;
 }
-export declare function UserProfileProvisional({ game, onLearnMore, className }: UserProfileProvisionalProps): import("react").JSX.Element;
+export declare function UserProfileProvisional({ game, gameIcon, onLearnMore, className }: UserProfileProvisionalProps): import("react").JSX.Element;
 export interface UserProfileAboutProps {
     /** The text, in Discord Markdown. */
     children: string;
@@ -82,13 +97,13 @@ declare const ACTIVITY_SIZES: {
         readonly actions: "";
     };
 };
-export type UserProfileActivityAction = 'open' | 'picture' | 'more' | 'watch';
+export type UserProfileActivityAction = 'open' | 'picture' | 'title' | 'more' | 'watch' | 'channel' | 'server';
 interface ActivityCardProps {
     /** The size of the card: `sm` for the popout, `md` for the sidebar, `lg` for the full profile. */
     size?: keyof typeof ACTIVITY_SIZES;
     /** Draws the edge of another card below, for someone with more activities. */
     stacked?: boolean;
-    /** Called with what was clicked: `open` for the card, `picture`, `more` for the three dots, or `watch` for the preview of a stream. At `lg` the card itself cannot be clicked. */
+    /** Called with what was clicked: `open` for the card, `picture`, `title` for the text of a game, `more` for the three dots, `watch` for the preview of a stream, or `channel` and `server`. At `lg` the card itself cannot be clicked. */
     onAction?: (action: UserProfileActivityAction) => void;
     /** The [buttons](/components/button) at the bottom, at size `sm`. */
     children?: ReactNode;
@@ -104,6 +119,12 @@ export interface UserProfileActivityProps extends ActivityCardProps {
     title: string;
     /** The lines under the title. Each needs a different text. */
     details?: readonly string[];
+    /** Artists on a song, in the order they appear below the track. */
+    artists?: readonly string[];
+    /** Called when the track title is clicked. */
+    onTrack?: () => void;
+    /** Called with the artist that was clicked. */
+    onArtist?: (artist: string) => void;
     /** The URL of the picture at the left. Without one, or if it does not load, there is an icon for an unknown game. */
     image?: string;
     /** The URL of a small round picture on the corner of `image`. */
@@ -135,8 +156,8 @@ export interface UserProfileActivityProps extends ActivityCardProps {
         readonly percent: number;
     };
 }
-export declare function UserProfileActivity({ label, platformIcon, title, details, image, smallImage, elapsed, timeIcon, newPlayer, streak, tags, party, progress, size, ...props }: UserProfileActivityProps): import("react").JSX.Element;
-interface VoiceChannelProps {
+export declare function UserProfileActivity({ label, platformIcon, title, details, artists, onTrack, onArtist, image, smallImage, elapsed, timeIcon, newPlayer, streak, tags, party, progress, size, ...props }: UserProfileActivityProps): import("react").JSX.Element;
+interface VoiceChannelProps extends Pick<ActivityCardProps, 'onAction'> {
     /** The size of the card: `sm` for the popout, `md` for the sidebar, `lg` for the full profile. */
     size?: ActivityCardProps['size'];
     /** The small line at the top. "In a call" and "In a stage" also change the icon and leave out the status. */
@@ -225,6 +246,8 @@ export interface UserProfileConnection {
     readonly href?: string;
     /** The URL of the logo. Discord's own are in `discord/assets/connections`, such as `discord/assets/connections/steam`. */
     readonly image: string;
+    /** Rounds the logo, for a connected app. */
+    readonly round?: boolean;
     /** When they opened that account, such as "Mar 3, 2021", written after "Member since". */
     readonly memberSince?: string;
     /** Small facts in a row at the bottom, such as "214 Games". Each needs a different text. */
@@ -233,10 +256,12 @@ export interface UserProfileConnection {
 export interface UserProfileConnectionsProps {
     /** The accounts, below each other. */
     connections: readonly UserProfileConnection[];
+    /** Adds the button Add Connection, as on your own profile. */
+    onAdd?: () => void;
     /** Classes for the outer box. */
     className?: string;
 }
-export declare function UserProfileConnections({ connections, className }: UserProfileConnectionsProps): import("react").JSX.Element;
+export declare function UserProfileConnections({ connections, onAdd, className }: UserProfileConnectionsProps): import("react").JSX.Element;
 export declare function UserProfileNote({ autoFocus, className, ...props }: ComponentProps<'textarea'>): import("react").JSX.Element;
 export interface UserProfileCommandProps extends ComponentProps<'button'> {
     /** The name without the slash, which is added. */
@@ -269,6 +294,15 @@ export interface UserProfileHiddenProps {
     className?: string;
 }
 export declare function UserProfileHidden({ user, reason, onShow, onDontShowAgain, className }: UserProfileHiddenProps): import("react").JSX.Element;
+export interface UserProfileHiddenNoticeProps {
+    /** Why their profile was hidden. `ignored` also offers to stop ignoring them. */
+    reason: UserProfileHiddenProps['reason'];
+    /** Called by the link Unignore. */
+    onUnignore?: () => void;
+    /** Classes for the box. */
+    className?: string;
+}
+export declare function UserProfileHiddenNotice({ reason, onUnignore, className }: UserProfileHiddenNoticeProps): import("react").JSX.Element;
 export interface UserProfileGameCollectionProps {
     /** The games. Four are drawn, and the last one shows how many more there are. */
     games: readonly {
@@ -302,9 +336,9 @@ export interface UserProfileWishlistProps {
     /** Classes for the box. */
     className?: string;
 }
-export declare function UserProfileWishlist({ items, onSelect, onGift, onViewAll, className }: UserProfileWishlistProps): import("react").JSX.Element;
+export declare function UserProfileWishlist({ items, onSelect, onGift, onViewAll, className }: UserProfileWishlistProps): import("react").JSX.Element | null;
 export interface UserProfileMessageFieldProps extends ComponentProps<'input'> {
-    /** Called with the text when you press Enter. The field does not empty itself. */
+    /** Called with trimmed text on Enter. An uncontrolled field clears after a successful send. */
     onSend?: (message: string) => void;
     /** Called by the button with the face. */
     onEmoji?: () => void;

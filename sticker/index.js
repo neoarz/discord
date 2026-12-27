@@ -7,7 +7,7 @@ import { EmojiPopoutPanel } from '../emoji-popout/index.js';
 import { Icon } from '../icon/index.js';
 import { Tooltip } from '../tooltip/index.js';
 export function Sticker({ name, src, size = 160, className, onClick }) {
-    return (_jsx(Tooltip, { label: _jsx(StickerLabel, { name: name }), children: _jsx("button", { type: "button", "aria-label": `Sticker, ${name}`, className: cn('dc-focus-ring relative block cursor-pointer rounded-[4px]', className), style: { width: size, height: size }, onClick: onClick, children: _jsx(StickerAsset, { src: src, size: size }, src) }) }));
+    return (_jsx(Tooltip, { delay: 300, label: _jsx(StickerLabel, { name: name }), children: _jsx("button", { type: "button", "aria-label": `Sticker, ${name}`, className: cn('dc-focus-ring relative block cursor-pointer rounded-[4px]', className), style: { width: size, height: size }, onClick: onClick, children: _jsx(StickerAsset, { src: src, size: size }, src) }) }));
 }
 function StickerAsset({ src, size }) {
     const [state, setState] = useState('shown');
@@ -19,5 +19,5 @@ function StickerLabel({ name }) {
 }
 /** What opens when you click a sticker of one of Discord's own packs. For a server's sticker, use `EmojiPopout`. */
 export function StickerPackPopout({ name, packName, images, unavailable, onViewMore }) {
-    return (_jsxs(EmojiPopoutPanel, { label: name, className: "flex box-content flex-col p-4", children: [_jsx("strong", { className: "text-[16px]/[20px] font-semibold text-dc-text-strong", children: name }), _jsxs("span", { className: "text-[14px]/[18px]", children: ["This is a ", _jsx("strong", { children: packName }), " sticker.", unavailable && ' They are no longer available.'] }), _jsx("ul", { className: "my-2 flex justify-between", children: images.slice(0, 3).map((src) => _jsx("li", { className: "relative size-20", children: _jsx(StickerAsset, { src: src, size: 80 }) }, src)) }), !unavailable && _jsx(Button, { variant: "secondary", size: "sm", onClick: onViewMore, children: "View More Stickers" })] }));
+    return (_jsxs(EmojiPopoutPanel, { label: name, className: "flex box-content flex-col p-4", children: [_jsx("strong", { className: "text-[16px]/[20px] font-semibold text-dc-text-strong", children: name }), _jsxs("span", { className: "text-[14px]/[18px]", children: ["This is a ", _jsx("strong", { className: "font-semibold", children: packName }), " sticker.", unavailable && ' They are no longer available.'] }), _jsx("ul", { className: "my-2 flex justify-between", children: images.slice(0, 3).map((src) => _jsx("li", { className: "relative size-20", children: _jsx(StickerAsset, { src: src, size: 80 }) }, src)) }), !unavailable && _jsx(Button, { variant: "secondary", size: "sm", onClick: onViewMore, children: "View More Stickers" })] }));
 }

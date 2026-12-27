@@ -42,7 +42,9 @@ export interface AppSelectProps {
     className?: string;
 }
 export declare function AppSelect({ options, value, defaultValue, multiple, maxValues, clearable, placeholder, open, loading, error, disabled, onChange, 'aria-labelledby': labelId, className }: AppSelectProps): import("react").JSX.Element;
-export declare function AppSelectError({ children }: {
+export declare function AppSelectError({ children, className }: {
     /** What went wrong. */
     children: string;
+    /** Classes for the error line. */
+    className?: string;
 }): import("react").JSX.Element;

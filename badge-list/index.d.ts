@@ -23,7 +23,7 @@ export interface BadgeListProps extends Omit<ComponentProps<'div'>, 'children' |
     framed?: boolean;
     /** For your own badges: a pencil appears while you point at them, and an empty list becomes a button. */
     editable?: boolean;
-    /** Draws a dot on the corner, for a new badge of your own. Not drawn on an empty list. */
+    /** Draws a dot on the corner, for a new badge of your own. */
     unread?: boolean;
     /** Draws it as if the pointer is over it. */
     hovered?: boolean;

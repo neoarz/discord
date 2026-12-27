@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react';
+import { type ComponentProps } from 'react';
 import type { DisplayNameStyle } from '../display-name/index.js';
 export { useAvatarColor } from './avatar-color.js';
 declare const STATUS_CLASS: {
@@ -22,6 +22,8 @@ export interface User {
     readonly app?: boolean | 'verified';
     /** The URL of the decoration that lies over their picture. */
     readonly decoration?: string;
+    /** The moving version of the decoration, shown while you point at the row or message. */
+    readonly movingDecoration?: string;
 }
 export declare const AVATAR_STATUS_LABELS: {
     readonly online: "Online";
@@ -47,10 +49,13 @@ export interface AvatarProps extends Omit<ComponentProps<'span'>, 'children'> {
     speaking?: boolean | 'soundboard';
     /** The URL of a picture that lies over the avatar and is a fifth larger. The status dot stays visible. */
     decoration?: string;
+    /** The moving version of `decoration`. Pass it while the picture should move. With reduced motion the still picture stays. */
+    movingDecoration?: string;
     /** Shows the name of the status in a tooltip when you point at the dot. */
     showStatusTooltip?: boolean;
 }
-export declare function Avatar({ src, size, status, mobile, vr, typing, speaking, decoration, showStatusTooltip, className, style, ...props }: AvatarProps): import("react").JSX.Element;
+export declare function useAnimatedImage(still?: string, moving?: string): string | undefined;
+export declare function Avatar({ src, size, status, mobile, vr, typing, speaking, decoration, movingDecoration, showStatusTooltip, className, style, onClick, onKeyDown, 'aria-label': label, ...props }: AvatarProps): import("react").JSX.Element;
 export interface AvatarStatusProps extends Omit<ComponentProps<'span'>, 'children'>, Pick<AvatarProps, 'mobile' | 'vr' | 'typing'> {
     /** The color and shape of the dot. */
     status: Status;

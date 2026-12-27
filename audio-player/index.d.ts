@@ -18,7 +18,7 @@ export interface AudioPlayerProps {
     hovered?: boolean;
     /** Called when you use the controls or the download button. */
     onAction?: (action: MediaAction) => void;
-    /** Classes for the box. Add `mt-2` to keep it away from the text of a message. */
+    /** Classes for the box. */
     className?: string;
 }
 export declare function AudioPlayer({ name, href, fileSize, durationSeconds, currentTime, loadedTime, defaultPlaying, hovered, onAction, className }: AudioPlayerProps): import("react").JSX.Element;

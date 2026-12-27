@@ -11,9 +11,9 @@ const VARIANTS = {
     brand: 'bg-dc-brand-500 text-white',
     'streamer-mode': 'bg-dc-platform-twitch text-white',
     spotify: 'flex items-center justify-center bg-dc-platform-spotify text-white [&>button]:top-0 [&>button]:ml-5 [&>svg]:top-0 [&>svg]:-mt-1 [&>svg]:mr-2.5 [&>svg]:size-7',
-    'nitro-basic': 'bg-linear-to-l from-dc-premium-tier-0-purple to-dc-premium-tier-0-blue text-white',
-    'nitro-classic': 'bg-linear-to-l from-dc-premium-tier-1-blue-for-gradients to-dc-premium-tier-1-dark-blue-for-gradients text-white',
-    nitro: 'bg-linear-to-r from-dc-premium-tier-2-purple-for-gradients via-dc-premium-tier-2-purple-for-gradients-2 to-dc-premium-tier-2-pink-for-gradients text-white',
+    'nitro-basic': 'bg-linear-to-l/srgb from-dc-premium-tier-0-purple to-dc-premium-tier-0-blue text-white',
+    'nitro-classic': 'bg-linear-to-l/srgb from-dc-premium-tier-1-blue-for-gradients to-dc-premium-tier-1-dark-blue-for-gradients text-white',
+    nitro: 'bg-linear-to-r/srgb via-[50.24%] from-dc-premium-tier-2-purple-for-gradients via-dc-premium-tier-2-purple-for-gradients-2 to-dc-premium-tier-2-pink-for-gradients text-white',
 };
 /** A thin bar across the top of the window. Discord now uses it for offers, and a GlobalBanner for warnings. */
 export function Notice({ variant = 'success', icon, actions, onClose, className, children, ...props }) {

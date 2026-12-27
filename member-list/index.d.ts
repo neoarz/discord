@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react';
+import { type ComponentProps, type ReactNode } from 'react';
 import { type Status, type User } from '../avatar/index.js';
 import { type IconName } from '../icon/index.js';
 import { type NameplateProps } from '../nameplate/index.js';
@@ -23,7 +23,9 @@ export interface MemberListItemProps {
     activity?: ReactNode;
     /** A small green icon before the activity, such as `game-controller`. */
     activityIcon?: IconName;
-    /** Draws the crown of the server owner. `lostPermission` hides it. */
+    /** Use the name effect and owner label of a group conversation. */
+    group?: boolean;
+    /** Draws the crown of the owner. `lostPermission` hides it. */
     owner?: boolean;
     /** Draws the Boost gem. Its tooltip shows this date, such as `Mar 3, 2025`. */
     boostingSince?: string;
@@ -34,7 +36,7 @@ export interface MemberListItemProps {
     /** Draws a phone in place of the dot, for someone who is `online` there. */
     mobile?: boolean;
     /** A Nameplate behind the row. */
-    nameplate?: Pick<NameplateProps, 'color' | 'image' | 'nameWidth'>;
+    nameplate?: Pick<NameplateProps, 'color' | 'image' | 'movingImage' | 'nameWidth'>;
     /** Draws the row as if the profile of the member is open. */
     selected?: boolean;
     /** Draws it as if the pointer is over it, for screenshots. */
@@ -44,5 +46,5 @@ export interface MemberListItemProps {
     /** Goes right after the name, such as a ServerTag. */
     children?: ReactNode;
 }
-export declare function MemberListItem({ user, status, activity, activityIcon, owner, boostingSince, lostPermission, typing, mobile, nameplate, selected, hovered, onClick, children }: MemberListItemProps): import("react").JSX.Element;
+export declare function MemberListItem({ user, status, activity, activityIcon, group, owner, boostingSince, lostPermission, typing, mobile, nameplate, selected, hovered, onClick, children }: MemberListItemProps): import("react").JSX.Element;
 export declare function MemberListSkeleton(): import("react").JSX.Element;

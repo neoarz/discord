@@ -36,10 +36,13 @@ function loadGrammar(language) {
     }
     return grammar;
 }
+export function languageName(language) {
+    const name = language.toLowerCase();
+    return ALIASES[name] ?? name;
+}
 /** Colored HTML, or null when Discord does not know the language. */
 export async function highlight(code, language) {
-    const name = language.toLowerCase();
-    const grammar = await loadGrammar(ALIASES[name] ?? name);
+    const grammar = await loadGrammar(languageName(language));
     if (!grammar)
         return null;
     const run = () => {

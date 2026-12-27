@@ -1,6 +1,8 @@
 import { type ReactNode } from 'react';
 import type { User } from '../avatar/index.js';
 export interface SystemMessageAutomodLineProps {
+    /** Hides the AutoMod picture and uses the compact gutter. */
+    compact?: boolean;
     /** The words after the AutoMod name, such as `safety alert!`. */
     title?: ReactNode;
     /** The time after the title, such as `11:20 AM`. */
@@ -26,6 +28,8 @@ export interface SystemMessageAutomodLineProps {
     completed?: readonly SystemMessageAutomodResult[];
     /** Makes the stopped message lighter, as while its menu is open. Needs a `message`. */
     selected?: boolean;
+    /** Makes a click on the stopped message jump to the original. */
+    onJump?: () => void;
     /** Called when you click a link under the message, with its words. Needs a `message`. */
     onAction?: (action: string) => void;
 }
@@ -49,8 +53,12 @@ export interface SystemMessageAutomodResult {
     /** The tooltip of the icon, such as `neo deleted message 2 minutes ago`. */
     readonly label: string;
 }
-export declare function SystemMessageAutomodLine({ title, time, children, message, ...stopped }: SystemMessageAutomodLineProps): import("react").JSX.Element;
+export declare function SystemMessageAutomodLine({ compact, title, time, children, message, ...stopped }: SystemMessageAutomodLineProps): import("react").JSX.Element;
 declare const ALERTS: {
+    readonly raid: {
+        readonly icon: "circle-error";
+        readonly className: "text-dc-text-feedback-critical";
+    };
     readonly danger: {
         readonly icon: "chat-warning";
         readonly className: "text-dc-text-feedback-critical";
@@ -67,7 +75,7 @@ declare const ALERTS: {
 export interface SystemMessageAlertCardProps {
     /** The first line, in the color of the `variant`. */
     title: string;
-    /** `danger` is red, `success` is green and `info` has the color of normal text. Each has its own icon. */
+    /** `raid` marks unusual DM or mention activity. `danger` is red, `success` is green and `info` has the color of normal text. Each has its own icon. */
     variant?: keyof typeof ALERTS;
     /** The small line under the title, with dots between the parts. A part can be a SystemMessageEnabledBy. */
     details?: readonly ReactNode[];

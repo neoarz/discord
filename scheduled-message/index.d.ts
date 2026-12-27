@@ -39,8 +39,8 @@ export interface ScheduledMessageProps {
     loading?: boolean;
     /** Called by the buttons with `send`, `edit`, `reschedule` or `cancel`. */
     onAction?: (action: ScheduledMessageAction) => void;
-    /** Called by the picture, the name and the line under it, to go to the channel or server. */
-    onNavigate?: (to: 'channel' | 'server') => void;
+    /** Called by the picture, the name and the line under it, to go to the scheduled channel. */
+    onNavigate?: (to: 'channel') => void;
     /** The Message that will be sent. */
     children: ReactNode;
     /** Classes for the card. */

@@ -137,11 +137,13 @@ function readable(part) {
     return part.replace(/(?:%[0-9a-f]{2})+/gi, (run) => Array.from(decode(run) ?? run, (character) => (STAYS_ENCODED.test(character) ? encodeURIComponent(character) : character)).join(''));
 }
 /** The address as Discord shows it, or null when it does not make a link of it. */
-function readUrl(address) {
+function readUrl(address, raw = address) {
     if (address.replace(INVISIBLE, '') !== address || !URL.canParse(address))
         return null;
     const { protocol, username, password, host, hostname, pathname, search, hash, href } = new URL(address);
     if (!PROTOCOLS.has(protocol))
+        return null;
+    if (raw.includes('\\') && (hostname === 'discord.gg' || (/(^|\.)discord(app)?\.com$/.test(hostname) && pathname.startsWith('/invite/'))))
         return null;
     if (protocol.startsWith('http')) {
         const [, empty, domain = ''] = address.split('/');
@@ -236,7 +238,7 @@ function normalizeLabel(value) {
         .replace(/[\u{2d0}\u{2f8}\u{589}\u{5c3}\u{703}\u{704}\u{16ec}\u{1803}\u{1809}\u{205a}\u{2236}\u{a4fd}\u{a789}\u{fe30}\u{ff1a};\u{37e}]|\u{903}|\u{a83}/gu, ':')
         .replace(/[\u{1735}\u{2041}\u{2044}\u{2215}\u{2571}\u{27cb}\u{29f8}\u{2cc6}\u{2f03}\u{3033}\u{30ce}\u{31d3}\u{4e3f}\u{1d23a}]/gu, '/');
 }
-const DISCORD_LINK = /\b(?:discord\.(?:gg|new|gift)\/[\w-]+|(?:discord(?:app)?\.com)\/(?:invite|template|channels|events|gifts|quests|game-servers\/share)\/[\w-]+)/i;
+const DISCORD_LINK = /\b(?:discord\.(?:gg|new)\/[\w-]+|(?:discord(?:app)?\.com)\/(?:invite|template|channels|events|users|activities|application-directory|discovery\/applications|games|quests|game-servers\/share)\/[\w-]+)/i;
 function withinLinkLimits(source) {
     if (!source.includes(']('))
         return false;
@@ -263,7 +265,7 @@ const LINK = {
     starts: '[',
     match: (source, state) => (state.maskedLinks && state.inline && withinLinkLimits(source) ? MASKED_LINK.exec(source) : null),
     parse: ([source, label = '', address = '', title = ''], state) => {
-        const link = readUrl(address.replace(/\\([^0-9A-Za-z\s])/g, '$1'));
+        const link = readUrl(address.replace(/\\([^0-9A-Za-z\s])/g, '$1'), address);
         const inLabel = { ...state, escapes: false };
         const words = label.replace(INVISIBLE, '');
         const checked = normalizeLabel(words);
@@ -365,7 +367,7 @@ const GAME = {
 // Examples can supply names in place of Discord IDs.
 const USER_MENTION = {
     starts: '<@',
-    match: (source) => /^<@(&?)!?([^:>]+)(?::(#[0-9a-fA-F]{6}))?>|^@(everyone|here)/.exec(source),
+    match: (source) => /^<@(?!\$)(&?)!?([^:>]+)(?::(#[0-9a-fA-F]{6}))?>|^@(everyone|here)/.exec(source),
     parse: ([source, role, name = '', color, everyone], state) => {
         if (everyone)
             return { type: 'mention', mention: 'everyone', name: everyone };
@@ -420,9 +422,11 @@ const PLACES = {
     topic: { rules: TOPIC_RULES, maskedLinks: true, labelRules: without(LABEL_RULES, INLINE_CODE, BREAK) },
     'voice-status': { rules: without(TOPIC_RULES, AUTOLINK, PLAIN_URL, ATTACHMENT, USER_MENTION, CHANNEL_MENTION, CHANNEL_URL, GAME) },
     preview: { message: true, rules: SINGLE_LINE_RULES, singleLine: true },
-    event: { rules: without(MESSAGE_RULES, CODE_BLOCK, QUOTE, BREAK), headings: true, lists: true, maskedLinks: true },
+    event: { rules: without(MESSAGE_RULES, CODE_BLOCK, QUOTE, BREAK, GAME), headings: true, lists: true, maskedLinks: true },
     message: { message: true, rules: MESSAGE_RULES, headings: true, lists: true, maskedLinks: true },
+    automod: { rules: without(MESSAGE_RULES, PLAIN_URL, LINK, GAME) },
     'app-message': { message: true, rules: MESSAGE_RULES, headings: true, lists: true, maskedLinks: true, emojiInLinks: true },
+    'text-display': { rules: MESSAGE_RULES, headings: true, lists: true, maskedLinks: true },
     embed: { rules: MESSAGE_RULES, headings: true, lists: true, maskedLinks: true, emojiInLinks: true },
     'embed-title': { rules: TITLE_RULES },
     'embed-title-link': { rules: without(TITLE_RULES, AUTOLINK, EMAIL, PHONE, CHANNEL_URL, PLAIN_URL, LINK) },

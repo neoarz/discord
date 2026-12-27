@@ -87,7 +87,7 @@ function mainColor({ data }) {
         histogram.set(key, (histogram.get(key) ?? 0) + 1);
     }
     if (histogram.size === 0)
-        return undefined;
+        return 'rgb(0 0 0)';
     const boxes = [new Box(histogram, min, max)];
     splitUntil(boxes, 4, byCount);
     splitUntil(boxes, 5, byCountAndVolume);

@@ -12,6 +12,10 @@ export interface EventCardProps extends Omit<EventCardStatusProps, 'className'>,
     description?: string;
     /** The URL of a wide picture over the top. */
     image?: string;
+    /** Previews use a 164px banner. List cards use a 120px thumbnail. */
+    imagePlacement?: 'thumbnail' | 'banner';
+    /** The speaking restriction shown below a Stage description. */
+    ageNotice?: 'teen' | 'confirm';
     /** Who made the event. Their picture is drawn, and the tooltip shows the name. */
     user?: User;
     /** The number of people beside the picture of `user`. */
@@ -26,6 +30,8 @@ export interface EventCardProps extends Omit<EventCardStatusProps, 'className'>,
     speakerCount?: number;
     /** The next dates of an event that repeats, in a list that scrolls. */
     occurrences?: readonly EventCardOccurrence[];
+    /** Show the link under the dates when more events are available. */
+    expandable?: boolean;
     /** Hides the buttons, for a preview. */
     readOnly?: boolean;
     /** Classes for the card. */
@@ -39,7 +45,7 @@ export interface EventCardProps extends Omit<EventCardStatusProps, 'className'>,
     /** Called by the "View future events" link under the `occurrences`. */
     onExpand?: () => void;
 }
-export declare function EventCard({ title, description, image, user, interestedCount, location, locationType, private: isPrivate, speakers, speakerCount, occurrences, readOnly, className, onClick, onSelectOccurrence, onMoreOccurrence, onExpand, time, endTime, startTime, state, recurrence, ...actions }: EventCardProps): import("react").JSX.Element;
+export declare function EventCard({ title, description, image, user, interestedCount, location, locationType, private: isPrivate, speakers, speakerCount, occurrences, expandable, readOnly, imagePlacement, ageNotice, className, onClick, onSelectOccurrence, onMoreOccurrence, onExpand, time, endTime, startTime, state, recurrence, ...actions }: EventCardProps): import("react").JSX.Element;
 export declare function EventCardInterested({ count }: {
     /** The number in the sentence. One gives "1 person is interested". */
     count: number;

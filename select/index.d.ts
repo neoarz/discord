@@ -1,7 +1,9 @@
-import { type ComponentProps } from 'react';
+import { type ComponentProps, type RefObject } from 'react';
 import { type SelectOption } from './select-list.js';
 export { SelectBox, SelectList, SelectOptionContent, nextOption, selectValue, useSelectPopover, type SelectOption } from './select-list.js';
 export interface SelectProps extends Omit<ComponentProps<'button'>, 'value' | 'defaultValue' | 'onChange' | 'children'> {
+    /** Enables browser autofill for the selected value. */
+    autoComplete?: string;
     /** The choices in the list. */
     options?: readonly SelectOption[];
     /** The `value` of the selected option, or an array of them with `multiple`. Change it yourself in `onChange`. */
@@ -28,13 +30,38 @@ export interface SelectProps extends Omit<ComponentProps<'button'>, 'value' | 'd
     onChange?: (value: readonly string[]) => void;
 }
 /** Discord's own select menu. The one in an app's message is AppSelect. */
-export declare function Select({ options, value, defaultValue, multiple, placeholder, clearable, wrapTags, loading, readOnly, maxVisible, open, disabled, onClick, onKeyDown, onChange, className, ...props }: SelectProps): import("react").JSX.Element;
+export declare function Select({ options, value, defaultValue, multiple, placeholder, clearable, wrapTags, loading, readOnly, maxVisible, open, disabled, name, form, autoComplete, onClick, onKeyDown, onChange, className, ...props }: SelectProps): import("react").JSX.Element;
 export interface SelectTagProps {
     /** The selected option. Its label and picture are shown. */
     option: SelectOption;
     /** Dims the tag. It cannot be removed. */
     disabled?: boolean;
+    /** The remove button does nothing. The tag is not dimmed. */
+    fixed?: boolean;
     /** Called by the remove button of the tag. */
     onRemove: () => void;
 }
-export declare function SelectTag({ option: { label, icon, emoji, avatar, image }, disabled, onRemove }: SelectTagProps): import("react").JSX.Element;
+export declare function SelectTag({ option: { label, icon, emoji, avatar, image }, disabled, fixed, onRemove }: SelectTagProps): import("react").JSX.Element;
+type SelectValuesProps = Pick<SelectProps, 'name' | 'form' | 'disabled' | 'autoComplete' | 'multiple' | 'onChange'> & {
+    /** The options of the native field used for form submission. */
+    options: readonly SelectOption[];
+    /** The selected values submitted with the form. */
+    values: readonly string[];
+};
+export declare function SelectValues({ name, form, disabled, autoComplete, multiple, options, values, onChange }: SelectValuesProps): import("react").JSX.Element | null;
+export declare function focusSelectTag(box: RefObject<HTMLDivElement | null>, index: number): void;
+type SelectTagsProps = {
+    /** The field to return focus to after removing the last tag. */
+    box: RefObject<HTMLDivElement | null>;
+    /** The selected options, in order. */
+    tags: readonly SelectOption[];
+    /** Lets tags continue on a second line. */
+    wrap?: boolean;
+    /** Dims all tags. */
+    disabled?: boolean;
+    /** Prevents removing any of the tags. */
+    fixed?: boolean;
+    /** Called with the option to remove. */
+    onRemove: (option: SelectOption) => void;
+};
+export declare function SelectTags({ box, tags, wrap, disabled, fixed, onRemove }: SelectTagsProps): import("react").JSX.Element | null;

@@ -12,6 +12,8 @@ export { SystemMessageVoiceInviteCard, type SystemMessageVoiceInviteCardProps } 
 export interface SystemMessageProps extends ComponentProps<'div'> {
     /** The icon at the left, chosen by what happened. It does not write the sentence. */
     type?: SystemMessageType;
+    /** Uses the narrow gutter of compact messages. */
+    compact?: boolean;
     /** The time after the sentence, such as `11:20 AM`. For `boost` it has its own line. */
     time?: string;
     /** The ThreadPreview of a thread that was started, with a line from the icon to it. */
@@ -19,7 +21,7 @@ export interface SystemMessageProps extends ComponentProps<'div'> {
     /** A card below the sentence, such as a SystemMessagePollCard. */
     card?: ReactNode;
 }
-export declare function SystemMessage({ type, time, thread, card, className, children, ...props }: SystemMessageProps): import("react").JSX.Element;
+export declare function SystemMessage({ type, compact, time, thread, card, className, children, ...props }: SystemMessageProps): import("react").JSX.Element;
 export declare function SystemMessageAction({ className, children, ...props }: ComponentProps<'button'>): import("react").JSX.Element;
 /** The button with a waving sticker under a line about a new member. Use it as `card`. */
 export declare function SystemMessageWave({ sticker, onClick, children }: {

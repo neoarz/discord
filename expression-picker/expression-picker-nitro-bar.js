@@ -15,7 +15,7 @@ function isOnlyLockedInView(list, locked) {
     });
     return inView.length > 0 && inView.every(Boolean);
 }
-export function ExpressionPickerNitroBar({ children, listRef, locked, onClick }) {
+export function ExpressionPickerNitroBar({ children, listRef, locked, leadingAction, onClick }) {
     const [shown, setShown] = useState(false);
     useEffect(() => {
         const list = listRef.current;
@@ -26,5 +26,5 @@ export function ExpressionPickerNitroBar({ children, listRef, locked, onClick })
         list.addEventListener('scroll', update, { passive: true });
         return () => list.removeEventListener('scroll', update);
     }, [listRef, locked]);
-    return (_jsxs("div", { inert: !shown, className: cn('absolute right-4 bottom-2 left-2 z-2 flex items-center rounded-[12px] border border-transparent bg-[linear-gradient(var(--dc-background-base-lower),var(--dc-background-base-lower)),linear-gradient(to_right,var(--dc-premium-tier-2-purple-for-gradients),var(--dc-premium-tier-2-purple-for-gradients-2),var(--dc-premium-tier-2-pink-for-gradients))] [background-clip:padding-box,border-box] bg-origin-border p-3 transition-[translate,opacity,visibility] duration-500 ease-[cubic-bezier(0.3,1.3,0.6,1)] motion-reduce:transition-none', !shown && 'invisible translate-y-[120%] opacity-0'), children: [_jsx("p", { className: "mr-4 ml-2 flex-1 text-[14px]/[18px] font-medium text-dc-text-strong", children: children }), _jsx(Button, { variant: "expressive", size: "sm", icon: "nitro-wheel", onClick: onClick, children: "Get Nitro" })] }));
+    return (_jsxs("div", { inert: !shown, className: cn('absolute right-4 bottom-2 left-2 z-2 flex items-center rounded-[12px] bg-dc-background-base-lower p-3 transition-[translate,opacity,visibility] duration-500 ease-[cubic-bezier(0.3,1.3,0.6,1)] motion-reduce:transition-none', !shown && 'invisible translate-y-[120%] opacity-0'), children: [_jsx("p", { className: "mr-4 ml-2 flex-1 text-[14px]/[18px] font-medium text-dc-text-strong", children: children }), leadingAction && _jsx("div", { className: "mr-2", children: leadingAction }), _jsx(Button, { variant: "expressive", size: "sm", icon: "nitro-wheel", onClick: onClick, children: "Get Nitro" })] }));
 }

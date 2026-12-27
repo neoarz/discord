@@ -12,7 +12,11 @@ export interface EmojiPickerEmoji {
     readonly skinTones?: boolean;
     /** Puts a star before the name in the bar at the bottom. It does not add the emoji to a favorites section. */
     readonly favorite?: boolean;
-    /** Covers the emoji with a lock, because it needs Nitro. Clicking it still calls `onSelect`. */
+    /** The server it came from in Favorites or Frequently Used. */
+    readonly source?: ExpressionPickerServer;
+    /** How often and how recently you use it. A score above 100 raises its search rank. */
+    readonly usageScore?: number;
+    /** Marks one emoji that needs Nitro in a regular section. */
     readonly locked?: boolean;
     /** A label in the bar at the bottom: Popular or Newly Added. */
     readonly tag?: 'popular' | 'new';
@@ -24,7 +28,9 @@ export interface EmojiPickerSection {
     readonly icon?: IconName;
     /** The server the emoji belong to. Its picture takes the place of an icon. */
     readonly server?: ExpressionPickerServer;
-    /** Colors the section and puts a lock on it, because it needs Nitro. Set `locked` on its emoji too. A server then shows three rows, until you open the rest. */
+    /** A separate row of top emoji before Favorites, with a trophy. Up to three new emoji go together at the end. */
+    readonly top?: boolean;
+    /** Colors the section and puts a lock on its rail icon. A locked server shows three rows until you open the rest. */
     readonly locked?: boolean;
     /** The emoji of the section, in order. */
     readonly emoji: readonly EmojiPickerEmoji[];
@@ -32,7 +38,7 @@ export interface EmojiPickerSection {
 export interface EmojiPickerProps {
     /** The groups of emoji, in order. End with `EMOJI_PICKER_SECTIONS` for the emoji Discord has itself. */
     sections: readonly EmojiPickerSection[];
-    /** `chat` fills an ExpressionPicker and has an Add Emoji button. `reaction` stands alone, 498 by 440 pixels, without that button. */
+    /** `chat` fills an ExpressionPicker. `reaction` stands alone, 498 by 440 pixels. */
     type?: 'chat' | 'reaction';
     /** The text in the search bar at first. */
     defaultQuery?: string;
@@ -48,16 +54,22 @@ export interface EmojiPickerProps {
     className?: string;
     /** Turns on Super Reactions: a purple edge, and the round button beside the search bar is filled. Only for `reaction`. */
     superReaction?: boolean;
-    /** Called with the emoji you click as it is in `sections`, and with its value in the chosen skin tone. */
-    onSelect?: (emoji: EmojiPickerEmoji, value: string) => void;
+    /** Called with the emoji, its value in the chosen skin tone, and whether to finish picking. Shift keeps the picker open. */
+    onSelect?: (emoji: EmojiPickerEmoji, value: string, isFinalSelection: boolean) => void;
+    /** Called instead of `onSelect` on Alt-click. */
+    onToggleFavorite?: (emoji: EmojiPickerEmoji) => void;
+    /** Called when the heart beside Get Nitro changes. */
+    onWishlistChange?: (selected: boolean) => void;
     /** Called by the round button beside the search bar with the new value for `superReaction`. */
     onSuperReactionChange?: (superReaction: boolean) => void;
-    /** Called by the Add Emoji button. Only `chat` has it. */
+    /** Shows Add Emoji in both kinds of picker. Turn it off in a direct message. */
+    showAddEmoji?: boolean;
+    /** Called by the Add Emoji button. */
     onAddEmoji?: () => void;
     /** Called by the offer of Nitro, which slides in while only locked sections are in view. */
     onNitroClick?: () => void;
 }
-export declare function EmojiPicker({ sections, type, defaultQuery, defaultSkinTone, defaultSkinTonesOpen, defaultCollapsed, defaultInspected, className, superReaction, onSelect, onSuperReactionChange, onAddEmoji, onNitroClick }: EmojiPickerProps): import("react").JSX.Element;
+export declare function EmojiPicker({ sections, type, defaultQuery, defaultSkinTone, defaultSkinTonesOpen, defaultCollapsed, defaultInspected, className, superReaction, onSelect, onToggleFavorite, onWishlistChange, onSuperReactionChange, showAddEmoji, onAddEmoji, onNitroClick }: EmojiPickerProps): import("react").JSX.Element;
 declare const SKIN_TONES: readonly [{
     readonly name: "none";
     readonly modifier: "";

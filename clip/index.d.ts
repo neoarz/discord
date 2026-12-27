@@ -1,6 +1,6 @@
 import type { User } from '../avatar/index.js';
 import { type VideoPlayerProps } from '../video-player/index.js';
-export interface ClipProps extends Omit<VideoPlayerProps, 'children'>, ClipHeaderProps {
+export interface ClipProps extends Omit<VideoPlayerProps, 'children' | 'clip'>, ClipHeaderProps {
 }
 export declare function Clip({ title, gameName, gameIcon, date, users, onGameOpen, onUserOpen, className, ...props }: ClipProps): import("react").JSX.Element;
 export interface ClipHeaderProps {

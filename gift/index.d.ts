@@ -18,6 +18,8 @@ export interface GiftProps {
     giftBack?: boolean;
     /** Writes In library beside the button, for a game you accepted. */
     inLibrary?: boolean;
+    /** Set to false if this account cannot redeem the gift, for example because of an existing subscription. */
+    redeemable?: boolean;
     /** Writes in how many hours it expires. It is only shown while the gift is `open`. */
     hoursLeft?: number;
     /** The line at the right for a gift with more than one copy, such as `3 of 10 copies left`. */
@@ -43,4 +45,4 @@ export declare function GiftLoading({ horizontal, className }: {
     /** Classes for the outer box. */
     className?: string;
 }): import("react").JSX.Element;
-export declare function Gift({ title, children, image, state, own, launchable, actionLabel, giftBack, inLibrary, hoursLeft, copiesLeft, unverified, horizontal, onAction, onGiftBack, onOpenLibrary, onVerify, className }: GiftProps): import("react").JSX.Element;
+export declare function Gift({ title, children, image, state, own, launchable, actionLabel, giftBack, inLibrary, redeemable, hoursLeft, copiesLeft, unverified, horizontal, onAction, onGiftBack, onOpenLibrary, onVerify, className }: GiftProps): import("react").JSX.Element;

@@ -1,4 +1,4 @@
-import type { ComponentProps, MouseEventHandler, ReactNode } from 'react';
+import { type ComponentProps, type MouseEventHandler, type ReactNode } from 'react';
 import { type Status, type User } from '../avatar/index.js';
 import { type NameplateProps } from '../nameplate/index.js';
 import { type ServerBadgeProps } from '../server-badge/index.js';
@@ -12,7 +12,9 @@ export interface MutualListServer {
     readonly badge?: ServerBadgeProps['type'];
     /** The person's name in this server, below the server name. Set it when it is different. */
     readonly nickname?: string;
-    /** The URL of the person's picture in this server, before `nickname`. Not drawn without a nickname. */
+    /** Their usual name, shown beside a server picture without a nickname. */
+    readonly displayName?: string;
+    /** The URL of the person's picture in this server, before their name. */
     readonly avatar?: string;
 }
 export declare function MutualList({ className, ...props }: ComponentProps<'div'>): import("react").JSX.Element;
@@ -23,7 +25,7 @@ interface RowProps {
     onClick?: MouseEventHandler<HTMLButtonElement>;
 }
 export interface MutualListFriendProps extends RowProps {
-    /** The friend, with their picture and name. */
+    /** The friend, with their picture, its decoration and their name in the font of their `nameStyle`. A `movingDecoration` moves while you point at the row. */
     user: User;
     /** The dot on the picture. */
     status?: Status;
@@ -32,14 +34,14 @@ export interface MutualListFriendProps extends RowProps {
     /** The [Server Tag](/components/server-tag) after the name. */
     serverTag?: ServerTagDetails;
     /** The [Nameplate](/components/nameplate) behind the row, only drawn while you point at it. */
-    nameplate?: Pick<NameplateProps, 'color' | 'image'>;
+    nameplate?: Pick<NameplateProps, 'color' | 'image' | 'movingImage'>;
 }
 export declare function MutualListFriend({ user, status, subtext, serverTag, nameplate, hovered, onClick }: MutualListFriendProps): import("react").JSX.Element;
 export interface MutualListServerItemProps extends RowProps {
     /** The server to draw, with the person's name in it. */
     server: MutualListServer;
 }
-export declare function MutualListServerItem({ server: { name, image, badge, nickname, avatar }, hovered, onClick }: MutualListServerItemProps): import("react").JSX.Element;
+export declare function MutualListServerItem({ server: { name, image, badge, nickname, avatar, displayName }, hovered, onClick }: MutualListServerItemProps): import("react").JSX.Element;
 export interface MutualListSkeletonProps {
     /** The number of rows. Discord draws one for each friend, or ten. */
     count?: number;

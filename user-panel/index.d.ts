@@ -12,7 +12,7 @@ export interface UserPanelProps {
     /** Takes the place of `subtext` while you point at the panel, usually the username. Not drawn without a `subtext`. */
     hoverSubtext?: string;
     /** The [Nameplate](/components/nameplate) behind the panel. Its color also tints the buttons you point at. */
-    nameplate?: Pick<NameplateProps, 'color' | 'image'>;
+    nameplate?: Pick<NameplateProps, 'color' | 'image' | 'movingImage'>;
     /** Content on top of the panel in the same box, such as a [Quest Bar](/components/quest-bar). */
     above?: ReactNode;
     /** Draws the panel as if the pointer is over the name, with the `hoverSubtext`. */
@@ -30,7 +30,7 @@ export declare function UserPanel({ user, status, subtext, hoverSubtext, namepla
 export interface UserPanelButtonProps extends ComponentProps<'button'> {
     /** The picture in the button. Use `microphone-deny` or `headphones-deny` when a moderator muted or deafened you. */
     icon: IconName;
-    /** The tooltip, also read by screen readers. Say what a click does, such as "Unmute". */
+    /** The tooltip. Say what a click does, such as "Unmute". Screen readers read it too, but a microphone is always "Mute" and headphones are "Deafen", with on or off after it. */
     label: string;
     /** Adds a narrow button with an arrow at the right, with this tooltip. */
     menuLabel?: string;

@@ -4,7 +4,7 @@ export function cn(...inputs) {
     return twMerge(clsx(inputs));
 }
 export function isImageUrl(value) {
-    return /^(https?:|data:|blob:|\/)/.test(value);
+    return /^(https?:|data:|blob:|\.{0,2}\/)/i.test(value);
 }
 /** Browsers only offer the clipboard on `localhost` and over HTTPS, not to a phone on the same network. */
 export async function copyText(text) {
@@ -15,13 +15,21 @@ export async function copyText(text) {
     field.style.cssText = 'position: fixed; opacity: 0';
     // An open dialog keeps the focus inside of it.
     (document.activeElement?.closest('dialog, [popover]') ?? document.body).append(field);
+    const focused = document.activeElement;
     field.select();
-    document.execCommand('copy');
-    field.remove();
+    try {
+        if (!document.execCommand('copy'))
+            throw new Error('The browser did not copy the text');
+    }
+    finally {
+        field.remove();
+        if (focused instanceof HTMLElement)
+            focused.focus({ preventScroll: true });
+    }
 }
 const STEPS = {
     ArrowDown: (index) => index + 1,
-    ArrowUp: (index) => index - 1,
+    ArrowUp: (index) => Math.max(index, 0) - 1,
     Home: () => 0,
     End: () => -1,
 };

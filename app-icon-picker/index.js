@@ -2,7 +2,7 @@
 import { jsx as _jsx } from "react/jsx-runtime";
 import { useState } from 'react';
 import { cn } from '../utils.js';
-import { ThemePickerTile } from '../theme-picker/index.js';
+import { movePickerFocus, ThemePickerTile } from '../theme-picker/index.js';
 import blurpleTwilightImage from '../assets/app-icons/blurple-twilight.js';
 import blurpleImage from '../assets/app-icons/blurple.js';
 import ceramicImage from '../assets/app-icons/ceramic.js';
@@ -53,7 +53,7 @@ export const APP_ICON_PICKER_ICONS = [
 ];
 export function AppIconPicker({ icons = APP_ICON_PICKER_ICONS, defaultValue = icons[0]?.name, onSelect, className }) {
     const [selected, setSelected] = useState(defaultValue);
-    return (_jsx("div", { role: "radiogroup", "aria-label": "App Icon", className: cn('flex flex-wrap gap-2', className), children: icons.map(({ name, image, locked }) => (_jsx(ThemePickerTile, { label: name, selected: name === selected, locked: locked, className: "shadow-[0_0_2px_var(--dc-interactive-text)]", onClick: () => {
+    return (_jsx("div", { role: "radiogroup", "aria-orientation": "horizontal", onKeyDown: movePickerFocus, "aria-label": "App Icon", className: cn('flex flex-wrap gap-2', className), children: icons.map(({ name, image, locked }, index) => (_jsx(ThemePickerTile, { tabIndex: index === 0 ? 0 : undefined, label: name, selected: name === selected, locked: locked, className: "shadow-[0_0_2px_var(--dc-interactive-text)]", onClick: () => {
                 setSelected(name);
                 onSelect?.(name);
             }, children: _jsx("img", { src: image, alt: "", className: "w-full" }) }, name))) }));

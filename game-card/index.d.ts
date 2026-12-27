@@ -25,13 +25,15 @@ export interface GameCardRecentProps extends Omit<GameCardProps, 'rank' | 'genre
         readonly text: string;
         /** The URL of a small square picture before the text. It is hidden when it does not load. */
         readonly image?: string;
+        /** Describes the news picture to screen readers. */
+        readonly imageAlt?: string;
     };
 }
 export declare function GameCardRecent({ name, image, iconUrl, releaseYear, subtext, news, hovered, className, ...props }: GameCardRecentProps): import("react").JSX.Element;
 declare const SKELETONS: {
     readonly cover: "w-42";
     readonly ranked: "w-45";
-    readonly recent: "h-44 w-105 items-end rounded-[12px] bg-dc-background-surface-high p-4";
+    readonly recent: "relative min-h-44 w-105 max-w-full items-end rounded-[12px] bg-dc-background-surface-high p-4";
 };
 export interface GameCardSkeletonProps extends ComponentProps<'div'> {
     /** The card it stands in for: a GameCard, one with a `rank`, or a GameCardRecent. */

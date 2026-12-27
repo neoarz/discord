@@ -9,4 +9,4 @@ export interface FileUploadProps extends Omit<ComponentProps<'input'>, 'type' | 
     /** Called with all chosen files after each choice or drop. */
     onSelect?: (files: readonly File[]) => void;
 }
-export declare function FileUpload({ placeholder, buttonLabel, defaultFileNames, disabled, onSelect, onChange, className, ...props }: FileUploadProps): import("react").JSX.Element;
+export declare function FileUpload({ placeholder, buttonLabel, defaultFileNames, disabled, onSelect, onChange, onClick, className, ...props }: FileUploadProps): import("react").JSX.Element;

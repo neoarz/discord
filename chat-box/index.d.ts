@@ -14,7 +14,6 @@ declare const PICKERS: readonly [{
     readonly label: "Open sticker picker";
 }, {
     readonly name: "reaction";
-    readonly label: "Select emoji";
 }, {
     readonly name: "apps";
     readonly label: "Apps";
@@ -25,8 +24,15 @@ export interface ChatBoxProps extends Omit<ComponentProps<'textarea'>, 'value' |
     defaultValue?: string;
     /** Drawn in place of the text box, for mentions or a CommandForm. You cannot type in it. */
     children?: ReactNode;
-    /** You cannot write here. It hides every button, so say why in the `placeholder`. */
+    /** Hides the draft and buttons. Without a `placeholder`, the box says you do not have permission to send messages here. */
     disabled?: boolean;
+    /** Replaces the plus and pickers while you fill in a CommandForm. */
+    command?: {
+        /** The app picture or built-in command icon, drawn at 24 pixels. */
+        icon: ReactNode;
+        /** Shows the emoji picker for an active option other than a file. */
+        showEmoji?: boolean;
+    };
     /** Lines joined to the top of the box: a ChatBoxReplyBar, a ChatBoxBar or a CommandFormBar. */
     bars?: ReactNode;
     /** A ChatBoxWelcomeBar, above the other bars and with a color of its own. */
@@ -57,10 +63,10 @@ export interface ChatBoxProps extends Omit<ComponentProps<'textarea'>, 'value' |
     onNitroClick?: () => void;
     /** Called by the buttons at the end with `gift`, `gif`, `sticker`, `reaction` or `apps`. */
     onPick?: (picker: ChatBoxPicker) => void;
-    /** Called by the send button and the Enter key when there is something to send. Without it, Enter starts a new line, as Shift+Enter always does. */
+    /** Called by the send button and the Enter key when there is something to send. Without it, Enter starts a new line, as Shift+Enter and Alt+Enter always do. */
     onSubmit?: () => void;
 }
-export declare function ChatBox({ placeholder, defaultValue, children, disabled, bars, floatingBars, attachments, voiceRecorder, openPicker, compact, showSendButton, nitro, maxLength, showNitroOffer, invalid, highlighted, className, onAttach, onNitroClick, onPick, onSubmit, onChange, onKeyDown, ...props }: ChatBoxProps): import("react").JSX.Element;
+export declare function ChatBox({ disabled, placeholder, defaultValue, children, command, bars, floatingBars, attachments, voiceRecorder, openPicker, compact, showSendButton, nitro, maxLength, showNitroOffer, invalid, highlighted, className, onAttach, onNitroClick, onPick, onSubmit, onChange, onKeyDown, ...props }: ChatBoxProps): import("react").JSX.Element;
 export interface ChatBoxSendButtonProps extends Omit<ComponentProps<'button'>, 'children'> {
     /** The accessible name. It has no tooltip. */
     label?: string;

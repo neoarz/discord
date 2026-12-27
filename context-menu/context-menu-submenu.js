@@ -1,6 +1,6 @@
 'use client';
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { cloneElement, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ContextMenu } from '../context-menu/index.js';
 const GAP = 12;
 const EDGE = 48;
@@ -47,6 +47,7 @@ export function ContextMenuSubmenu({ trigger, open, children }) {
         if (event.key !== 'ArrowRight')
             return;
         event.preventDefault();
+        event.stopPropagation();
         show('keyboard');
     }
     function returnWithKey(event) {
@@ -57,7 +58,10 @@ export function ContextMenuSubmenu({ trigger, open, children }) {
         setOpenedBy(undefined);
         triggerRef.current?.querySelector('[role^="menuitem"]')?.focus();
     }
-    return (_jsxs("div", { onMouseEnter: () => show('pointer'), onMouseLeave: () => {
+    return (_jsxs("div", { onBlur: ({ currentTarget, relatedTarget }) => {
+            if (!currentTarget.contains(relatedTarget))
+                setOpenedBy(undefined);
+        }, onMouseEnter: () => show('pointer'), onMouseLeave: () => {
             timer.current = setTimeout(() => setOpenedBy(undefined), CLOSE_DELAY_MS);
-        }, children: [_jsx("div", { ref: triggerRef, onKeyDown: openWithKey, onClick: ({ detail }) => show(detail === 0 ? 'keyboard' : 'pointer'), children: trigger }), isOpen && (_jsx("div", { ref: layerRef, popover: "manual", onKeyDown: returnWithKey, className: "fixed inset-auto m-0 overflow-visible border-0 bg-transparent p-0", style: { paddingInline: GAP }, children: _jsx(ContextMenu, { className: "max-h-[360px]", children: children }) }))] }));
+        }, children: [_jsx("div", { ref: triggerRef, onKeyDown: openWithKey, onClick: ({ detail }) => show(detail === 0 ? 'keyboard' : 'pointer'), children: cloneElement(trigger, { 'aria-expanded': isOpen, 'data-discord-hovered': isOpen || trigger.props['data-discord-hovered'] }) }), isOpen && (_jsx("div", { ref: layerRef, popover: "manual", onKeyDown: returnWithKey, className: "fixed inset-auto m-0 overflow-visible border-0 bg-transparent p-0", style: { paddingInline: GAP }, children: _jsx(ContextMenu, { className: "max-h-[360px]", children: children }) }))] }));
 }

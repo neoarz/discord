@@ -1,5 +1,5 @@
 import { type MentionChannelType, type MentionProps } from '../mention/index.js';
-export type MarkdownType = 'message' | 'app-message' | 'embed' | 'embed-title' | 'embed-title-link' | 'embed-field' | 'poll' | 'reply' | 'thread-preview' | 'preview' | 'event' | 'bio' | 'topic' | 'voice-status';
+export type MarkdownType = 'message' | 'automod' | 'app-message' | 'text-display' | 'embed' | 'embed-title' | 'embed-title-link' | 'embed-field' | 'poll' | 'reply' | 'thread-preview' | 'preview' | 'event' | 'bio' | 'topic' | 'voice-status';
 export type MarkdownNode = {
     readonly type: 'text';
     readonly content: string;

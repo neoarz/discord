@@ -10,7 +10,9 @@ export interface PaginatorProps extends Omit<ComponentProps<'nav'>, 'onSelect' |
     maxVisible?: number;
     /** Leaves out the last page number after the gap at the end. */
     openEnded?: boolean;
+    /** Draws the gaps as dots without a button to jump to another page. */
+    disableJump?: boolean;
     /** Called with the new page, counted from 1. */
     onSelect?: (page: number) => void;
 }
-export declare function Paginator({ pageCount, page, defaultPage, maxVisible, openEnded, onSelect, className, ...props }: PaginatorProps): import("react").JSX.Element | null;
+export declare function Paginator({ pageCount, page, defaultPage, maxVisible, openEnded, disableJump, onSelect, className, ...props }: PaginatorProps): import("react").JSX.Element | null;

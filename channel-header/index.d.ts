@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from 'react';
-import { type Status } from '../avatar/index.js';
+import { type Status, type User } from '../avatar/index.js';
 import { type DisplayNameStyle } from '../display-name/index.js';
 import { type IconName } from '../icon/index.js';
 import { type TooltipSide } from '../tooltip/index.js';
@@ -12,14 +12,22 @@ export interface ChannelHeaderProps extends ComponentProps<'header'> {
     page?: boolean;
     /** The URL of a small round picture, for a person or group. It replaces the icon. */
     avatar?: string;
+    /** Members of a group conversation. The name and picture open Edit Group. The first two pictures stand in for a missing `avatar`. */
+    group?: readonly User[];
+    /** A person's status or activity next to their name. */
+    activity?: ReactNode;
     /** The dot on the avatar. */
     status?: Status;
     /** Draws a phone in place of the dot, for someone who is `online` there. */
     mobile?: boolean;
-    /** The Nitro style of the name of a person. */
+    /** Only the font of a person's Nitro name is used here. */
     nameStyle?: DisplayNameStyle;
     /** The channel a thread or post belongs to, before the name. `icon` is then the icon of that channel. */
     parentName?: string;
+    /** Adds a lock to the thread icon after `parentName`. */
+    privateThread?: boolean;
+    /** Shows the Follow button of an announcement channel and handles its click. */
+    onFollow?: () => void;
     /** The gray text after the name, in Discord Markdown. It stays on one line and is cut off. */
     topic?: string;
     /** Goes after the name and topic, such as the tabs of the Friends page. */
@@ -29,7 +37,7 @@ export interface ChannelHeaderProps extends ComponentProps<'header'> {
 }
 export type ChannelHeaderAction = 'parent' | 'name' | 'topic';
 /** Children go in the toolbar on the right. */
-export declare function ChannelHeader({ name, icon, page, avatar, status, mobile, nameStyle, parentName, topic, controls, onAction, className, children, ...props }: ChannelHeaderProps): import("react").JSX.Element;
+export declare function ChannelHeader({ name, icon, page, avatar, group, activity, status, mobile, nameStyle, parentName, privateThread, onFollow, topic, controls, onAction, className, children, ...props }: ChannelHeaderProps): import("react").JSX.Element;
 export interface ChannelHeaderButtonProps extends ComponentProps<'button'> {
     /** The icon of the button. */
     icon: IconName;

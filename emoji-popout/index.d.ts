@@ -9,10 +9,14 @@ export interface EmojiPopoutProps {
     value: string;
     /** Who can use it, such as `A default emoji. You can use this emoji everywhere on Discord.` */
     description: string;
+    /** Shows the loading shape while Discord looks up the source. */
+    loading?: boolean;
     /** The server it comes from, in a darker part at the bottom. */
     server?: EmojiPopoutServer;
     /** Draws a button with this text, such as `Join Server` or `Get Nitro`. */
     actionLabel?: string;
+    /** Choose the Join Server or Get Nitro style for your own button wording. */
+    actionKind?: 'join' | 'nitro' | 'other';
     /** Called by the button that `actionLabel` adds. */
     onAction?: () => void;
     /** Classes for the box. */
@@ -42,7 +46,7 @@ export interface EmojiPopoutImage {
     /** The URL of the picture. */
     readonly value: string;
 }
-export declare function EmojiPopout({ type, name, value, description, server, actionLabel, onAction, className }: EmojiPopoutProps): import("react").JSX.Element;
+export declare function EmojiPopout({ type, name, value, description, loading, server, actionLabel, actionKind, onAction, className }: EmojiPopoutProps): import("react").JSX.Element;
 export interface EmojiPopoutPanelProps {
     /** The name of the box for screen readers. */
     label: string;

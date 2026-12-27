@@ -14,5 +14,5 @@ export function Chat({ header, bars, typingIndicator, chatBox, sidebar, classNam
 }
 /** `column-reverse` keeps the newest message in view without a script. */
 function ChatMessages({ onScroll, children }) {
-    return (_jsx("div", { role: "group", tabIndex: -1, onScroll: onScroll, className: "dc-scrollbar flex min-w-0 flex-1 flex-col-reverse overflow-x-hidden overflow-y-auto outline-none", children: _jsx("div", { role: "log", "aria-label": "Messages", className: "pb-10 not-has-data-discord-group:pb-9", children: children }) }));
+    return (_jsx("div", { role: "group", tabIndex: -1, onScroll: onScroll, className: "dc-scrollbar not-hover:[&::-webkit-scrollbar-thumb]:bg-transparent [&::-webkit-scrollbar-track]:mb-9 flex min-w-0 flex-1 flex-col-reverse overflow-x-hidden overflow-y-auto outline-none", children: _jsx("div", { role: "log", "aria-label": "Messages", className: "pb-10 not-has-data-discord-group:pb-9", children: children }) }));
 }

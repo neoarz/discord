@@ -21,7 +21,7 @@ export interface GifPickerProps {
     categories?: readonly GifPickerCategory[];
     /** GIFs in two columns, in place of the categories. An empty list says that nothing matches. */
     results?: readonly GifPickerResult[];
-    /** The name of the open category. It takes the place of the search bar. */
+    /** Heading for Trending GIFs or Favorites. Use `query` for any other category. */
     title?: string;
     /** The open category is your favorites: the search bar stands beside the `title`. With empty `results` it explains how to add a favorite. */
     favorites?: boolean;
@@ -29,6 +29,10 @@ export interface GifPickerProps {
     loading?: boolean;
     /** The text in the search bar at first. The search does not filter the `results`. */
     defaultQuery?: string;
+    /** Search text you control, such as the name of a category. */
+    query?: string;
+    /** Up to five alternative searches to offer below the results. */
+    suggestions?: readonly string[];
     /** Called with the text in the search bar when it changes. Load new `results` then. */
     onQueryChange?: (query: string) => void;
     /** Called by the back arrow, which is there with a `title` or `results`. The arrow also empties the search bar. */
@@ -43,4 +47,4 @@ export interface GifPickerProps {
     className?: string;
 }
 /** Fills an ExpressionPicker. */
-export declare function GifPicker({ categories, results, title, favorites, loading, defaultQuery, onQueryChange, onBack, onSelectCategory, onSelect, onFavoriteChange, className }: GifPickerProps): import("react").JSX.Element;
+export declare function GifPicker({ categories, results, title, favorites, loading, defaultQuery, query: controlledQuery, suggestions, onQueryChange, onBack, onSelectCategory, onSelect, onFavoriteChange, className }: GifPickerProps): import("react").JSX.Element;

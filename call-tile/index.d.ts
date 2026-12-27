@@ -13,9 +13,11 @@ declare const CONNECTIONS: {
     readonly lost: "Discord is having trouble connecting to the call.";
 };
 export interface CallTileProps extends CallTileFrameProps {
+    /** The person is the main tile of the call. Draws a camera or phone over this copy. */
+    selected?: boolean;
     /** The person. The name stands in the corner and the avatar in the middle. */
     user: User;
-    /** The URL of a picture of what the camera shows. It takes the place of the avatar, unless `blocked`, `ignored` or `unstable` is set. */
+    /** The URL of a picture of what the camera shows. It takes the place of the avatar, unless `selected`, `blocked`, `ignored` or `unstable` is set. */
     image?: string;
     /** Any CSS color behind the avatar. Without one, it is the main color of the picture, as in Discord. */
     color?: string;
@@ -47,7 +49,7 @@ export interface CallTileProps extends CallTileFrameProps {
     unstable?: boolean | 'icon';
     /** The connection is not good. `bad` draws a yellow sign in the corner for a person who has trouble, and `lost` a signal when it is yours. */
     connection?: keyof typeof CONNECTIONS;
-    /** The number of an error. Says "Failed to start camera" in place of the picture. */
+    /** The number of an error. Says "Failed to start camera" in place of the picture, unless `selected` is set. */
     cameraError?: number;
     /** Called by the button "Try again", shown with `cameraError`. */
     onRetryCamera?: () => void;
@@ -58,4 +60,4 @@ export interface CallTileProps extends CallTileFrameProps {
     /** Called by the gift button. It is shown while you point at the tile, and only when this is set. */
     onGift?: () => void;
 }
-export declare function CallTile({ user, image, color, speaking, muted, deafened, serverMuted, serverDeafened, soundboardMuted, ringing, playingSound, blocked, ignored, guest, platform, unstable, connection, cameraError, onRetryCamera, game, onGift, size, className, ...props }: CallTileProps): import("react").JSX.Element;
+export declare function CallTile({ user, image, selected, color, speaking, muted, deafened, serverMuted, serverDeafened, soundboardMuted, ringing, playingSound, blocked, ignored, guest, platform, unstable, connection, cameraError, onRetryCamera, game, onGift, size, className, ...props }: CallTileProps): import("react").JSX.Element;

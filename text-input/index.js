@@ -1,6 +1,6 @@
 'use client';
-import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { useEffect, useRef, useState } from 'react';
+import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
+import { useEffect, useId, useRef, useState } from 'react';
 import { cn } from '../utils.js';
 import { Icon } from '../icon/index.js';
 import { Tooltip } from '../tooltip/index.js';
@@ -28,23 +28,28 @@ export function TextInput({ size = 'md', icon, prefix, onPrefixClick, leading, t
     const [typed, setTyped] = useState(String(defaultValue ?? ''));
     const boxRef = useRef(null);
     useFormReset(boxRef, () => setTyped(String(defaultValue ?? '')));
-    const [isRevealed, setIsRevealed] = useState(false);
+    const [revealed, setRevealed] = useState();
+    const countId = useId();
     const { box, slot, input } = SIZES[size];
     const text = String(value ?? typed);
     const isRevealShown = revealable && type === 'password';
+    const isRevealed = Boolean(isRevealShown && !props.disabled && revealed);
+    if ((!isRevealShown || props.disabled) && revealed !== undefined)
+        setRevealed(undefined);
     const hasStart = Boolean(icon ?? prefix ?? leading);
     const isClearShown = clearable && text !== '' && !props.readOnly;
     const hasEnd = Boolean(isRevealShown || isClearShown || trailing);
     const field = (_jsxs("div", { ref: boxRef, className: cn(TEXT_INPUT_BOX_CLASS, 'flex-wrap gap-1', box, hasStart && !onPrefixClick && 'pl-1', hasEnd && 'pr-1', !showCharacterCount && className), children: [icon && _jsx("span", { className: cn('flex shrink-0 items-center justify-center text-dc-input-icon', slot), children: _jsx(Icon, { name: icon, size: 16 }) }), leading && _jsx("span", { className: "flex shrink-0 items-center", children: leading }), prefix && onPrefixClick && _jsx("button", { type: "button", disabled: props.disabled, className: cn('dc-focus-ring flex shrink-0 cursor-pointer items-center rounded-l-[7px] border-r border-dc-border-strong px-3 text-[16px]/[20px] whitespace-nowrap enabled:hover:bg-dc-control-icon-only-background-hover enabled:active:bg-dc-control-icon-only-background-active disabled:cursor-not-allowed', input), onClick: onPrefixClick, children: prefix }), prefix && !onPrefixClick && _jsx("span", { className: "shrink-0 self-baseline pl-1 text-dc-input-placeholder-text", children: prefix }), _jsx("input", { type: isRevealed ? 'text' : type, value: value, defaultValue: defaultValue, className: cn(TEXT_INPUT_FIELD_CLASS, 'min-w-[30%] flex-1 px-3', input, hasStart && 'pl-0', prefix && (onPrefixClick ? 'pl-2' : 'self-baseline'), hasEnd && 'pr-0'), onChange: (event) => {
                     setTyped(event.currentTarget.value);
                     onChange?.(event);
-                }, ...props }), isRevealShown && _jsx(TextInputButton, { "aria-label": isRevealed ? 'Hide Password' : 'View Password', icon: isRevealed ? 'eye-slash' : 'eye', size: size, disabled: props.disabled, onClick: () => setIsRevealed(!isRevealed) }), !isRevealShown && isClearShown && (_jsx("button", { type: "button", "aria-label": "Clear", disabled: props.disabled, className: cn('dc-focus-ring flex shrink-0 cursor-pointer items-center justify-center rounded-[4px] text-dc-icon-subtle enabled:hover:text-dc-icon-strong disabled:cursor-not-allowed', slot), onClick: clearInput, children: _jsx(Icon, { name: "circle-x", size: 16 }) })), !isRevealShown && !isClearShown && trailing && _jsx("span", { className: "flex shrink-0 items-center", children: trailing })] }));
+                }, ...props, "aria-required": props['aria-required'] ?? props.required, "aria-describedby": [props['aria-describedby'], showCharacterCount && countId].filter(Boolean).join(' ') || undefined, spellCheck: type === 'password' ? false : props.spellCheck, autoCorrect: props.autoCorrect ?? (type === 'password' ? 'off' : undefined), autoCapitalize: props.autoCapitalize ?? (type === 'password' ? 'off' : undefined) }), isRevealShown && _jsx("span", { "aria-live": "polite", className: "sr-only", children: revealed !== undefined && (isRevealed ? 'Password is visible.' : 'Password is hidden.') }), isRevealShown && _jsx(TextInputButton, { "aria-label": isRevealed ? 'Hide Password' : 'View Password', icon: isRevealed ? 'eye-slash' : 'eye', size: size, disabled: props.disabled, onClick: () => setRevealed(!isRevealed) }), !isRevealShown && isClearShown && (_jsx("button", { type: "button", "aria-label": "Clear", disabled: props.disabled, className: cn('dc-focus-ring flex shrink-0 cursor-pointer items-center justify-center rounded-[4px] text-dc-icon-subtle enabled:hover:text-dc-icon-strong disabled:cursor-not-allowed', slot), onClick: clearInput, children: _jsx(Icon, { name: "circle-x", size: 16 }) })), !isRevealShown && !isClearShown && trailing && _jsx("span", { className: "flex shrink-0 items-center", children: trailing })] }));
     if (!showCharacterCount)
         return field;
-    return (_jsxs("div", { className: cn('w-full', className), children: [field, _jsx(TextInputCount, { text: text, maxLength: props.maxLength })] }));
+    return (_jsxs("div", { className: cn('w-full', className), children: [field, _jsx(TextInputCount, { id: countId, text: text, maxLength: props.maxLength })] }));
 }
-export function TextInputCount({ text, maxLength }) {
-    return _jsxs("p", { className: "mt-1 text-right text-[12px]/[16px] text-dc-text-subtle tabular-nums", children: [text.length, maxLength !== undefined && ` / ${maxLength}`] });
+export function TextInputCount({ text, maxLength, id }) {
+    const remaining = maxLength === undefined ? undefined : maxLength - text.length;
+    return (_jsxs(_Fragment, { children: [_jsxs("p", { id: maxLength === undefined ? id : undefined, "aria-hidden": maxLength !== undefined, className: "mt-1 text-right text-[12px]/[16px] text-dc-text-subtle tabular-nums", children: [text.length, maxLength !== undefined && ` / ${maxLength}`] }), remaining !== undefined && (_jsxs(_Fragment, { children: [_jsxs("span", { id: id, className: "sr-only", children: ["Character count, ", remaining, " ", remaining === 1 ? 'character' : 'characters', " remaining"] }), _jsx("span", { "aria-live": "assertive", className: "sr-only", children: remaining <= 0 && 'Character limit reached' })] }))] }));
 }
 /** React only notices a new value when it comes from the browser's own setter. */
 function clearInput({ currentTarget }) {

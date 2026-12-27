@@ -18,7 +18,7 @@ export interface ChatBoxReplyBarProps {
     mention?: boolean;
     /** Called by the switch with the new value for `mention`. */
     onMentionChange?: (mention: boolean) => void;
-    /** How many messages this chain of replies has. With it, a second line offers to start a thread. Discord shows it from 3 on. */
+    /** The number of replies including this one. From 3 on, a second line offers to start a thread. It counts up to 10. */
     chainLength?: number;
     /** Called by the button that cancels the reply. */
     onClose?: () => void;

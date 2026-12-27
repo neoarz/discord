@@ -7,10 +7,12 @@ export interface QuestCardProps {
     reward: string;
     /** The URL of a picture of the reward, or `nitro` for the Nitro wheel. Without one, it draws orbs. */
     rewardImage?: string;
-    /** How many times more Orbs you get with Nitro, such as 1.2. Draws a pill after the reward. */
+    /** How many times more Orbs you get, such as 1.2. Draws a pill after the reward. */
     bonus?: number;
     /** You have Nitro. The pill for `bonus` then says "1.2x" in place of "Unlock 1.2x", and the card glows. */
     nitro?: boolean;
+    /** You get the bonus through Xbox Game Pass. The pill is blue and has no Nitro icon. */
+    xboxGamePass?: boolean;
     /** What to do. A long text is cut off until you point at the card. */
     description: string;
     /** Who pays for the quest, after "Promoted by". */
@@ -31,8 +33,14 @@ export interface QuestCardProps {
     state?: 'available' | 'accepted' | 'completed' | 'claimed';
     /** How much of the ring is green, from 0 to 100. Only used while `state` is `accepted`. */
     progress?: number;
+    /** Progress is being recorded right now. Hides errors and hints. */
+    progressing?: boolean;
+    /** The quest has ended. Hides the bonus and the text over the ring. */
+    expired?: boolean;
     /** The text of the main button, such as "Watch 30s". Without it, every `state` has its own. */
     buttonLabel?: string;
+    /** Shows a spinner on the main button while you accept the quest or claim the reward. */
+    loading?: boolean;
     /** The text of a second button for the site of the game, such as "Get the Game". */
     linkLabel?: string;
     /** Called by the play button on the picture, shown only when this is set. */
@@ -68,4 +76,4 @@ export declare const QUEST_CARD_BUTTONS: {
         readonly variant: "primary";
     };
 };
-export declare function QuestCard({ name, reward, rewardImage, bonus, nitro, description, promoter, endsAt, error, hint, image, logo, badges, state, progress, buttonLabel, linkLabel, onPlay, onClick, onLinkClick, onAction, hovered, className, actions }: QuestCardProps): import("react").JSX.Element;
+export declare function QuestCard({ name, reward, rewardImage, bonus, nitro, xboxGamePass, description, promoter, endsAt, error, hint, image, logo, badges, state, progress, progressing, expired, buttonLabel, loading, linkLabel, onPlay, onClick, onLinkClick, onAction, hovered, className, actions }: QuestCardProps): import("react").JSX.Element;

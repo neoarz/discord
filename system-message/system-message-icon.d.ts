@@ -77,14 +77,17 @@ declare const ICONS: {
     readonly music: {
         readonly name: "music";
         readonly size: 16;
+        readonly className: "text-dc-interactive-icon";
     };
     readonly whiteboard: {
         readonly name: "paintbrush-thin";
         readonly size: 16;
+        readonly className: "text-dc-interactive-icon";
     };
     readonly game: {
         readonly name: "game-controller";
         readonly size: 18;
+        readonly className: "text-dc-interactive-icon";
     };
     readonly nitro: {
         readonly name: "nitro-wheel";

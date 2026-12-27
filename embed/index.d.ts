@@ -37,10 +37,14 @@ export interface EmbedProps {
     title?: string;
     /** Makes the title a link. */
     url?: string;
-    /** The main text, in Discord Markdown. */
+    /** Leaves the title and description as plain text. Defaults to true for a provider, video or player. */
+    plain?: boolean;
+    /** The main text, in Discord Markdown unless `plain` is set. */
     description?: string;
     /** Names with a value, below the description. */
     fields?: readonly EmbedField[];
+    /** Shows ALT buttons on pictures that have a description. */
+    showAlt?: boolean;
     /** The URL of a small picture in the top right corner, at most 80 pixels wide and tall. */
     thumbnail?: string | EmbedImage;
     /** The URL of a large picture below the text, at most 400 by 300 pixels. */
@@ -72,4 +76,4 @@ export interface EmbedProps {
     /** Classes for the outer box. */
     className?: string;
 }
-export declare function Embed({ color, provider, author, title, url, description, fields, thumbnail, image: givenImage, images, player, video, footer, timestamp, onImageClick, onRemove, className }: EmbedProps): import("react").JSX.Element;
+export declare function Embed({ color, provider, author, title, url, description, fields, showAlt, thumbnail, image: givenImage, images, player, video, plain, footer, timestamp, onImageClick, onRemove, className }: EmbedProps): import("react").JSX.Element;

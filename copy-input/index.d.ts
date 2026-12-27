@@ -22,7 +22,7 @@ export interface CopyInputProps extends Omit<ComponentProps<'input'>, 'value' | 
     copiedLabel?: string;
     /** `primary` makes the button blue. Without it, the button is gray. */
     variant?: 'primary';
-    /** Keeps the box in one state, `failed` in red. Without it, a click turns the box green, or red if the browser does not allow copying, until the pointer leaves it. */
+    /** Keeps the box in one state, `failed` in red. Without it, a click turns the box green, or red if the browser does not allow copying, for one second. */
     state?: keyof typeof STATES;
     /** Shown in place of the value, which is still copied. Set an empty text to show nothing. */
     hiddenText?: string;

@@ -17,7 +17,7 @@ export interface FieldProps extends Omit<ComponentProps<'div'>, 'title'> {
     icon?: IconName;
     /** Something small after the label, such as a [Badge](/components/badge). */
     badge?: ReactNode;
-    /** Draws a red star after the label. It does not check the answer. */
+    /** Marks the control as required and draws a red star after the label. */
     required?: boolean;
     /** Smaller text under the label. */
     description?: ReactNode;

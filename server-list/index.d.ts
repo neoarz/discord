@@ -1,7 +1,7 @@
 import { type ComponentProps, type ReactNode } from 'react';
 import type { User } from '../avatar/index.js';
 import { type IconName } from '../icon/index.js';
-export declare function ServerList({ className, ...props }: ComponentProps<'nav'>): import("react").JSX.Element;
+export declare function ServerList({ className, children, onKeyDown, ...props }: ComponentProps<'nav'>): import("react").JSX.Element;
 declare const MEDIA_ICONS: {
     readonly voice: "voice-normal";
     readonly video: "video";
@@ -49,10 +49,17 @@ export interface ServerListItemProps extends BadgesProps {
     name: string;
     /** The URL of the server icon, or of the picture of a person. */
     src?: string;
-    /** Draws a circle, for a direct message. Its tooltip shows only the name. */
+    /** Draws a circle, for a direct message. */
     round?: boolean;
     /** Goes before the name in the tooltip, such as a ServerBadge. */
     badge?: ReactNode;
+    /** Stage speakers and audience size, shown above the other activities. */
+    stage?: {
+        /** People with the mic. */
+        speakers: readonly User[];
+        /** People listening to the Stage. */
+        listeners: number;
+    };
     /** People in voice, sharing their screen or playing, as rows of pictures in the tooltip. */
     activities?: Partial<Record<(typeof ACTIVITIES)[number], readonly User[]>>;
     /** Marks a server that is down, in the top corner. It goes before `media`. */
@@ -72,7 +79,7 @@ export interface ServerListItemProps extends BadgesProps {
     /** Called by a click on the icon. */
     onClick?: () => void;
 }
-export declare function ServerListItem({ name, src, round, badge, activities, unavailable, joinRequest, invitesPaused, note, selected, unread, hovered, onClick, ...badges }: ServerListItemProps): import("react").JSX.Element;
+export declare function ServerListItem({ name, src, round, badge, stage, activities, unavailable, joinRequest, invitesPaused, note, selected, unread, hovered, onClick, ...badges }: ServerListItemProps): import("react").JSX.Element;
 export interface ServerListButtonProps extends BadgesProps {
     /** Such as `clyde` for Direct Messages, `circle-plus` for Add a Server or `compass` for Discover. */
     icon: IconName;

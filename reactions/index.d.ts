@@ -20,7 +20,7 @@ export interface ReactionsProps {
     reactions: readonly Reaction[];
     /** Shows the button at the end that adds another emoji. */
     showAddButton?: boolean;
-    /** You can see who reacted, but not react. It also hides the add button. */
+    /** Disables reactions and hides the tooltip and the add button. */
     readOnly?: boolean;
     /** Adds a button such as `+3` for emoji that are not shown, as under a forum post. */
     hiddenCount?: number;

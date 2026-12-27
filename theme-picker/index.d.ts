@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react';
+import { type KeyboardEvent, type ReactNode } from 'react';
 declare const TILES: {
     readonly light: {
         readonly label: "Light";
@@ -18,15 +18,18 @@ declare const TILES: {
     };
     readonly system: {
         readonly label: "Sync with computer";
-        readonly className: "bg-dc-primary-600 dc-light:bg-white dc-dark:bg-dc-plum-20 dc-onyx:bg-black";
     };
 };
 export type ThemePickerTheme = keyof typeof TILES;
+/** Horizontal radio groups move focus without changing the choice. */
+export declare function movePickerFocus(event: KeyboardEvent<HTMLElement>): void;
 export interface ThemePickerProps {
     /** The heading above the tiles. */
     title?: string;
     /** The themes to show, in this order. Without it, all five are shown. */
     themes?: readonly ThemePickerTheme[];
+    /** The color of "Sync with computer". By default it follows the computer's light or dark setting. */
+    systemTheme?: Exclude<ThemePickerTheme, 'system'>;
     /** The theme that is selected at first. Without it, none is. */
     defaultValue?: ThemePickerTheme;
     /** Called with the theme that was clicked. */
@@ -36,12 +39,16 @@ export interface ThemePickerProps {
     /** Classes for the row of tiles. */
     className?: string;
 }
-export declare function ThemePicker({ title, themes, defaultValue, onSelect, children, className }: ThemePickerProps): import("react").JSX.Element;
+export declare function ThemePicker({ title, themes, systemTheme, defaultValue, onSelect, children, className }: ThemePickerProps): import("react").JSX.Element;
 export interface ThemePickerTileProps {
     /** The name in the tooltip, also read by screen readers. */
     label: string;
     /** Draws a blurple border and a check in the corner. */
     selected?: boolean;
+    /** Draws the check on the custom theme tile while it still opens the editor. */
+    showSelectionCircle?: boolean;
+    /** The first tile in a picker also gets a Tab stop. */
+    tabIndex?: number;
     /** Draws a lock in the corner. The tile can still be clicked. */
     locked?: boolean;
     /** Draws a red dot in the corner until the tile is selected. */
@@ -52,10 +59,10 @@ export interface ThemePickerTileProps {
     background?: string;
     /** Classes for the button inside the tile. */
     className?: string;
-    /** Called when the tile is clicked, also when it is already selected. */
+    /** Called when an unselected tile is activated. */
     onClick?: () => void;
     /** A picture or an icon on top of the background. */
     children?: ReactNode;
 }
-export declare function ThemePickerTile({ label, selected, locked, badge, disabled, background, className, onClick, children }: ThemePickerTileProps): import("react").JSX.Element;
+export declare function ThemePickerTile({ label, selected, showSelectionCircle, tabIndex, locked, badge, disabled, background, className, onClick, children }: ThemePickerTileProps): import("react").JSX.Element;
 export {};

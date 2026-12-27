@@ -19,7 +19,7 @@ function notchedMask(size, overlap) {
 export function ServerPile({ servers, max = 3, size = 24, showCount = true, showNames = true, onSelect, countLabel, className, ...props }) {
     const { overlap, more } = SIZES[size];
     const hasCount = showCount && servers.length > max;
-    const shown = servers.slice(0, hasCount ? max - 1 : max);
+    const shown = servers.slice(0, Math.max(0, hasCount ? max - 1 : max));
     const rest = servers.length - shown.length;
     const label = rest > 99 ? '>99' : `+${rest}`;
     return (_jsxs("span", { className: cn('flex items-center font-dc', className), ...props, children: [shown.map((server, index) => {

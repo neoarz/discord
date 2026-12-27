@@ -71,12 +71,13 @@ export interface AttachmentImageErrorProps {
     className?: string;
 }
 export declare function AttachmentImageError({ width, height, alt, className }: AttachmentImageErrorProps): import("react").JSX.Element;
+export declare function AttachmentLoading(): import("react").JSX.Element;
 export interface AttachmentImageProps {
     /** The URL of the picture. */
     src: string;
     /** The most it is wide, in pixels. It never gets wider than 550, or higher than 350. */
     width?: number;
-    /** The height of the picture in pixels. It is only used to size the box that replaces a picture that does not load. */
+    /** The height of the picture in pixels. Reserves its space while loading and if it fails. */
     height?: number;
     /** What the picture shows, for screen readers and for `showAlt`. */
     alt?: string;
@@ -93,9 +94,11 @@ export interface AttachmentImageProps {
 }
 export declare function AttachmentImage({ src, width, height, alt, showAlt, actions, onAction, onOpen, hovered }: AttachmentImageProps): import("react").JSX.Element;
 export interface AttachmentAltButtonProps {
+    /** Classes for the button, such as its position over a video. */
+    className?: string;
     /** The description that opens beside the button. */
     children: string;
     /** `sm` is for small pictures. */
     size?: 'sm' | 'md';
 }
-export declare function AttachmentAltButton({ children, size }: AttachmentAltButtonProps): import("react").JSX.Element;
+export declare function AttachmentAltButton({ children, size, className }: AttachmentAltButtonProps): import("react").JSX.Element;

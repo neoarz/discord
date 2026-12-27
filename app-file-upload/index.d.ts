@@ -1,6 +1,8 @@
 export interface AppFileUploadFile {
-    /** The name of the file. Its ending sets the icon. */
+    /** The name of the file. Its ending helps choose the icon. */
     readonly name: string;
+    /** The media type from File.type. It picks the icon for pictures, videos and Photoshop files. */
+    readonly contentType?: string;
     /** The URL of a small picture, for an image. */
     readonly src?: string;
 }

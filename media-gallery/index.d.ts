@@ -1,5 +1,5 @@
 export interface MediaGalleryImage {
-    /** The URL of the picture. If it does not load, an icon takes its place. */
+    /** The URL of the picture. An empty string shows the icon for a missing picture. */
     readonly src: string;
     /** The alt text, for screen readers. */
     readonly description?: string;
@@ -9,7 +9,7 @@ export interface MediaGalleryImage {
     readonly durationSeconds?: number;
 }
 export interface MediaGalleryProps {
-    /** Draws an ALT button on every picture that has a `description`. */
+    /** Draws an ALT button for each description. On video it appears with the controls. */
     showAlt?: boolean;
     /** The pictures and videos, in order. A URL is enough when a picture needs no other fields. */
     images: readonly (string | MediaGalleryImage)[];
@@ -18,4 +18,4 @@ export interface MediaGalleryProps {
     /** Classes for the box. */
     className?: string;
 }
-export declare function MediaGallery({ images, showAlt, onOpen, className }: MediaGalleryProps): import("react").JSX.Element;
+export declare function MediaGallery({ images, showAlt, onOpen, className }: MediaGalleryProps): import("react").JSX.Element | null;

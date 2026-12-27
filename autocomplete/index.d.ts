@@ -14,7 +14,7 @@ export interface AutocompleteTitleProps {
     /** What the options below are, such as `Members`. */
     children: string;
     /** What you typed, with its first character, such as `#ga`. The title then reads `Text channels matching #ga`. */
-    query?: string;
+    query?: ReactNode;
 }
 export declare function AutocompleteTitle({ children, query }: AutocompleteTitleProps): import("react").JSX.Element;
 export interface AutocompleteOptionProps extends Omit<ComponentProps<'button'>, 'children'> {

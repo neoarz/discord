@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode } from 'react';
 export interface EmbedStoreProps {
     /** The name of the app, in the small line at the top. */
     appName: string;

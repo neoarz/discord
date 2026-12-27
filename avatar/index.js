@@ -1,5 +1,6 @@
 'use client';
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { useSyncExternalStore } from 'react';
 import { cn } from '../utils.js';
 import { Tooltip } from '../tooltip/index.js';
 export { useAvatarColor } from './avatar-color.js';
@@ -33,15 +34,39 @@ const GEOMETRY = [
     { maxSize: Infinity, dot: 30, gap: 10, offset: 10 },
 ];
 const DECORATION_SCALE = 1.2;
-export function Avatar({ src, size = 32, status, mobile, vr, typing, speaking, decoration, showStatusTooltip, className, style, ...props }) {
+function subscribeToMotion(update) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    reduced.addEventListener('change', update);
+    window.addEventListener('focus', update);
+    window.addEventListener('blur', update);
+    return () => {
+        reduced.removeEventListener('change', update);
+        window.removeEventListener('focus', update);
+        window.removeEventListener('blur', update);
+    };
+}
+const skipMotion = () => () => { };
+export function useAnimatedImage(still, moving) {
+    const animate = useSyncExternalStore(moving ? subscribeToMotion : skipMotion, () => !!moving && document.hasFocus() && !window.matchMedia('(prefers-reduced-motion: reduce)').matches, () => false);
+    return animate ? moving : still;
+}
+export function Avatar({ src, size = 32, status, mobile, vr, typing, speaking, decoration, movingDecoration, showStatusTooltip, className, style, onClick, onKeyDown, 'aria-label': label, ...props }) {
     const { dot, gap, offset } = GEOMETRY.find(({ maxSize }) => size <= maxSize) ?? SMALLEST;
     const shape = statusShape(status, { mobile, vr, typing });
     const [width, height] = [dot * STATUS_SCALE[shape][0], dot * STATUS_SCALE[shape][1]];
     const right = offset - (shape === 'typing' ? (width - dot) / 2 : 0);
     const hole = { x: size - right - width - gap, y: size - offset - height - gap, width: width + gap * 2, height: height + gap * 2, radius: shape === 'mobile' ? (height + gap * 2) / 5 : dot / 2 + gap };
     const cutout = (scale) => (status ? cutoutMask(size, scale, hole) : undefined);
+    const image = useAnimatedImage(decoration, movingDecoration);
+    const statusName = status === 'online' && vr ? 'Online via VR' : status === 'online' && mobile ? 'Online via mobile' : status && AVATAR_STATUS_LABELS[status];
     const dotGraphic = status && _jsx(AvatarStatus, { status: status, mobile: mobile, vr: vr, typing: typing, size: dot, className: "absolute", style: { right, bottom: offset } });
-    return (_jsxs("span", { className: cn('relative block shrink-0', className), style: { width: size, height: size, ...style }, ...props, children: [_jsx("img", { className: "dc-picture size-full rounded-full object-cover", style: { mask: cutout(1) }, src: src, alt: " " }), speaking && _jsx("span", { className: cn('absolute inset-0 rounded-full', speaking === 'soundboard' ? 'shadow-[inset_0_0_0_2px_var(--dc-brand-500),inset_0_0_0_3px_var(--dc-background-base-lower)]' : 'shadow-[inset_0_0_0_2px_var(--dc-status-speaking),inset_0_0_0_3px_var(--dc-background-base-lower)]'), style: { mask: cutout(1) } }), decoration && _jsx("span", { "aria-hidden": true, className: "pointer-events-none absolute -inset-[10%] bg-cover", style: { backgroundImage: `url("${decoration}")`, mask: cutout(DECORATION_SCALE) } }), status && showStatusTooltip ? _jsx(Tooltip, { label: shape === 'mobile' ? 'Online via mobile' : shape === 'vr' ? 'Online via VR' : AVATAR_STATUS_LABELS[status], children: dotGraphic }) : dotGraphic] }));
+    return (_jsxs("span", { role: onClick ? 'button' : label ? 'img' : undefined, tabIndex: onClick ? 0 : undefined, "aria-label": label && statusName ? `${label}, ${statusName}` : label, className: cn('relative block shrink-0', onClick && 'dc-focus-ring cursor-pointer rounded-full', className), style: { width: size, height: size, ...style }, onClick: onClick, onKeyDown: onClick ? (event) => {
+            onKeyDown?.(event);
+            if (event.defaultPrevented || (event.key !== 'Enter' && event.key !== ' '))
+                return;
+            event.preventDefault();
+            event.currentTarget.click();
+        } : onKeyDown, ...props, children: [_jsx("img", { className: "dc-picture size-full rounded-full object-cover", style: { mask: cutout(1) }, src: src, alt: "" }), speaking && _jsx("span", { className: cn('absolute inset-0 rounded-full', speaking === 'soundboard' ? 'shadow-[inset_0_0_0_2px_var(--dc-brand-500),inset_0_0_0_3px_var(--dc-background-base-lower)]' : 'shadow-[inset_0_0_0_2px_var(--dc-status-speaking),inset_0_0_0_3px_var(--dc-background-base-lower)]'), style: { mask: cutout(1) } }), image && _jsx("span", { "aria-hidden": true, className: "pointer-events-none absolute -inset-[10%] bg-cover", style: { backgroundImage: `url("${image}")`, mask: cutout(DECORATION_SCALE) } }), status && showStatusTooltip ? _jsx(Tooltip, { label: AVATAR_STATUS_LABELS[status], children: dotGraphic }) : dotGraphic] }));
 }
 export function AvatarStatus({ status, mobile, vr, typing, size = 8, className, style, ...props }) {
     const shape = statusShape(status, { mobile, vr, typing });

@@ -4,7 +4,7 @@ import { type IconName } from '../icon/index.js';
 export type SettingsModalSubItem = string | {
     /** The `title` of a SettingsCategory on the page, or its `shortTitle` when it has one. */
     readonly label: string;
-    /** A mark at the right: a word such as `Beta`, which becomes a blue badge, or an element. */
+    /** A mark at the right: a word such as `Beta`, which becomes a blue badge, or an element. The word `New` is hidden while the category is marked. */
     readonly badge?: ReactNode;
 };
 export interface SettingsModalItem {
@@ -14,7 +14,7 @@ export interface SettingsModalItem {
     readonly icon: IconName;
     /** Draws the entry in red, as for Log Out. */
     readonly variant?: 'danger';
-    /** A mark at the right: a word such as `New`, which becomes a blue badge, or an element such as a NumberBadge or an Icon. */
+    /** A mark at the right: a word such as `New`, which becomes a blue badge, or an element such as a NumberBadge or an Icon. The word `New` is hidden while the page is open. */
     readonly badge?: ReactNode;
     /** The categories of the page, listed under the entry while the page is open. */
     readonly subItems?: readonly SettingsModalSubItem[];
@@ -36,7 +36,7 @@ export interface SettingsModalProps extends Omit<ComponentProps<'div'>, 'onSelec
     selected: string;
     /** The category of the open page that is marked in the sidebar and scrolled into view at first. Without it, or if the page does not have it, the first one is marked. */
     defaultSubItem?: string;
-    /** The text in the search bar at first. Only pages with this text in their name or categories are listed. */
+    /** The text in the search bar at first. It finds pages by their name, their categories and the title of their section, also when other letters stand between, as `apprnc` finds Appearance. */
     defaultQuery?: string;
     /** Called with the `label` of the page that was clicked, or `Profiles`. */
     onSelect?: (label: string) => void;
@@ -44,7 +44,7 @@ export interface SettingsModalProps extends Omit<ComponentProps<'div'>, 'onSelec
     scrolled?: boolean;
     /** The version of Discord in small text at the end of the sidebar. */
     version?: string;
-    /** The version of the desktop app, in a second line under `version`, such as `0.0.390 arm64 (74099)`. */
+    /** The version of the desktop app, after `version` and a dot, such as `0.0.390 arm64 (74099)`. */
     appVersion?: string;
     /** Called with `copy-version` when someone clicks the version, and with `more` for the link that opens a menu in Discord. */
     onFooterAction?: (action: 'copy-version' | 'more') => void;
@@ -66,6 +66,8 @@ export declare function SettingsModalProfile({ user, selected, onClick }: {
     onClick?: () => void;
 }): import("react").JSX.Element;
 export interface SettingsModalSidebarItemProps extends Omit<SettingsModalItem, 'subItems'> {
+    /** Whether the categories of this page are visible. Leave out for pages without a list. */
+    expanded?: boolean;
     /** Draws the entry as the open page. */
     selected?: boolean;
     /** Draws it as if the pointer is over it. */
@@ -75,7 +77,7 @@ export interface SettingsModalSidebarItemProps extends Omit<SettingsModalItem, '
     /** A SettingsModalSubnav under the entry, while its page is open. */
     children?: ReactNode;
 }
-export declare function SettingsModalSidebarItem({ label, icon, variant, badge, selected, hovered, onClick, children }: SettingsModalSidebarItemProps): import("react").JSX.Element;
+export declare function SettingsModalSidebarItem({ label, icon, variant, badge, selected, expanded, hovered, onClick, children }: SettingsModalSidebarItemProps): import("react").JSX.Element;
 export declare function SettingsModalSubnav({ items, defaultSelected }: {
     /** The categories of the page. A click scrolls to the one with the same name. */
     items: readonly SettingsModalSubItem[];

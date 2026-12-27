@@ -3,26 +3,26 @@ import { type ServerBadgeProps } from '../server-badge/index.js';
 import { Skeleton } from '../skeleton/index.js';
 declare const SIZES: {
     readonly sm: {
-        readonly card: "h-[258px] w-50 cursor-default border-0 bg-dc-background-surface-high shadow-[var(--dc-shadow-border),var(--dc-shadow-high)] dc-light:shadow-[0_0_0_1px_color-mix(in_srgb,var(--dc-primary-300)_30%,transparent),0_4px_4px_0_#00000014] disabled:*:opacity-40";
+        readonly card: "h-[258px] w-50 cursor-default border-0 bg-dc-background-surface-high shadow-[var(--dc-shadow-border),var(--dc-shadow-high)] dc-light:shadow-[0_0_0_1px_color-mix(in_srgb,var(--dc-primary-300)_30%,transparent),0_4px_4px_0_#00000014] disabled:opacity-40";
         readonly mask: "bg-dc-background-mod-normal dc-light:bg-dc-background-surface-high";
         readonly image: "h-28";
-        readonly icon: "-bottom-[21px]";
+        readonly icon: "-bottom-[18px]";
         readonly details: "px-3 pt-7 pb-3";
         readonly description: "my-2 line-clamp-3 wrap-break-word";
     };
     readonly md: {
-        readonly card: "min-h-62 border-0 bg-dc-background-mod-normal";
+        readonly card: "min-h-62 border-0 bg-dc-background-mod-normal disabled:*:opacity-50";
         readonly mask: "bg-dc-background-mod-normal";
         readonly image: "h-27";
-        readonly icon: "-bottom-8";
+        readonly icon: "-bottom-[29px]";
         readonly details: "px-4 pt-[33px] pb-4";
         readonly description: "mt-1 mb-4 line-clamp-2";
     };
     readonly lg: {
-        readonly card: "h-[322px] enabled:dc-hover:border-dc-border-strong enabled:dc-hover:bg-dc-background-surface-high enabled:dc-hover:shadow-dc-low";
-        readonly mask: "bg-dc-background-base-low group-enabled/card:group-dc-hover/card:bg-dc-background-surface-high";
+        readonly card: "h-[322px] disabled:opacity-50 enabled:group-dc-hover/preview:border-dc-border-strong enabled:group-dc-hover/preview:bg-dc-background-surface-high enabled:group-dc-hover/preview:shadow-dc-low";
+        readonly mask: "bg-dc-background-base-low group-enabled/card:group-dc-hover/preview:bg-dc-background-surface-high";
         readonly image: "h-[146px]";
-        readonly icon: "-bottom-[26px]";
+        readonly icon: "-bottom-[23px]";
         readonly details: "px-4 pt-7 pb-4";
         readonly description: "mt-1 mb-4 line-clamp-3 text-ellipsis";
     };
@@ -48,8 +48,10 @@ export interface ServerCardProps extends Omit<ComponentProps<'button'>, 'childre
     loading?: boolean;
     /** Draw the hover state, for screenshots. */
     hovered?: boolean;
+    /** Open the server profile from the top corner of a large card. */
+    onPreview?: () => void;
 }
-export declare function ServerCard({ name, description, iconUrl, image, onlineCount, memberCount, badge, size, loading, hovered, className, disabled, ...props }: ServerCardProps): import("react").JSX.Element;
+export declare function ServerCard({ name, description, iconUrl, image, onlineCount, memberCount, badge, size, loading, hovered, onPreview, className, disabled, ...props }: ServerCardProps): import("react").JSX.Element;
 export declare function ServerCardSkeleton({ className, ...props }: Omit<ComponentProps<typeof Skeleton>, 'type'>): import("react").JSX.Element;
 export interface ServerCardJoinHubProps extends Omit<ComponentProps<'div'>, 'children'> {
     /** Offers another hub, for someone who is already in one. */

@@ -39,12 +39,14 @@ export interface TextInputProps extends Omit<ComponentProps<'input'>, 'size' | '
 }
 export declare function TextInput({ size, icon, prefix, onPrefixClick, leading, trailing, clearable, revealable, showCharacterCount, className, type, value, defaultValue, onChange, ...props }: TextInputProps): import("react").JSX.Element;
 export interface TextInputCountProps {
+    /** The id used to describe the input with its count. */
+    id?: string;
     /** The text whose characters are counted. */
     text: string;
     /** The limit after the number, as in `20 / 128`. */
     maxLength?: number;
 }
-export declare function TextInputCount({ text, maxLength }: TextInputCountProps): import("react").JSX.Element;
+export declare function TextInputCount({ text, maxLength, id }: TextInputCountProps): import("react").JSX.Element;
 export interface TextInputButtonProps extends ComponentProps<'button'> {
     /** The icon of the button: 16 pixels, or 12 with `size="sm"`. */
     icon: IconName;

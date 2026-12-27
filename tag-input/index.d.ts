@@ -1,4 +1,12 @@
 import { type ComponentProps } from 'react';
+export interface TagInputError {
+    /** Why the word is invalid. */
+    message: string;
+    /** The first character to highlight, starting at zero. */
+    offset?: number;
+    /** How many characters to highlight. Without it, the rest of the word is marked. */
+    length?: number;
+}
 export interface TagInputProps extends Omit<ComponentProps<'input'>, 'value' | 'defaultValue' | 'onChange' | 'type'> {
     /** The words in the box. Change them yourself in `onChange`. */
     value?: readonly string[];
@@ -6,9 +14,11 @@ export interface TagInputProps extends Omit<ComponentProps<'input'>, 'value' | '
     defaultValue?: readonly string[];
     /** The words that are marked red. They stay in the box until someone removes them. */
     invalidValues?: readonly string[];
-    /** The most words. It shows a count in the corner, and leaves out words above it. */
+    /** An error per word. The last word's error appears for five seconds. */
+    errors?: Readonly<Record<string, TagInputError>>;
+    /** The limit shown beside the count. Extra words stay in the box for validation. */
     maxValues?: number;
-    /** Called with all words when one is added or removed. */
+    /** Called with all words after an addition, edit or removal. */
     onChange?: (value: readonly string[]) => void;
 }
-export declare function TagInput({ value, defaultValue, invalidValues, maxValues, placeholder, disabled, onChange, className, ...props }: TagInputProps): import("react").JSX.Element;
+export declare function TagInput({ value, defaultValue, invalidValues, errors, maxValues, placeholder, disabled, onChange, onBlur, onKeyDown, onPaste, className, ...props }: TagInputProps): import("react").JSX.Element;

@@ -32,13 +32,17 @@ export interface QuickSwitcherItem {
     readonly mobile?: boolean;
     /** Only some people see this channel. Adds a lock to its icon. */
     readonly private?: boolean;
+    /** Shows a warning on the channel icon. */
+    readonly ageRestricted?: boolean;
+    /** Shows the icon of a spoiler channel. */
+    readonly spoiler?: boolean;
     /** Makes the name brighter. */
     readonly unread?: boolean;
     /** The number in a red badge after the name. */
     readonly mentionCount?: number;
     /** The people in a voice channel, as small avatars after the name. At most four are drawn. */
     readonly voiceUsers?: readonly User[];
-    /** Where a person is online, as icons on the right. With `roblox`, the others are hidden. */
+    /** Where you can play a game, as icons on the right. With `roblox`, the others are hidden. */
     readonly platforms?: readonly (keyof typeof PLATFORM_ICONS)[];
 }
 export interface QuickSwitcherProps {
@@ -46,6 +50,14 @@ export interface QuickSwitcherProps {
     items: readonly QuickSwitcherItem[];
     /** The items shown before anything is typed, under "Previous Channels". */
     previous?: readonly QuickSwitcherItem[];
+    /** Channels with drafts, most recent first. */
+    drafts?: readonly QuickSwitcherItem[];
+    /** Channels with mentions, most recent first. */
+    mentionChannels?: readonly QuickSwitcherItem[];
+    /** Other unread channels in the open server. */
+    unread?: readonly QuickSwitcherItem[];
+    /** Shows the first-use instructions and arrows above the switcher. */
+    showTutorial?: boolean;
     /** The name of the open server, in the line above the results of an `@` search. It does not filter them. */
     serverName?: string;
     /** The text in the field at first. Start it with a symbol, such as `#`, to show one kind of result. */
@@ -54,10 +66,14 @@ export interface QuickSwitcherProps {
     autoFocus?: boolean;
     /** Called with the item you click, or the marked one when you press Enter. */
     onSelect?: (item: QuickSwitcherItem) => void;
+    /** Called by Alt+Enter instead of selecting the item. Discord opens its context menu. */
+    onAltEnter?: (item: QuickSwitcherItem) => void;
+    /** Called by Ctrl or Cmd with K or T, and by Escape with an empty field. */
+    onDismiss?: () => void;
     /** Classes for the window. */
     className?: string;
 }
 /** Discord's Ctrl+K window. Put it in a ModalLayer to open it over a page. */
-export declare function QuickSwitcher({ items, previous, serverName, defaultQuery, autoFocus, onSelect, className }: QuickSwitcherProps): import("react").JSX.Element;
+export declare function QuickSwitcher(props: QuickSwitcherProps): import("react").JSX.Element;
 export declare function QuickSwitcherButton({ className, children, ...props }: ComponentProps<'button'>): import("react").JSX.Element;
 export {};

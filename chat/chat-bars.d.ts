@@ -31,7 +31,7 @@ export interface ChatBarProps {
     type?: keyof typeof BARS;
     /** Shows moving dots in place of the button. */
     loading?: boolean;
-    /** Called by the button. */
+    /** Called by a click anywhere on the bar. */
     onAction?: () => void;
     /** Classes for the bar. */
     className?: string;

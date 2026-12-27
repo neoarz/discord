@@ -49,6 +49,8 @@ export declare function TooltipBubble({ children, side, shortcut, compact, class
 export interface TooltipProps extends Pick<TooltipBubbleProps, 'compact'> {
     /** What the bubble says. An empty string shows no tooltip. */
     label: ReactNode;
+    /** Leave a decorative label out of the trigger's accessible description. */
+    ariaHidden?: boolean;
     /** The element it belongs to. Use exactly one. */
     children: ReactNode;
     /** The side it opens on. It takes the opposite side when it does not fit. */
@@ -66,5 +68,5 @@ export interface TooltipProps extends Pick<TooltipBubbleProps, 'compact'> {
     /** Classes for the bubble. */
     className?: string;
 }
-export declare function Tooltip({ label, children, side, shortcut, open, delay, rich, whenTruncated, compact, className }: TooltipProps): import("react").JSX.Element;
+export declare function Tooltip({ label, children, ariaHidden, side, shortcut, open, delay, rich, whenTruncated, compact, className }: TooltipProps): import("react").JSX.Element;
 export {};

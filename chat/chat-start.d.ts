@@ -9,8 +9,8 @@ export interface ChatStartProps {
     avatar?: string;
     /** A smaller heading below the title, for the username of a person. */
     subtitle?: string;
-    /** `thread` has a smaller icon on a stronger circle. */
-    type?: 'channel' | 'thread';
+    /** `thread` has a smaller icon on a stronger circle. `group` leaves more space before the actions. */
+    type?: 'channel' | 'thread' | 'group';
     /** Buttons below the text, such as Edit Channel. */
     actions?: ReactNode;
     /** The sentence below the heading. */

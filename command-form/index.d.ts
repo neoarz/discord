@@ -4,7 +4,7 @@ export interface CommandFormOption {
     readonly name: string;
     /** What was filled in: text, or a Mention. Leave it out for an empty option. */
     readonly value?: ReactNode;
-    /** Draws a red edge, for a value that is missing or wrong. */
+    /** Draws a red edge for a missing or wrong value once you leave the option. */
     readonly invalid?: boolean;
     /** Draws the edge of the option you are filling in. */
     readonly selected?: boolean;

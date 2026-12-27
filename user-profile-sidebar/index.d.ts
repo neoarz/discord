@@ -9,11 +9,11 @@ export interface UserProfileSidebarProps extends Omit<UserProfileDetails, 'roles
     onDontShowAgain?: () => void;
     /** The most used commands of an app. Each becomes a button. */
     commands?: readonly UserProfileCommandDetails[];
-    /** More cards under the activity, such as a User Profile Game Collection. */
+    /** More cards under the activity, such as a User Profile Wishlist. */
     children?: ReactNode;
     /** Called by the button View Full Profile, and by a click on the picture, the name, the username or View Full Bio. */
     onOpenProfile?: () => void;
     /** Classes for the outer box. */
     className?: string;
 }
-export declare function UserProfileSidebar({ user, username, status, pronouns, serverTag, colors, banner, bannerColor, badges, customStatus, about, activity, memberSince, mutualFriends, mutualServers, mutualServerCount, friendship, requestNote, onAccept, onIgnore, privateProfile, note, effect, hidden, onShow, onDontShowAgain, commands, onCommand, children, onOpenProfile, friendMenu, moreMenu, onAction, className, }: UserProfileSidebarProps): import("react").JSX.Element;
+export declare function UserProfileSidebar({ user, username, status, pronouns, serverTag, colors, banner, bannerColor, badges, customStatus, about, widgets, activity, memberSince, mutualFriends, mutualServers, mutualServerCount, friendship, requestNote, requestApplication, gameRequests, fetchError, onAccept, onIgnore, privateProfile, note, effect, hidden, onShow, onDontShowAgain, commands, onCommand, children, onOpenProfile, friendMenu, moreMenu, onAction, className, }: UserProfileSidebarProps): import("react").JSX.Element;

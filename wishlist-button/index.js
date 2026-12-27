@@ -14,7 +14,7 @@ const VARIANTS = {
     card: 'border-dc-border-muted bg-dc-control-overlay-secondary-background text-dc-icon-strong backdrop-blur-[10px] not-aria-disabled:hover:bg-dc-control-overlay-secondary-background-hover not-aria-disabled:active:bg-dc-control-overlay-secondary-background-active dc-light:border-dc-border-subtle dc-light:bg-dc-primary-100/66 dc-light:not-aria-disabled:hover:bg-dc-primary-100 dc-light:not-aria-disabled:active:bg-dc-primary-100/52',
     secondary: 'border-dc-control-secondary-border bg-dc-control-secondary-background text-dc-icon-strong backdrop-blur-[10px] not-aria-disabled:hover:bg-dc-control-secondary-background-hover not-aria-disabled:active:bg-dc-control-secondary-background-active',
 };
-export function WishlistButton({ selected, defaultSelected = false, onChange, firstTime, size = 'sm', variant = 'card', disabled, className, onClick, ...props }) {
+export function WishlistButton({ selected, defaultSelected = false, onChange, firstTime, size = 'md', variant = 'card', disabled, className, onClick, ...props }) {
     const [ownSelected, setOwnSelected] = useState(defaultSelected);
     const isSelected = selected ?? ownSelected;
     const [isAnimating, setIsAnimating] = useState(false);
@@ -22,7 +22,8 @@ export function WishlistButton({ selected, defaultSelected = false, onChange, fi
     const isFilled = isSelected && !isAnimating;
     const { box, icon } = SIZES[size];
     return (_jsx(Tooltip, { label: disabled ? 'This item cannot be added to Wishlists at this time' : firstTime && !isSelected ? _jsx(TooltipContent, { title: "Like what you see?", children: "Add to Wishlist with one tap" }) : label, children: _jsx("button", { type: "button", "aria-label": label, "aria-pressed": isSelected, "aria-disabled": disabled, className: cn('group/wishlist flex shrink-0 cursor-pointer items-center justify-center rounded-[8px] border dc-focus-ring transition-[background-color,opacity] duration-[50ms,150ms] ease-[ease-in,ease] hover:duration-150 hover:ease-out', VARIANTS[variant], box, disabled && 'cursor-not-allowed brightness-110', className), onClick: (event) => {
-                if (disabled)
+                event.stopPropagation();
+                if (disabled || props['aria-busy'] === true || props['aria-busy'] === 'true')
                     return;
                 setOwnSelected(!isSelected);
                 setIsAnimating(!isSelected && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);

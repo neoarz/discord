@@ -1,5 +1,5 @@
 import { type QuestCardProps } from '../quest-card/index.js';
-export interface QuestEmbedProps extends Omit<QuestCardProps, 'actions' | 'badges' | 'error' | 'hint' | 'linkLabel' | 'onPlay'> {
+export interface QuestEmbedProps extends Omit<QuestCardProps, 'actions' | 'badges' | 'error' | 'expired' | 'hint' | 'progressing' | 'onPlay'> {
     /** You cannot accept quests for a while. The buttons are then "Temporarily Unavailable" and "Why?". */
     blocked?: boolean;
     /** The day it ended, such as "1/8". It takes the place of the main button, and hides `endsAt`. */
@@ -7,7 +7,7 @@ export interface QuestEmbedProps extends Omit<QuestCardProps, 'actions' | 'badge
     /** Called by the button "Learn More". */
     onLearnMore?: () => void;
 }
-export declare function QuestEmbed({ state, buttonLabel, endsAt, blocked, endedAt, onClick, onLearnMore, className, ...props }: QuestEmbedProps): import("react").JSX.Element;
+export declare function QuestEmbed({ state, buttonLabel, endsAt, blocked, endedAt, linkLabel, onLinkClick, loading, onClick, onLearnMore, className, ...props }: QuestEmbedProps): import("react").JSX.Element;
 declare const REASONS: {
     readonly region: "You're not eligible for this quest. Check out the Quests tab at the top of the Direct Messages list for available Quests!";
     readonly private: "This quest cannot be shared. Check out the Quests tab at the top of the Direct Messages list for available Quests!";

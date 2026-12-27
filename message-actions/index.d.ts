@@ -5,7 +5,7 @@ export interface MessageActionsProps extends ComponentProps<'div'> {
     shiftActions?: ReactNode;
 }
 /** The bar over the top right corner of a message. Pass it to `actions` of a Message. */
-export declare function MessageActions({ shiftActions, className, children, ...props }: MessageActionsProps): import("react").JSX.Element;
+export declare function MessageActions({ shiftActions, className, children, onClick, onContextMenu, ...props }: MessageActionsProps): import("react").JSX.Element;
 export interface MessageActionProps extends Omit<ComponentProps<'button'>, 'children'> {
     /** The tooltip and accessible name. For an emoji, its name with colons, such as `:fire:`. */
     label: string;

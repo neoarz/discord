@@ -1,7 +1,10 @@
-import { type ReactNode } from 'react';
+import { type ReactElement, type ReactNode } from 'react';
 interface ContextMenuSubmenuProps {
     /** The item that opens it. */
-    trigger: ReactNode;
+    trigger: ReactElement<{
+        'aria-expanded'?: boolean;
+        'data-discord-hovered'?: boolean;
+    }>;
     /** Keeps it open. */
     open?: boolean;
     /** The items. */

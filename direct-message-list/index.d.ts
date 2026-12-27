@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react';
+import { type ComponentProps, type ReactNode } from 'react';
 import { type Status, type User } from '../avatar/index.js';
 import { type IconName } from '../icon/index.js';
 import { type NameplateProps } from '../nameplate/index.js';
@@ -19,7 +19,7 @@ export interface DirectMessageListLinkProps extends ComponentProps<'button'> {
     hovered?: boolean;
 }
 /** Children go to the right, such as a Badge. */
-export declare function DirectMessageListLink({ icon, label, selected, count, hovered, children, ...props }: DirectMessageListLinkProps): import("react").JSX.Element;
+export declare function DirectMessageListLink({ icon, label, selected, count, hovered, children, className, ...props }: DirectMessageListLinkProps): import("react").JSX.Element;
 export declare function DirectMessageListSeparator(): import("react").JSX.Element;
 export interface DirectMessageListHeaderProps {
     /** The text of the heading. */
@@ -82,7 +82,7 @@ export interface DirectMessageListItemProps extends DirectMessageListRowProps {
     /** A ServerTag after the name. */
     serverTag?: ServerTagDetails;
     /** A Nameplate behind the row, shown while the row is selected or you point at it. */
-    nameplate?: Pick<NameplateProps, 'color' | 'image' | 'nameWidth'>;
+    nameplate?: Pick<NameplateProps, 'color' | 'image' | 'movingImage' | 'nameWidth'>;
     /** Called by a Wave button, for a new friend. The button takes the place of the cross and is always shown. */
     onWave?: () => void;
 }
@@ -92,7 +92,7 @@ export interface DirectMessageListGroupProps extends DirectMessageListRowProps {
     name: string;
     /** How many people are in the group, with you. It is the subtext if you set none. */
     memberCount: number;
-    /** The URL of the picture of the group. Without one, the first two `users` are drawn. */
+    /** The URL of the picture of the group. Without one, the first two `users` are drawn, or a default group picture if there are fewer than two. */
     image?: string;
     /** The people whose pictures are drawn when there is no `image`. Only the first two are used. */
     users?: readonly User[];

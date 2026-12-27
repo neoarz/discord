@@ -76,7 +76,9 @@ const TEXTS = {
 };
 function tints(primary, secondary, theme) {
     const [darker, lighter] = luminance(primary) > luminance(secondary) ? [secondary, primary] : [primary, secondary];
-    const [textHue, baseHue] = theme === 'dark' ? [hue(lighter), hue(darker) ?? hue(lighter)] : [hue(darker) ?? hue(lighter), hue(lighter)];
+    const lightHue = hue(lighter);
+    const darkHue = hue(darker) || lightHue;
+    const [textHue, baseHue] = theme === 'dark' ? [lightHue, darkHue] : [darkHue, lightHue];
     const isBlue = textHue !== undefined && textHue >= 200 && textHue <= 300;
     const toColor = (value, lightness) => `hsl(${Math.round(value ?? 0)} ${value === undefined ? 0 : 100}% ${lightness}%`;
     const text = `${toColor(textHue, theme === 'dark' ? (isBlue ? 80 : 95) : isBlue ? 25 : 15)})`;

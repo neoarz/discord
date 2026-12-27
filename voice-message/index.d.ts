@@ -18,6 +18,8 @@ export interface VoiceMessageProps {
 }
 export declare function VoiceMessage({ waveform, durationSeconds, currentTime, defaultPlaying, onAction, className }: VoiceMessageProps): import("react").JSX.Element;
 export interface VoiceMessageWaveformProps {
+    /** A live recording shows the newest values on the right. A finished preview stretches short waveforms to fit. */
+    mode?: 'recording' | 'fluid';
     /** How loud the recording is, as numbers from 0 to 1. Too many are averaged, and missing ones are drawn as silence. */
     waveform: readonly number[];
     /** The length in seconds, which sets the width. Without it, the bars fill the space there is. */
@@ -28,7 +30,9 @@ export interface VoiceMessageWaveformProps {
     playing?: boolean;
     /** Lets people click or drag on the bars to skip to a place. Called with that place, from 0 to 1. Pass it back as `progress`. */
     onSeek?: (progress: number) => void;
+    /** Called when a pointer starts or finishes dragging the playback position. */
+    onDraggingChange?: (dragging: boolean) => void;
     /** Classes for the bars. */
     className?: string;
 }
-export declare function VoiceMessageWaveform({ waveform, durationSeconds, progress, playing, onSeek, className }: VoiceMessageWaveformProps): import("react").JSX.Element;
+export declare function VoiceMessageWaveform({ waveform, mode, durationSeconds, progress, playing, onSeek, onDraggingChange, className }: VoiceMessageWaveformProps): import("react").JSX.Element;

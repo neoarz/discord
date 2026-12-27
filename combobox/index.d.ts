@@ -30,4 +30,4 @@ export interface ComboboxProps extends Omit<ComponentProps<'input'>, 'value' | '
     /** Called with the typed text, so that you can load options that match. */
     onQueryChange?: (query: string) => void;
 }
-export declare function Combobox({ options, value, defaultValue, defaultQuery, multiple, placeholder, clearable, wrapTags, showTags, showArrow, loading, maxVisible, open, disabled, onChange, onQueryChange, className, ...props }: ComboboxProps): import("react").JSX.Element;
+export declare function Combobox({ options, value, defaultValue, defaultQuery, multiple, placeholder, clearable, wrapTags, showTags, showArrow, loading, maxVisible, open, disabled, name, form, autoComplete, onBlur, onFocus, onClick, onKeyDown, onChange, onQueryChange, className, ...props }: ComboboxProps): import("react").JSX.Element;

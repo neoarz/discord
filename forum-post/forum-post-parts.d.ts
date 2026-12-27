@@ -6,14 +6,12 @@ export interface ForumPostTagsProps {
     tags: readonly ForumTagData[];
     /** Draws a round pin before the tags. */
     pinned?: boolean;
-    /** Names of the tags the forum is filtered by. They get a darker background. */
-    filteredTags?: readonly string[];
     /** Gives the tags a solid background and a shadow, for a place on top of a picture. */
     raised?: boolean;
     /** Classes for the row around the tags. */
     className?: string;
 }
-export declare function ForumPostTags({ tags, pinned, filteredTags, raised, className }: ForumPostTagsProps): import("react").JSX.Element | null;
+export declare function ForumPostTags({ tags, pinned, raised, className }: ForumPostTagsProps): import("react").JSX.Element | null;
 export interface ForumPostMessageCountProps {
     /** A number, or a text such as `50+` when Discord stops counting. */
     count: number | string;
@@ -30,8 +28,9 @@ export declare function ForumPostTyping({ users, selected, className }: {
     selected?: boolean;
     className?: string;
 }): import("react").JSX.Element;
-export declare function ForumPostReaction({ reaction }: {
+export declare function ForumPostReaction({ reaction, className }: {
     reaction: Reaction;
+    className?: string;
 }): import("react").JSX.Element;
 export declare function ForumPostCover({ spoiler, sensitive }: {
     spoiler?: boolean;
